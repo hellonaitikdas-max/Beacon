@@ -147,8 +147,8 @@ const SYSTEMS = [
   {
     n: '01',
     title: 'Verified Event Timetable',
-    body: 'Organisers submit, faculty approve, reject or request changes, and members search one approved campus schedule. Nothing is announced until someone accountable has signed off. Saving and calendar sync are scheduled next.',
-    meta: ['SUBMIT', 'APPROVAL', 'SEARCH'],
+    body: 'Organisers submit, faculty approve, reject or request changes, and members search one approved campus schedule. Nothing is announced until someone accountable has signed off. Members bookmark approved events and open a prefilled Google Calendar draft they confirm themselves.',
+    meta: ['SUBMIT', 'APPROVAL', 'SEARCH', 'SAVE'],
     status: 'BOARDING',
   },
   {

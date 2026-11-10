@@ -232,6 +232,7 @@
   font-size: 15px;
   transition: border-color 120ms var(--ease-snap), box-shadow 120ms var(--ease-snap);
 }
+.field.field-search { padding-left: 40px; }
 textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
 .field:focus { border-color: #111; box-shadow: inset 4px 0 0 #ff3b00; }
 .field::placeholder { color: #9a9890; }

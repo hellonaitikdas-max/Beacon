@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import { AlertTriangle, ArrowRight, Lock } from 'lucide-react';
+import { EventSaveActions } from '@/components/save-actions';
 import type { CampusEvent, EventStatus } from '@workspace/api-client-react';
 import {
   CATEGORIES, CATEGORY_LABEL, EMPTY_FORM, STATUS_LABEL, STATUS_STYLE, dateParts, todayIST, validateEvent,
@@ -61,6 +62,7 @@ export function EventRow({ e, right, testid }: { e: CampusEvent; right?: ReactNo
         <div className="flex flex-wrap items-center gap-2"><CategoryTag category={e.category} /><span className="mono text-[11px] text-[#52524e]">{e.startTime}–{e.endTime} IST</span></div>
         <Link href={`/workspace/events/${e.id}`} className="block text-[18px] md:text-[20px] font-bold tracking-[-0.02em] leading-tight mt-2 hover:text-[#ff3b00] snap break-words" data-testid={`link-event-${e.id}`}>{e.title}</Link>
         <div className="text-[13.5px] text-[#52524e] mt-1 truncate">{e.venue} · by {e.organiserName}</div>
+        {e.status === 'approved' && <EventSaveActions e={e} compact />}
         {right && <div className="md:hidden mt-3">{right}</div>}
       </div>
       {right && <div className="hidden md:flex items-center gap-2 px-6 border-l border-[#d8d6d0]">{right}</div>}

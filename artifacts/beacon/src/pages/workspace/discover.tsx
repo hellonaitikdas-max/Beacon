@@ -60,8 +60,8 @@ export default function Discover({ me }: { me: Member }) {
         <div className="md:col-span-5">
           <label htmlFor="f-q" className="eyebrow block mb-2">Keyword</label>
           <div className="relative">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#52524e]" />
-            <input id="f-q" className="field pl-10" placeholder="Title, venue, organiser" value={q} maxLength={200} onChange={(e) => setQ(e.target.value)} data-testid="input-search" />
+            <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#52524e]" />
+            <input id="f-q" className="field field-search" placeholder="Title, venue, organiser" value={q} maxLength={200} onChange={(e) => setQ(e.target.value)} data-testid="input-search" />
           </div>
         </div>
         <div className="md:col-span-3">

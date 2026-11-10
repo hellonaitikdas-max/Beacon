@@ -21,3 +21,4 @@ export * from "./institutions";
 export * from "./invites";
 export * from "./members";
 export * from "./events";
+export * from "./saved-events";

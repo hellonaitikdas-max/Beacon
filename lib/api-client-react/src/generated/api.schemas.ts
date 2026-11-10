@@ -102,7 +102,14 @@ export type CampusEvent = EventInput & ({
   version: number;
   createdAt: string;
   updatedAt: string;
+  /** Whether the current member has bookmarked this event */
+  isSaved: boolean;
 });
+
+export interface EventSaveState {
+  eventId: number;
+  isSaved: boolean;
+}
 
 export interface EventStatusCounts {
   pending: number;

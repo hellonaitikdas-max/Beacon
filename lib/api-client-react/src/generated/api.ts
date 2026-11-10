@@ -31,6 +31,7 @@ import type {
   EventEditInput,
   EventInput,
   EventReviewInput,
+  EventSaveState,
   EventSummary,
   HealthStatus,
   InstitutionInput,
@@ -72,6 +73,237 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListSavedEventsUrl = () => {
+
+
+
+
+  return `/api/saved-events`
+}
+
+export const listSavedEvents = async ( options?: Parameters<typeof customFetch>[1]): Promise<CampusEvent[]> => {
+
+  return customFetch<CampusEvent[]>(getListSavedEventsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListSavedEventsQueryKey = () => {
+    return [
+    `/api/saved-events`
+    ] as const;
+    }
+
+
+export const getListSavedEventsQueryOptions = <TData = Awaited<ReturnType<typeof listSavedEvents>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSavedEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListSavedEventsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listSavedEvents>>> = ({ signal }) => listSavedEvents({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSavedEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListSavedEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listSavedEvents>>>
+export type ListSavedEventsQueryError = ErrorType<unknown>
+
+
+export function useListSavedEvents<TData = Awaited<ReturnType<typeof listSavedEvents>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSavedEvents>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSavedEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listSavedEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListSavedEvents<TData = Awaited<ReturnType<typeof listSavedEvents>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSavedEvents>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSavedEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listSavedEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListSavedEvents<TData = Awaited<ReturnType<typeof listSavedEvents>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSavedEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListSavedEvents<TData = Awaited<ReturnType<typeof listSavedEvents>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSavedEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListSavedEventsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveEventUrl = (id: number,) => {
+
+
+
+
+  return `/api/events/${id}/saved`
+}
+
+export const saveEvent = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<EventSaveState> => {
+
+  return customFetch<EventSaveState>(getSaveEventUrl(id),
+  {
+    ...options,
+    method: 'PUT'
+
+
+  }
+);}
+
+
+
+
+
+export const getSaveEventMutationKey = () => ['saveEvent'] as const;
+
+export const getSaveEventMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveEvent>>, TError,SaveEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveEvent>>, TError,SaveEventMutationVariables, TContext> => {
+
+const mutationKey = getSaveEventMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveEvent>>, SaveEventMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  saveEvent(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveEventMutationResult = NonNullable<Awaited<ReturnType<typeof saveEvent>>>
+
+    export type SaveEventMutationError = ErrorType<unknown>
+    export type SaveEventMutationVariables = {id: number}
+
+    export const useSaveEvent = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveEvent>>, TError,SaveEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveEvent>>,
+        TError,
+        SaveEventMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveEventMutationOptions(options), queryClient);
+    }
+
+export const getUnsaveEventUrl = (id: number,) => {
+
+
+
+
+  return `/api/events/${id}/saved`
+}
+
+export const unsaveEvent = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<EventSaveState> => {
+
+  return customFetch<EventSaveState>(getUnsaveEventUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getUnsaveEventMutationKey = () => ['unsaveEvent'] as const;
+
+export const getUnsaveEventMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unsaveEvent>>, TError,UnsaveEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unsaveEvent>>, TError,UnsaveEventMutationVariables, TContext> => {
+
+const mutationKey = getUnsaveEventMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unsaveEvent>>, UnsaveEventMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  unsaveEvent(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnsaveEventMutationResult = NonNullable<Awaited<ReturnType<typeof unsaveEvent>>>
+
+    export type UnsaveEventMutationError = ErrorType<unknown>
+    export type UnsaveEventMutationVariables = {id: number}
+
+    export const useUnsaveEvent = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unsaveEvent>>, TError,UnsaveEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof unsaveEvent>>,
+        TError,
+        UnsaveEventMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUnsaveEventMutationOptions(options), queryClient);
+    }
 
 export const getListEventsUrl = (params?: ListEventsParams,) => {
   const normalizedParams = new URLSearchParams();

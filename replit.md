@@ -6,7 +6,7 @@ Beacon is a private institutional community and opportunity platform, replacing 
 
 - The uploaded PRD `attached_assets/beacon_prd_1794316949196.txt` defines the ordered build roadmap and exact visual requirements.
 - `attached_assets/Beacon_Project_Overview_v3_1794316945159.pdf` describes the broader product vision.
-- Build **only the step explicitly requested**. Steps 1–2 are now in scope: institutions, invite codes, membership/roles, event submission, faculty review and approved discovery. Wait for user confirmation before Step 3.
+- Build **only the step explicitly requested**. Steps 1–3 are now in scope: institutions, invite codes, membership/roles, event submission, faculty review, approved discovery, saved events and Google Calendar draft links. Wait for user confirmation before Step 4.
 - Do not scaffold UI, routes or tables for future steps. Marketing explanations on the landing page do not imply later modules are implemented.
 - The detailed Step 1 PRD takes precedence over the overview's broader multi-institution vision: one institution per authenticated account for this stage; joining requires an active institution-issued code. Multiple simultaneous institution memberships are not in Step 1.
 
@@ -27,6 +27,8 @@ Beacon is a private institutional community and opportunity platform, replacing 
 - No seeded institutions or privileged demo accounts: campuses must be created by authenticated founders. This avoids confusing sample access with real institutional access.
 - Campus event dates and clock times use **Asia/Kolkata / IST (UTC+05:30)**, matching this Indian-campus product's context. Registration deadlines are stored as instants and displayed in IST; never infer the event timezone from the visitor's browser.
 - Any organiser edit resubmits an event as pending, including previously approved events. **Why:** faculty verification must apply to the actual content on the timetable, not an earlier revision. Stale event edits and faculty decisions return 409 rather than overwriting newer work; preserve the user's draft in that case.
+- Saved events are private to each membership and institution. Keep a bookmark if an event loses approval, but hide the event from the Saved Events list until reapproved. **Why:** routine revisions should not delete a student's intent or expose unverified content. Saving is an explicit idempotent operation, never a retry-sensitive server toggle.
+- Step 3 Google Calendar integration means a **prefilled draft link**, not OAuth, automatic insertion, or ongoing sync. The user must confirm saving in Google Calendar. Include the event description and registration deadline but no private faculty notes or membership data.
 
 ## Run & Operate
 
@@ -35,7 +37,7 @@ Beacon is a private institutional community and opportunity platform, replacing 
 - `pnpm run typecheck` — full workspace typecheck.
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate hooks and validators after API contract edits.
 - `pnpm --filter @workspace/db run push` — apply development database schema.
-- `pnpm --filter @workspace/api-server run test:events` — real-database event lifecycle, validation, concurrency and tenant-isolation regressions; fixtures are isolated and cleaned up.
+- `pnpm --filter @workspace/api-server run test:events` — real-database event/bookmark lifecycle, validation, concurrency and tenant-isolation regressions, plus calendar link/timezone tests; fixtures are isolated and cleaned up.
 - Restart artifact-owned workflows by their existing names; do not create replacements or inline their ports.
 - Managed database schema reaches production through Replit's Publish flow, not app-startup DDL.
 

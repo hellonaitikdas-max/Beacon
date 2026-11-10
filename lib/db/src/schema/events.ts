@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, timestamp, date, index, check, foreignKey } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, timestamp, date, index, check, foreignKey, unique } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { institutionsTable } from "./institutions";
@@ -25,6 +25,7 @@ export const eventsTable = pgTable("events", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
+  unique("event_id_institution_unique").on(t.id, t.institutionId),
   index("event_tenant_status_date_idx").on(t.institutionId, t.status, t.date),
   index("event_tenant_organiser_idx").on(t.institutionId, t.organiserId),
   foreignKey({ columns: [t.organiserId, t.institutionId], foreignColumns: [membersTable.id, membersTable.institutionId], name: "event_organiser_tenant_fk" }),

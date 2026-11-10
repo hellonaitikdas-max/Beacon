@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
-import { db, eventsTable, membersTable, type Member, type CampusEventRecord } from "@workspace/db";
+import { db, eventsTable, membersTable, savedEventsTable, type Member, type CampusEventRecord } from "@workspace/db";
 import type { EventInput, EventReviewInput, ListEventsParams } from "@workspace/api-zod";
 import { HttpError } from "./tenant";
 
@@ -36,11 +36,18 @@ export function validateEventDraft(input: EventInput, now = Date.now()) {
     participationType: input.participationType, maxTeamSize: input.maxTeamSize };
 }
 
-const joined = () => db.select({ event: eventsTable, organiserName: membersTable.name })
+const savedBy = (actor: Member) => sql<boolean>`exists (
+  select 1 from ${savedEventsTable}
+  where ${savedEventsTable.eventId} = ${eventsTable.id}
+    and ${savedEventsTable.institutionId} = ${actor.institutionId}
+    and ${savedEventsTable.memberId} = ${actor.id}
+)`;
+
+const joined = (actor: Member) => db.select({ event: eventsTable, organiserName: membersTable.name, isSaved: savedBy(actor) })
   .from(eventsTable)
   .innerJoin(membersTable, and(eq(membersTable.id, eventsTable.organiserId), eq(membersTable.institutionId, eventsTable.institutionId)));
 
-function serialize(event: CampusEventRecord, organiserName: string, actor: Member) {
+function serialize(event: CampusEventRecord, organiserName: string, actor: Member, isSaved = false) {
   return {
     id: event.id, institutionId: event.institutionId, organiserId: event.organiserId, organiserName,
     title: event.title, description: event.description, category: event.category,
@@ -48,15 +55,15 @@ function serialize(event: CampusEventRecord, organiserName: string, actor: Membe
     venue: event.venue, registrationDeadline: event.registrationDeadline.toISOString(),
     participationType: event.participationType, maxTeamSize: event.maxTeamSize,
     status: event.status, adminFeedback: event.organiserId === actor.id || canReview(actor) ? event.adminFeedback : null,
-    version: event.version, createdAt: event.createdAt.toISOString(), updatedAt: event.updatedAt.toISOString(),
+    version: event.version, createdAt: event.createdAt.toISOString(), updatedAt: event.updatedAt.toISOString(), isSaved,
   };
 }
 
 export async function findEvent(actor: Member, id: number) {
   const visibility = canReview(actor) ? undefined : or(eq(eventsTable.status, "approved"), eq(eventsTable.organiserId, actor.id));
-  const [result] = await joined().where(and(eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.id, id), visibility));
+  const [result] = await joined(actor).where(and(eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.id, id), visibility));
   if (!result) throw new HttpError(404, "Event not found.");
-  return serialize(result.event, result.organiserName, actor);
+  return serialize(result.event, result.organiserName, actor, result.isSaved);
 }
 
 export async function discoverEvents(actor: Member, filter: ListEventsParams = {}) {
@@ -70,19 +77,26 @@ export async function discoverEvents(actor: Member, filter: ListEventsParams = {
     const pattern = `%${filter.q.trim().replace(/[\\%_]/g, "\\$&")}%`;
     conditions.push(or(ilike(eventsTable.title, pattern), ilike(eventsTable.description, pattern), ilike(eventsTable.venue, pattern), ilike(membersTable.name, pattern)));
   }
-  const results = await joined().where(and(...conditions)).orderBy(asc(eventsTable.date), asc(eventsTable.startTime), asc(eventsTable.id));
-  return results.map((r) => serialize(r.event, r.organiserName, actor));
+  const results = await joined(actor).where(and(...conditions)).orderBy(asc(eventsTable.date), asc(eventsTable.startTime), asc(eventsTable.id));
+  return results.map((r) => serialize(r.event, r.organiserName, actor, r.isSaved));
+}
+
+export async function savedEvents(actor: Member) {
+  const results = await joined(actor).where(and(
+    eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.status, "approved"), savedBy(actor),
+  )).orderBy(asc(eventsTable.date), asc(eventsTable.startTime), asc(eventsTable.id));
+  return results.map((r) => serialize(r.event, r.organiserName, actor, r.isSaved));
 }
 
 export async function ownEvents(actor: Member) {
-  const results = await joined().where(and(eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.organiserId, actor.id))).orderBy(desc(eventsTable.updatedAt), desc(eventsTable.id));
-  return results.map((r) => serialize(r.event, r.organiserName, actor));
+  const results = await joined(actor).where(and(eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.organiserId, actor.id))).orderBy(desc(eventsTable.updatedAt), desc(eventsTable.id));
+  return results.map((r) => serialize(r.event, r.organiserName, actor, r.isSaved));
 }
 
 export async function reviewQueue(actor: Member, status: "all" | CampusEventRecord["status"] = "pending") {
   if (!canReview(actor)) throw new HttpError(403, "Faculty or administrator access required.");
-  const results = await joined().where(and(eq(eventsTable.institutionId, actor.institutionId), status === "all" ? undefined : eq(eventsTable.status, status))).orderBy(asc(eventsTable.updatedAt), asc(eventsTable.id));
-  return results.map((r) => serialize(r.event, r.organiserName, actor));
+  const results = await joined(actor).where(and(eq(eventsTable.institutionId, actor.institutionId), status === "all" ? undefined : eq(eventsTable.status, status))).orderBy(asc(eventsTable.updatedAt), asc(eventsTable.id));
+  return results.map((r) => serialize(r.event, r.organiserName, actor, r.isSaved));
 }
 
 export async function submitEvent(actor: Member, input: EventInput) {
@@ -100,7 +114,7 @@ export async function reviseEvent(actor: Member, id: number, input: EventInput, 
   const [event] = await db.update(eventsTable).set({ ...draft, status: "pending", adminFeedback: null, reviewedBy: null, updatedAt: new Date(), version: sql`${eventsTable.version} + 1` })
     .where(and(eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.organiserId, actor.id), eq(eventsTable.version, expectedVersion))).returning();
   if (!event) throw new HttpError(409, "This event has changed since you opened it. Your draft was not saved. Reload the latest version before trying again.");
-  return serialize(event, actor.name, actor);
+  return serialize(event, actor.name, actor, current.isSaved);
 }
 
 export async function decideEvent(actor: Member, id: number, input: EventReviewInput) {
@@ -116,7 +130,7 @@ export async function decideEvent(actor: Member, id: number, input: EventReviewI
   const [event] = await db.update(eventsTable).set({ status: input.decision, adminFeedback: feedback || null, reviewedBy: actor.id, updatedAt: new Date(), version: sql`${eventsTable.version} + 1` })
     .where(and(eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.status, "pending"), eq(eventsTable.version, input.expectedVersion))).returning();
   if (!event) throw new HttpError(409, "This submission changed while you reviewed it. Reload the queue.");
-  return serialize(event, current.organiserName, actor);
+  return serialize(event, current.organiserName, actor, current.isSaved);
 }
 
 export async function eventSummary(actor: Member) {

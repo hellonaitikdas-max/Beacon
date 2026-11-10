@@ -4,12 +4,14 @@ import {
   ListMyEventsResponse, ListReviewEventsQueryParams, ListReviewEventsResponse,
   GetEventSummaryResponse, GetEventParams, GetEventResponse, UpdateEventParams,
   UpdateEventBody, UpdateEventResponse, ReviewEventParams, ReviewEventBody, ReviewEventResponse,
+  ListSavedEventsResponse, SaveEventParams, SaveEventResponse, UnsaveEventParams, UnsaveEventResponse,
 } from "@workspace/api-zod";
 import { requireIdentity, requireMembership, HttpError } from "../lib/tenant";
-import { discoverEvents, ownEvents, reviewQueue, eventSummary, findEvent, submitEvent, reviseEvent, decideEvent, validCalendarDate } from "../lib/events";
+import { discoverEvents, savedEvents, ownEvents, reviewQueue, eventSummary, findEvent, submitEvent, reviseEvent, decideEvent, validCalendarDate } from "../lib/events";
+import { setEventSaved } from "../lib/saved-events";
 
 const router: IRouter = Router();
-router.use(["/events", "/organiser/events", "/review/events"], requireIdentity, requireMembership);
+router.use(["/events", "/organiser/events", "/review/events", "/saved-events"], requireIdentity, requireMembership);
 
 function requireTimestamp(body: unknown) {
   const raw = (body as { registrationDeadline?: unknown } | null)?.registrationDeadline;
@@ -20,6 +22,19 @@ router.get("/events", async (req, res): Promise<void> => {
   const parsed = ListEventsQueryParams.safeParse(req.query);
   if (!parsed.success) throw new HttpError(400, "Check the search text, category and date filters.");
   res.json(ListEventsResponse.parse(await discoverEvents(req.member, parsed.data)));
+});
+router.get("/saved-events", async (req, res): Promise<void> => {
+  res.json(ListSavedEventsResponse.parse(await savedEvents(req.member)));
+});
+router.put("/events/:id/saved", async (req, res): Promise<void> => {
+  const parsed = SaveEventParams.safeParse(req.params);
+  if (!parsed.success) throw new HttpError(400, "Invalid event identifier.");
+  res.json(SaveEventResponse.parse(await setEventSaved(req.member, parsed.data.id, true)));
+});
+router.delete("/events/:id/saved", async (req, res): Promise<void> => {
+  const parsed = UnsaveEventParams.safeParse(req.params);
+  if (!parsed.success) throw new HttpError(400, "Invalid event identifier.");
+  res.json(UnsaveEventResponse.parse(await setEventSaved(req.member, parsed.data.id, false)));
 });
 router.post("/events", async (req, res): Promise<void> => {
   requireTimestamp(req.body);

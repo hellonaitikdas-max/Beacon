@@ -15,6 +15,7 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
   const all = [
     { href: '/workspace', label: 'Overview', show: true },
     { href: '/workspace/discover', label: 'Discover', show: true },
+    { href: '/workspace/saved-events', label: 'Saved events', show: true },
     { href: '/workspace/my-events', label: 'My events', show: true },
     { href: '/workspace/review', label: 'Faculty review', show: manage },
     { href: '/workspace/invites', label: 'Invite codes', show: manage },

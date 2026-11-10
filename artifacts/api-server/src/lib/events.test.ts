@@ -1,15 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { inArray } from "drizzle-orm";
-import { db, pool, institutionsTable, membersTable, eventsTable, type Member } from "@workspace/db";
+import { and, eq, inArray } from "drizzle-orm";
+import { db, pool, institutionsTable, membersTable, eventsTable, savedEventsTable, type Member } from "@workspace/db";
 import type { EventInput } from "@workspace/api-zod";
-import { discoverEvents, ownEvents, reviewQueue, findEvent, submitEvent, reviseEvent, decideEvent, eventSummary, validateEventDraft, validCalendarDate } from "./events";
+import { discoverEvents, savedEvents, ownEvents, reviewQueue, findEvent, submitEvent, reviseEvent, decideEvent, eventSummary, validateEventDraft, validCalendarDate } from "./events";
+import { setEventSaved } from "./saved-events";
 import { HttpError } from "./tenant";
 
 const hasStatus = (status: number) => (err: unknown) => err instanceof HttpError && err.status === status;
 
-test("Step 2: persistent event lifecycle, role checks and tenant boundaries", async (t) => {
+test("Beacon events: lifecycle, tenant isolation and persistent bookmarks", async (t) => {
   const suffix = randomUUID();
   const tenantIds: number[] = [];
   const eventDay = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
@@ -120,6 +121,50 @@ test("Step 2: persistent event lifecycle, role checks and tenant boundaries", as
       current = await reviseEvent(organiser, current.id, { ...draft, venue: "Different test hall" }, current.version);
       assert.equal(current.status, "pending");
       assert.equal((await eventSummary(admin)).pendingReviewCount, 1);
+    });
+    await t.test("only approved same-institution events can be saved", async () => {
+      await assert.rejects(setEventSaved(peer, current.id, true), hasStatus(409));
+      await assert.rejects(setEventSaved(foreignAdmin, current.id, true), hasStatus(404));
+      await assert.rejects(setEventSaved(foreignAdmin, current.id, false), hasStatus(404));
+      await assert.rejects(setEventSaved(peer, 2147483647, true), hasStatus(404));
+      assert.deepEqual(await savedEvents(peer), []);
+      current = await decideEvent(admin, current.id, { decision: "approved", feedback: "", expectedVersion: current.version });
+    });
+    await t.test("repeated and simultaneous saves are idempotent, persistent and private", async () => {
+      const results = await Promise.all(Array.from({ length: 4 }, () => setEventSaved(peer, current.id, true)));
+      assert.ok(results.every((r) => r.eventId === current.id && r.isSaved));
+      const records = await db.select().from(savedEventsTable).where(and(eq(savedEventsTable.memberId, peer.id), eq(savedEventsTable.eventId, current.id)));
+      assert.equal(records.length, 1);
+      assert.equal((await savedEvents(peer))[0]?.id, current.id);
+      assert.equal((await discoverEvents(peer))[0]?.isSaved, true);
+      assert.equal((await findEvent(peer, current.id)).isSaved, true);
+      assert.equal((await findEvent(organiser, current.id)).isSaved, false);
+      assert.deepEqual(await savedEvents(organiser), []);
+      assert.deepEqual(await savedEvents(foreignAdmin), []);
+      await setEventSaved(organiser, current.id, true);
+      assert.equal((await ownEvents(organiser))[0]?.isSaved, true);
+      await setEventSaved(organiser, current.id, false);
+      assert.equal((await findEvent(peer, current.id)).isSaved, true, "another member's removal must not change my bookmark");
+    });
+    await t.test("database constraints prevent cross-institution bookmark relationships", async () => {
+      await assert.rejects(db.insert(savedEventsTable).values({ institutionId: peer.institutionId, memberId: foreignAdmin.id, eventId: current.id }));
+      const foreignEvent = await submitEvent(foreignAdmin, draft);
+      await assert.rejects(db.insert(savedEventsTable).values({ institutionId: peer.institutionId, memberId: peer.id, eventId: foreignEvent.id }));
+      await assert.rejects(setEventSaved(peer, foreignEvent.id, true), hasStatus(404));
+    });
+    await t.test("withdrawn approval hides saved events, reapproval restores them, and removal remains possible", async () => {
+      current = await reviseEvent(organiser, current.id, draft, current.version);
+      assert.deepEqual(await savedEvents(peer), []);
+      await assert.rejects(findEvent(peer, current.id), hasStatus(404));
+      await assert.rejects(setEventSaved(peer, current.id, true), hasStatus(409));
+      current = await decideEvent(admin, current.id, { decision: "approved", feedback: "", expectedVersion: current.version });
+      assert.equal((await savedEvents(peer))[0]?.isSaved, true);
+      current = await reviseEvent(organiser, current.id, draft, current.version);
+      assert.deepEqual(await setEventSaved(peer, current.id, false), { eventId: current.id, isSaved: false });
+      await setEventSaved(peer, current.id, false);
+      current = await decideEvent(admin, current.id, { decision: "approved", feedback: "", expectedVersion: current.version });
+      assert.deepEqual(await savedEvents(peer), []);
+      assert.equal((await discoverEvents(peer))[0]?.isSaved, false);
     });
   } finally {
     if (tenantIds.length) {

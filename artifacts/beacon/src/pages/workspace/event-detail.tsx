@@ -6,6 +6,7 @@ import type { EventReviewInputDecision, Member } from '@workspace/api-client-rea
 import { PageHead } from '@/components/workspace-shell';
 import { ErrorPanel } from '@/components/brand';
 import { CategoryTag, StatusTag } from '@/components/events';
+import { EventSaveActions } from '@/components/save-actions';
 import { ReviewDialog } from '@/components/review-dialog';
 import { ReviewActions } from '@/pages/workspace/review';
 import { canManage, errMessage, errStatus } from '@/lib/beacon';
@@ -63,6 +64,11 @@ export default function EventDetail({ me, id }: { me: Member; id: number }) {
             <p className="text-[15.5px] leading-[1.6] mt-3 whitespace-pre-wrap break-words" data-testid="text-event-description">{e.description}</p>
           </div>
         </dl>
+        {e.status === 'approved' && (
+          <div className="lg:col-span-12 bg-white px-5 pb-5 pt-1" data-testid="panel-save-actions">
+            <EventSaveActions e={e} />
+          </div>
+        )}
         {e.adminFeedback && (owner || canManage(me.role)) && (
           <div className="lg:col-span-12 bg-white" data-testid="panel-feedback">
             <div className="bg-[#0047ff] text-white mono text-[11px] tracking-[0.1em] px-5 py-2">FACULTY FEEDBACK</div>

@@ -15,6 +15,7 @@ export * from './eventInput';
 export * from './eventInputParticipationType';
 export * from './eventReviewInput';
 export * from './eventReviewInputDecision';
+export * from './eventSaveState';
 export * from './eventStatus';
 export * from './eventStatusCounts';
 export * from './eventSummary';

@@ -17,6 +17,7 @@ import Profile from '@/pages/workspace/profile';
 import Discover from '@/pages/workspace/discover';
 import MyEvents from '@/pages/workspace/my-events';
 import Review from '@/pages/workspace/review';
+import SavedEvents from '@/pages/workspace/saved-events';
 import EventDetail from '@/pages/workspace/event-detail';
 import { EditEvent, NewEvent } from '@/pages/workspace/event-form-pages';
 import { RequireMember } from '@/components/gates';
@@ -135,7 +136,7 @@ function HomeRedirect() {
   );
 }
 
-type Page = 'overview' | 'invites' | 'members' | 'profile' | 'discover' | 'my-events' | 'review' | 'new-event' | 'edit-event' | 'event';
+type Page = 'overview' | 'invites' | 'members' | 'profile' | 'discover' | 'my-events' | 'review' | 'new-event' | 'edit-event' | 'event' | 'saved-events';
 
 function WorkspaceRoute({ page, adminOnly = false, id }: { page: Page; adminOnly?: boolean; id?: string }) {
   const eid = Number(id);
@@ -155,6 +156,8 @@ function WorkspaceRoute({ page, adminOnly = false, id }: { page: Page; adminOnly
             <Discover me={member} />
           ) : page === 'my-events' ? (
             <MyEvents me={member} />
+          ) : page === 'saved-events' ? (
+            <SavedEvents me={member} />
           ) : page === 'review' ? (
             <Review />
           ) : page === 'new-event' ? (
@@ -221,6 +224,7 @@ function ClerkProviderWithRoutes() {
               <Route path="/workspace/members">{() => <WorkspaceRoute page="members" adminOnly />}</Route>
               <Route path="/workspace/profile">{() => <WorkspaceRoute page="profile" />}</Route>
               <Route path="/workspace/discover">{() => <WorkspaceRoute page="discover" />}</Route>
+              <Route path="/workspace/saved-events">{() => <WorkspaceRoute page="saved-events" />}</Route>
               <Route path="/workspace/my-events">{() => <WorkspaceRoute page="my-events" />}</Route>
               <Route path="/workspace/review">{() => <WorkspaceRoute page="review" adminOnly />}</Route>
               <Route path="/workspace/events/new">{() => <WorkspaceRoute page="new-event" />}</Route>

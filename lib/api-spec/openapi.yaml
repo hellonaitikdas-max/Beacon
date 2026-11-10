@@ -11,6 +11,34 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /saved-events:
+    get:
+      operationId: listSavedEvents
+      responses:
+        "200":
+          description: Current member's saved events that are still approved in their institution
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/CampusEvent" } }
+  /events/{id}/saved:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: saveEvent
+      responses:
+        "200":
+          description: Approved event bookmarked idempotently for the current member
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventSaveState" }
+    delete:
+      operationId: unsaveEvent
+      responses:
+        "200":
+          description: Own bookmark removed idempotently, including if approval has since changed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventSaveState" }
   /events:
     get:
       operationId: listEvents
@@ -315,7 +343,7 @@ components:
       allOf:
         - { $ref: "#/components/schemas/EventInput" }
         - type: object
-          required: [id, institutionId, organiserId, organiserName, status, adminFeedback, version, createdAt, updatedAt]
+          required: [id, institutionId, organiserId, organiserName, status, adminFeedback, version, createdAt, updatedAt, isSaved]
           properties:
             id: { type: integer }
             institutionId: { type: integer }
@@ -326,6 +354,13 @@ components:
             version: { type: integer }
             createdAt: { type: string }
             updatedAt: { type: string }
+            isSaved: { type: boolean, description: Whether the current member has bookmarked this event }
+    EventSaveState:
+      type: object
+      required: [eventId, isSaved]
+      properties:
+        eventId: { type: integer }
+        isSaved: { type: boolean }
     EventStatusCounts:
       type: object
       required: [pending, approved, rejected, changes_requested]

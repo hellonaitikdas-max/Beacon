@@ -8,6 +8,75 @@
 import * as zod from 'zod';
 
 
+export const listSavedEventsResponseOneTitleMin = 3;
+export const listSavedEventsResponseOneTitleMax = 180;
+
+export const listSavedEventsResponseOneDescriptionMin = 10;
+export const listSavedEventsResponseOneDescriptionMax = 10000;
+
+export const listSavedEventsResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listSavedEventsResponseOneStartTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+export const listSavedEventsResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+export const listSavedEventsResponseOneVenueMin = 2;
+export const listSavedEventsResponseOneVenueMax = 300;
+
+export const listSavedEventsResponseOneMaxTeamSizeMin = 2;
+export const listSavedEventsResponseOneMaxTeamSizeMax = 100;
+
+
+
+export const ListSavedEventsResponseItem = zod.object({
+  "title": zod.string().min(listSavedEventsResponseOneTitleMin).max(listSavedEventsResponseOneTitleMax),
+  "description": zod.string().min(listSavedEventsResponseOneDescriptionMin).max(listSavedEventsResponseOneDescriptionMax),
+  "category": zod.enum(['hackathon', 'competition', 'workshop', 'seminar', 'cultural', 'sports', 'other']),
+  "date": zod.string().regex(listSavedEventsResponseOneDateRegExp),
+  "startTime": zod.string().regex(listSavedEventsResponseOneStartTimeRegExp),
+  "endTime": zod.string().regex(listSavedEventsResponseOneEndTimeRegExp),
+  "venue": zod.string().min(listSavedEventsResponseOneVenueMin).max(listSavedEventsResponseOneVenueMax),
+  "registrationDeadline": zod.coerce.date(),
+  "participationType": zod.enum(['individual', 'team']),
+  "maxTeamSize": zod.number().int().min(listSavedEventsResponseOneMaxTeamSizeMin).max(listSavedEventsResponseOneMaxTeamSizeMax).nullable()
+}).and(zod.object({
+  "id": zod.number().int(),
+  "institutionId": zod.number().int(),
+  "organiserId": zod.number().int(),
+  "organiserName": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected', 'changes_requested']),
+  "adminFeedback": zod.string().nullable(),
+  "version": zod.number().int(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "isSaved": zod.boolean().describe('Whether the current member has bookmarked this event')
+}))
+export const ListSavedEventsResponse = zod.array(ListSavedEventsResponseItem)
+
+
+
+
+
+export const SaveEventParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const SaveEventResponse = zod.object({
+  "eventId": zod.number().int(),
+  "isSaved": zod.boolean()
+})
+
+
+
+
+
+export const UnsaveEventParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const UnsaveEventResponse = zod.object({
+  "eventId": zod.number().int(),
+  "isSaved": zod.boolean()
+})
+
+
 export const listEventsQueryQMax = 200;
 
 export const listEventsQueryFromRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
@@ -58,7 +127,8 @@ export const ListEventsResponseItem = zod.object({
   "adminFeedback": zod.string().nullable(),
   "version": zod.number().int(),
   "createdAt": zod.string(),
-  "updatedAt": zod.string()
+  "updatedAt": zod.string(),
+  "isSaved": zod.boolean().describe('Whether the current member has bookmarked this event')
 }))
 export const ListEventsResponse = zod.array(ListEventsResponseItem)
 
@@ -130,7 +200,8 @@ export const CreateEventResponse = zod.object({
   "adminFeedback": zod.string().nullable(),
   "version": zod.number().int(),
   "createdAt": zod.string(),
-  "updatedAt": zod.string()
+  "updatedAt": zod.string(),
+  "isSaved": zod.boolean().describe('Whether the current member has bookmarked this event')
 }))
 
 
@@ -171,7 +242,8 @@ export const ListMyEventsResponseItem = zod.object({
   "adminFeedback": zod.string().nullable(),
   "version": zod.number().int(),
   "createdAt": zod.string(),
-  "updatedAt": zod.string()
+  "updatedAt": zod.string(),
+  "isSaved": zod.boolean().describe('Whether the current member has bookmarked this event')
 }))
 export const ListMyEventsResponse = zod.array(ListMyEventsResponseItem)
 
@@ -217,7 +289,8 @@ export const ListReviewEventsResponseItem = zod.object({
   "adminFeedback": zod.string().nullable(),
   "version": zod.number().int(),
   "createdAt": zod.string(),
-  "updatedAt": zod.string()
+  "updatedAt": zod.string(),
+  "isSaved": zod.boolean().describe('Whether the current member has bookmarked this event')
 }))
 export const ListReviewEventsResponse = zod.array(ListReviewEventsResponseItem)
 
@@ -278,7 +351,8 @@ export const GetEventResponse = zod.object({
   "adminFeedback": zod.string().nullable(),
   "version": zod.number().int(),
   "createdAt": zod.string(),
-  "updatedAt": zod.string()
+  "updatedAt": zod.string(),
+  "isSaved": zod.boolean().describe('Whether the current member has bookmarked this event')
 }))
 
 
@@ -359,7 +433,8 @@ export const UpdateEventResponse = zod.object({
   "adminFeedback": zod.string().nullable(),
   "version": zod.number().int(),
   "createdAt": zod.string(),
-  "updatedAt": zod.string()
+  "updatedAt": zod.string(),
+  "isSaved": zod.boolean().describe('Whether the current member has bookmarked this event')
 }))
 
 
@@ -418,7 +493,8 @@ export const ReviewEventResponse = zod.object({
   "adminFeedback": zod.string().nullable(),
   "version": zod.number().int(),
   "createdAt": zod.string(),
-  "updatedAt": zod.string()
+  "updatedAt": zod.string(),
+  "isSaved": zod.boolean().describe('Whether the current member has bookmarked this event')
 }))
 
 
