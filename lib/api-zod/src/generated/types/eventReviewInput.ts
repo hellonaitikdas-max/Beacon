@@ -9,7 +9,10 @@ import type { EventReviewInputDecision } from './eventReviewInputDecision';
 
 export interface EventReviewInput {
   decision: EventReviewInputDecision;
-  /** @maxLength 2000 */
+  /**
+     * Non-blank after trimming for rejection or change requests; may be empty for approval.
+     * @maxLength 2000
+     */
   feedback: string;
   /** @minimum 1 */
   expectedVersion: number;

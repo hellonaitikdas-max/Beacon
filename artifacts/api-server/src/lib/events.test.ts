@@ -31,6 +31,7 @@ test("Beacon events: lifecycle, tenant isolation and persistent bookmarks", asyn
       return m!;
     };
     const admin = await createMember("admin", "admin");
+    const faculty = await createMember("faculty", "faculty");
     const organiser = await createMember("organiser", "organiser");
     const peer = await createMember("member", "member");
     const secondOrganiser = await createMember("other-organiser", "organiser");
@@ -65,16 +66,22 @@ test("Beacon events: lifecycle, tenant isolation and persistent bookmarks", asyn
       await assert.rejects(findEvent(foreignAdmin, current.id), hasStatus(404));
       assert.equal((await findEvent(admin, current.id)).id, current.id);
       assert.equal((await reviewQueue(admin)).length, 1);
+      assert.equal((await reviewQueue(faculty)).length, 1);
+      assert.equal((await reviewQueue(foreignAdmin, "all")).length, 0);
       await assert.rejects(reviewQueue(peer), hasStatus(403));
+      await assert.rejects(reviewQueue(organiser), hasStatus(403));
       await assert.rejects(decideEvent(peer, current.id, { decision: "approved", feedback: "", expectedVersion: current.version }), hasStatus(403));
+      await assert.rejects(decideEvent(organiser, current.id, { decision: "approved", feedback: "", expectedVersion: current.version }), hasStatus(403));
+      await assert.rejects(decideEvent(foreignAdmin, current.id, { decision: "approved", feedback: "", expectedVersion: current.version }), hasStatus(404));
     });
     await t.test("review feedback is required and changes requested reach the organiser", async () => {
       await assert.rejects(decideEvent(admin, current.id, { decision: "rejected", feedback: "  ", expectedVersion: current.version }), hasStatus(400));
       await assert.rejects(decideEvent(admin, current.id, { decision: "changes_requested", feedback: "", expectedVersion: current.version }), hasStatus(400));
-      current = await decideEvent(admin, current.id, { decision: "changes_requested", feedback: "Please add accessibility details.", expectedVersion: current.version });
+      current = await decideEvent(faculty, current.id, { decision: "changes_requested", feedback: "Please add accessibility details.", expectedVersion: current.version });
       assert.equal((await findEvent(organiser, current.id)).adminFeedback, "Please add accessibility details.");
       assert.equal(current.status, "changes_requested");
       assert.equal((await reviewQueue(admin)).length, 0);
+      await assert.rejects(decideEvent(admin, current.id, { decision: "approved", feedback: "", expectedVersion: current.version }), hasStatus(409));
     });
     await t.test("resubmission persists edits and stale writers cannot overwrite them", async () => {
       const oldVersion = current.version;

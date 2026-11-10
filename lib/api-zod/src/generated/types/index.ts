@@ -13,6 +13,7 @@ export * from './eventCategory';
 export * from './eventEditInput';
 export * from './eventInput';
 export * from './eventInputParticipationType';
+export * from './eventOperationError';
 export * from './eventParticipant';
 export * from './eventParticipants';
 export * from './eventRegistration';

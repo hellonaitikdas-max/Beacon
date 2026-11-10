@@ -1,22 +1,47 @@
 import { useState } from 'react';
-import { useListReviewEvents, getListReviewEventsQueryKey } from '@workspace/api-client-react';
+import { useListReviewEvents, getListReviewEventsQueryKey, useReviewEvent } from '@workspace/api-client-react';
+import { useQueryClient } from '@tanstack/react-query';
 import type { CampusEvent, EventReviewInputDecision, ListReviewEventsStatus } from '@workspace/api-client-react';
 import { PageHead } from '@/components/workspace-shell';
 import { ErrorPanel } from '@/components/brand';
 import { EmptyBlock, EventRow, ListSkeleton, StatusTag } from '@/components/events';
 import { ReviewDialog } from '@/components/review-dialog';
-import { errMessage, pad } from '@/lib/beacon';
-import { STATUS_LABEL, fmtTimestampIST, useTitle } from '@/lib/events';
+import { errMessage, errStatus, pad } from '@/lib/beacon';
+import { STATUS_LABEL, fmtTimestampIST, invalidateEvents, useTitle } from '@/lib/events';
+import { useToast } from '@/hooks/use-toast';
 
 const FILTERS: ListReviewEventsStatus[] = ['pending', 'changes_requested', 'rejected', 'approved', 'all'];
 
 export function ReviewActions({ e, onPick }: { e: CampusEvent; onPick: (d: EventReviewInputDecision) => void }) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const approval = useReviewEvent();
+  const [error, setError] = useState<string | null>(null);
   if (e.status !== 'pending') return <StatusTag status={e.status} />;
   return (
-    <div className="flex flex-wrap gap-2">
-      <button className="btn btn-ink btn-sm" onClick={() => onPick('approved')} data-testid={`button-approve-${e.id}`}>Approve</button>
-      <button className="btn btn-line btn-sm" onClick={() => onPick('changes_requested')} data-testid={`button-changes-${e.id}`}>Request changes</button>
-      <button className="btn btn-danger btn-sm" onClick={() => onPick('rejected')} data-testid={`button-reject-${e.id}`}>Reject</button>
+    <div>
+      <div className="flex flex-wrap gap-2" aria-busy={approval.isPending}>
+        <button className="btn btn-ink btn-sm" disabled={approval.isPending} onClick={() => {
+          setError(null);
+          approval.mutate({ id: e.id, data: { decision: 'approved', feedback: '', expectedVersion: e.version } }, {
+            onSuccess: () => {
+              invalidateEvents(qc, e.id);
+              toast({ title: 'Approved', description: e.title });
+            },
+            onError: (x) => {
+              invalidateEvents(qc, e.id);
+              const message = errStatus(x) === 409
+                ? 'This submission changed. Review the refreshed event before deciding again.'
+                : errMessage(x, 'Could not approve this event.');
+              setError(message);
+              toast({ title: 'Approval not saved', description: message, variant: 'destructive' });
+            },
+          });
+        }} data-testid={`button-approve-${e.id}`}>{approval.isPending ? 'Approving' : 'Approve'}</button>
+        <button className="btn btn-line btn-sm" disabled={approval.isPending} onClick={() => onPick('changes_requested')} data-testid={`button-changes-${e.id}`}>Request changes</button>
+        <button className="btn btn-danger btn-sm" disabled={approval.isPending} onClick={() => onPick('rejected')} data-testid={`button-reject-${e.id}`}>Reject</button>
+      </div>
+      {error && <p className="mt-2 text-[13px] text-[#d9232e]" role="alert">{error}</p>}
     </div>
   );
 }

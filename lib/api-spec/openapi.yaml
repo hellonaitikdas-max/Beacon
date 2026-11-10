@@ -184,6 +184,7 @@ paths:
   /events/{id}/review:
     post:
       operationId: reviewEvent
+      description: Faculty/admin may approve a pending event immediately. Rejection and change requests require non-blank feedback. Identity, institution and reviewer are server-owned; stale decisions return 409.
       parameters:
         - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
       requestBody:
@@ -197,6 +198,26 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CampusEvent" }
+        "400":
+          description: Invalid decision or missing required feedback
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventOperationError" }
+        "403":
+          description: Faculty or administrator role required
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventOperationError" }
+        "404":
+          description: Event does not exist in the authenticated institution
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventOperationError" }
+        "409":
+          description: Event was already reviewed or revised; reload before deciding again
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventOperationError" }
   /me:
     get:
       operationId: getMe
@@ -426,6 +447,11 @@ components:
         eventId: { type: integer }
         total: { type: integer }
         participants: { type: array, items: { $ref: "#/components/schemas/EventParticipant" } }
+    EventOperationError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
     EventCategory:
       type: string
       enum: [hackathon, competition, workshop, seminar, cultural, sports, other]
@@ -458,7 +484,7 @@ components:
       required: [decision, feedback, expectedVersion]
       properties:
         decision: { type: string, enum: [approved, rejected, changes_requested] }
-        feedback: { type: string, maxLength: 2000 }
+        feedback: { type: string, maxLength: 2000, description: Non-blank after trimming for rejection or change requests; may be empty for approval. }
         expectedVersion: { type: integer, minimum: 1 }
     CampusEvent:
       allOf:

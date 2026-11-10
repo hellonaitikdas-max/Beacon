@@ -30,6 +30,7 @@ import type {
   CodeInput,
   EventEditInput,
   EventInput,
+  EventOperationError,
   EventParticipants,
   EventRegistration,
   EventRegistrationContext,
@@ -1425,6 +1426,9 @@ export const getReviewEventUrl = (id: number,) => {
   return `/api/events/${id}/review`
 }
 
+/**
+ * Faculty/admin may approve a pending event immediately. Rejection and change requests require non-blank feedback. Identity, institution and reviewer are server-owned; stale decisions return 409.
+ */
 export const reviewEvent = async (id: number,
     eventReviewInput: EventReviewInput, options?: Parameters<typeof customFetch>[1]): Promise<CampusEvent> => {
 
@@ -1457,7 +1461,7 @@ return customFetch<CampusEvent>(getReviewEventUrl(id),
 
 export const getReviewEventMutationKey = () => ['reviewEvent'] as const;
 
-export const getReviewEventMutationOptions = <TError = ErrorType<unknown>,
+export const getReviewEventMutationOptions = <TError = ErrorType<EventOperationError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewEvent>>, TError,ReviewEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof reviewEvent>>, TError,ReviewEventMutationVariables, TContext> => {
 
@@ -1486,10 +1490,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type ReviewEventMutationResult = NonNullable<Awaited<ReturnType<typeof reviewEvent>>>
     export type ReviewEventMutationBody = BodyType<EventReviewInput>
-    export type ReviewEventMutationError = ErrorType<unknown>
+    export type ReviewEventMutationError = ErrorType<EventOperationError>
     export type ReviewEventMutationVariables = {id: number;data: BodyType<EventReviewInput>}
 
-    export const useReviewEvent = <TError = ErrorType<unknown>,
+    export const useReviewEvent = <TError = ErrorType<EventOperationError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewEvent>>, TError,ReviewEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof reviewEvent>>,

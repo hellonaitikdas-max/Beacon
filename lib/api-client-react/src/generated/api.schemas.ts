@@ -74,6 +74,10 @@ export interface EventParticipants {
   participants: EventParticipant[];
 }
 
+export interface EventOperationError {
+  error: string;
+}
+
 export type EventCategory = typeof EventCategory[keyof typeof EventCategory];
 
 
@@ -144,7 +148,10 @@ export const EventReviewInputDecision = {
 
 export interface EventReviewInput {
   decision: EventReviewInputDecision;
-  /** @maxLength 2000 */
+  /**
+     * Non-blank after trimming for rejection or change requests; may be empty for approval.
+     * @maxLength 2000
+     */
   feedback: string;
   /** @minimum 1 */
   expectedVersion: number;

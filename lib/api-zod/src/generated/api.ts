@@ -573,6 +573,9 @@ export const UpdateEventResponse = zod.object({
 }))
 
 
+/**
+ * Faculty/admin may approve a pending event immediately. Rejection and change requests require non-blank feedback. Identity, institution and reviewer are server-owned; stale decisions return 409.
+ */
 
 
 
@@ -587,7 +590,7 @@ export const reviewEventBodyFeedbackMax = 2000;
 
 export const ReviewEventBody = zod.object({
   "decision": zod.enum(['approved', 'rejected', 'changes_requested']),
-  "feedback": zod.string().max(reviewEventBodyFeedbackMax),
+  "feedback": zod.string().max(reviewEventBodyFeedbackMax).describe('Non-blank after trimming for rejection or change requests; may be empty for approval.'),
   "expectedVersion": zod.number().int().min(1)
 })
 
