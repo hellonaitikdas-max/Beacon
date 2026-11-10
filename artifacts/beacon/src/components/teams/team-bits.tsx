@@ -62,7 +62,10 @@ export function TeamRow({ t, meId }: { t: RecruitmentTeam; meId: number }) {
         <span>{pad(t.roster.length)} ON ROSTER{t.maxTeamSize ? ` / MAX ${pad(t.maxTeamSize)}` : ''}</span>
         <span className="text-[#ff3b00]">{pad(open)} OPEN SPOTS</span>
       </div>
-      <div className="md:col-span-1 flex md:justify-end items-center"><ArrowRight size={16} /></div>
+      <div className="md:col-span-1 flex md:justify-end items-center gap-2">
+        <span className="mono text-[10px]">{t.leaderId === meId ? 'MANAGE' : t.recruitmentOpen ? 'JOIN TEAM' : 'VIEW TEAM'}</span>
+        <ArrowRight size={16} className="shrink-0" />
+      </div>
     </Link>
   );
 }

@@ -39,7 +39,7 @@ export function ApplyPanel({ team, meId }: { team: RecruitmentTeam; meId: number
   };
 
   return (
-    <section className="border border-[#111] bg-white" data-testid="panel-apply">
+    <section id="join-team" tabIndex={-1} className="border border-[#111] bg-white scroll-mt-4" data-testid="panel-apply">
       <div className="bg-[#111] text-[#f6f5f0] mono text-[11px] tracking-[0.1em] px-4 py-2">JOIN THIS TEAM</div>
       <div className="p-5 space-y-4">
         {mine.length > 0 && (
@@ -59,10 +59,14 @@ export function ApplyPanel({ team, meId }: { team: RecruitmentTeam; meId: number
             ))}
           </div>
         )}
-        {active ? null : !team.recruitmentOpen ? (
-          <p className="text-[14px] text-[#52524e]" data-testid="text-recruitment-closed">Recruitment is closed for this team.</p>
+        {active ? null : team.positions.length === 0 ? (
+          <p className="text-[14px] text-[#52524e]" data-testid="text-no-open-roles">
+            The leader has not listed any open roles yet. Ask the leader to open this team and choose <strong>Add role</strong>. Once a role is available, you can request to join here.
+          </p>
         ) : openRoles.length === 0 ? (
-          <p className="text-[14px] text-[#52524e]">All roles are filled.</p>
+          <p className="text-[14px] text-[#52524e]" data-testid="text-roles-full">All roles are filled. The leader must add another available spot before you can request to join.</p>
+        ) : !team.recruitmentOpen ? (
+          <p className="text-[14px] text-[#52524e]" data-testid="text-recruitment-closed">Recruitment is closed for this team.</p>
         ) : (
           <>
             <div><label htmlFor="ap-role" className="eyebrow block mb-2">Role</label>

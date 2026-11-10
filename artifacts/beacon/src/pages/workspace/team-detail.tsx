@@ -35,6 +35,12 @@ export default function TeamDetail({ me, id }: { me: Member; id: number }) {
 
   const isLeader = t.leaderId === me.id;
   const ext = t.externalEvent;
+  const ownApplication = t.applications.find((a) => a.applicantId === me.id && a.status !== 'declined');
+  const goToJoin = () => {
+    const panel = document.getElementById('join-team');
+    panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    panel?.focus({ preventScroll: true });
+  };
   const kick = (requestId: number, name: string) => {
     if (!window.confirm(`Remove ${name} from the team?`)) return;
     removeMember.mutate({ id: t.id, requestId }, {
@@ -67,6 +73,9 @@ export default function TeamDetail({ me, id }: { me: Member; id: number }) {
               <div className="mt-1">{ext ? <SafeLink url={ext.externalLink} /> : <span className="text-[13px]">Leader registers on the event page</span>}</div></div>
           </div>
           {isLeader && !editing && <button className="btn btn-ink btn-sm mt-6" onClick={() => setEditing(true)} data-testid="button-edit-team">Edit team</button>}
+          {!isLeader && <button className="btn btn-signal btn-sm mt-6" onClick={goToJoin} data-testid="button-open-join-team">
+            {ownApplication?.status === 'accepted' ? 'Your team membership' : ownApplication ? 'View your join request' : 'Join team'}
+          </button>}
         </div>
       </div>
       {isLeader && editing && <TeamSettings key={t.id} team={t} onDone={() => setEditing(false)} />}
@@ -89,11 +98,17 @@ export default function TeamDetail({ me, id }: { me: Member; id: number }) {
           </section>
           {isLeader && <LeaderRequests team={t} />}
         </div>
-        <aside className="lg:col-span-4 p-5 md:p-8">
+        <aside className="order-first lg:order-last lg:col-span-4 p-5 md:p-8">
           {isLeader ? (
             <div className="border border-[#d8d6d0] bg-white p-5" data-testid="panel-leader-note">
               <div className="eyebrow">Leader desk</div>
-              <p className="text-[14px] mt-2">{t.recruitmentOpen ? 'Recruitment is open. Review requests and keep roles current.' : 'Recruitment is closed by the server (event approval or deadline). Existing members remain.'}</p>
+              <p className="text-[14px] mt-2">You lead this team, so you do not need to join it.</p>
+              <p className="text-[14px] mt-2">{t.positions.length === 0
+                ? 'No one can request to join until you publish an open role. Use Add role in Role openings to set the skills and available spots.'
+                : t.positions.every((p) => p.spotsFilled >= p.spotsTotal)
+                  ? 'All advertised roles are filled. Add a role or increase its available spots within the team-size limit to recruit more members.'
+                  : t.recruitmentOpen ? 'Recruitment is open. Other members can use Join team to apply for an open role.'
+                    : 'Recruitment is closed by event approval, deadline or the team-size limit. Existing members remain.'}</p>
               {t.eventId && <Link href={`/workspace/events/${t.eventId}`} className="btn btn-line btn-sm mt-4" data-testid="link-register-event">Event registration</Link>}
             </div>
           ) : <ApplyPanel team={t} meId={me.id} />}

@@ -151,6 +151,11 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
             <div className="border-l-4 border-[#ff3b00] bg-[#f6f5f0] px-4 py-3 text-[14px]" data-testid="text-leader-only">
               Team registration enrolls <strong>only you, the team leader</strong>. Teammates are not registered and must not assume they are on the list.
             </div>
+            <div className="text-[14px] space-y-2" data-testid="text-team-join-guidance">
+              <p>This selector only lists teams you lead. To join someone else's team, go to Teams, open their team and choose Join team.</p>
+              <Link href="/workspace/teams" className="btn btn-line btn-sm" data-testid="link-find-team">Find a team to join <ArrowRight size={13} /></Link>
+              {teamId != null && <Link href={`/workspace/teams/${teamId}`} className="btn btn-line btn-sm ml-2" data-testid="link-manage-selected-team">Manage selected team</Link>}
+            </div>
             {teams.length > 0 ? (
               <fieldset>
                 <legend className="eyebrow mb-2">Your team for this event</legend>
