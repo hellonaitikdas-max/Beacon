@@ -34,6 +34,10 @@ Beacon is a private institutional community and opportunity platform, replacing 
 
 ## Run & Operate
 
+- Use Node.js 24 (configured in `.replit`) and pnpm. The locked API proxy and code-generation dependencies are not compatible with Node.js 20.
+- After a fresh import, run `pnpm install --frozen-lockfile`, then `pnpm --filter @workspace/db run push` to apply the schema to the development database.
+- Start the managed workflows `artifacts/beacon: web` and `artifacts/api-server: API Server`; they provide the required `PORT` and `BASE_PATH` settings. The public app is served at `/` and its API at `/api`.
+- This workspace has its own development database and Replit-managed Clerk instance. Repository imports do not copy the original app's accounts or campus data. Create an account and provision a campus through the landing page to start; no demo institutions or invite codes are seeded.
 - `pnpm --filter @workspace/beacon run dev` — managed frontend workflow.
 - `pnpm --filter @workspace/api-server run dev` — managed shared API workflow.
 - `pnpm run typecheck` — full workspace typecheck.
