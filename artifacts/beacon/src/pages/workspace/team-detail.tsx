@@ -12,6 +12,7 @@ import { PositionsManager } from '@/components/teams/positions-manager';
 import { LeaderRequests } from '@/components/teams/leader-requests';
 import { ApplyPanel } from '@/components/teams/apply-panel';
 import { TeamSettings } from '@/components/teams/team-settings';
+import { TeamSizeNotice } from '@/components/teams/team-size-notice';
 import { errMessage, errStatus, pad } from '@/lib/beacon';
 import { fmtEventDate, useTitle } from '@/lib/events';
 import { invalidateTeams } from '@/lib/teams';
@@ -66,8 +67,8 @@ export default function TeamDetail({ me, id }: { me: Member; id: number }) {
                 : t.eventTitle ? <Link href={`/workspace/events/${t.eventId}`} className="font-semibold mt-1 block underline underline-offset-4 hover:text-[#ff3b00]" data-testid="link-team-event">{t.eventTitle}</Link>
                 : <span className="font-semibold mt-1 block text-[#52524e]">Internal event unavailable</span>}
             </div>
-            <div className="p-4 border-r border-b border-[#d8d6d0]"><div className="eyebrow">{ext ? 'Date' : 'Max size'}</div>
-              <div className="mono text-[13px] mt-1">{ext ? fmtEventDate(ext.eventDate) : t.maxTeamSize ? `${pad(t.maxTeamSize)} INCL. LEADER` : 'NO LIMIT'}</div></div>
+            <div className="p-4 border-r border-b border-[#d8d6d0]"><div className="eyebrow">{ext ? 'Date' : 'Team size'}</div>
+              <div className="mono text-[13px] mt-1" data-testid="text-team-size-range">{ext ? fmtEventDate(ext.eventDate) : t.maxTeamSize ? `${t.minTeamSize}–${t.maxTeamSize} INCL. LEADER` : 'UNAVAILABLE'}</div></div>
             <div className="p-4 border-r border-b border-[#d8d6d0]"><div className="eyebrow">Leader</div><div className="font-semibold mt-1">{t.leaderName}</div></div>
             <div className="p-4 border-r border-b border-[#d8d6d0]"><div className="eyebrow">{ext ? 'Official link' : 'Registration'}</div>
               <div className="mt-1">{ext ? <SafeLink url={ext.externalLink} /> : <span className="text-[13px]">Leader registers on the event page</span>}</div></div>
@@ -103,6 +104,7 @@ export default function TeamDetail({ me, id }: { me: Member; id: number }) {
             <div className="border border-[#d8d6d0] bg-white p-5" data-testid="panel-leader-note">
               <div className="eyebrow">Leader desk</div>
               <p className="text-[14px] mt-2">You lead this team, so you do not need to join it.</p>
+              <div className="mt-3"><TeamSizeNotice memberCount={t.roster.length} minimum={t.minTeamSize} maximum={t.maxTeamSize} isRegistered={t.isRegistered} /></div>
               <p className="text-[14px] mt-2">{t.positions.length === 0
                 ? 'No one can request to join until you publish an open role. Use Add role in Role openings to set the skills and available spots.'
                 : t.positions.every((p) => p.spotsFilled >= p.spotsTotal)

@@ -59,7 +59,7 @@ export function TeamRow({ t, meId }: { t: RecruitmentTeam; meId: number }) {
         </div>
       </div>
       <div className="md:col-span-3 mono text-[12px] flex md:flex-col gap-3 md:gap-1">
-        <span>{pad(t.roster.length)} ON ROSTER{t.maxTeamSize ? ` / MAX ${pad(t.maxTeamSize)}` : ''}</span>
+        <span>{pad(t.roster.length)} ON ROSTER{t.maxTeamSize ? ` / ${t.minTeamSize === null ? 'MAX ' : `${pad(t.minTeamSize)}–`}${pad(t.maxTeamSize)}` : ''}</span>
         <span className="text-[#ff3b00]">{pad(open)} OPEN SPOTS</span>
       </div>
       <div className="md:col-span-1 flex md:justify-end items-center gap-2">

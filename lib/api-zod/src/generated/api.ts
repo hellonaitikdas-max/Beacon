@@ -43,7 +43,9 @@ export const ListTeamsResponseItem = zod.object({
   "leaderName": zod.string(),
   "eventId": zod.number().int().nullable(),
   "eventTitle": zod.string().nullable(),
+  "minTeamSize": zod.number().int().nullable(),
   "maxTeamSize": zod.number().int().nullable(),
+  "isRegistered": zod.boolean().describe('Whether the team leader has an event receipt for this team'),
   "recruitmentOpen": zod.boolean(),
   "positions": zod.array(zod.object({
   "roleTitle": zod.string().min(listTeamsResponseTwoPositionsItemOneRoleTitleMin).max(listTeamsResponseTwoPositionsItemOneRoleTitleMax),
@@ -151,7 +153,9 @@ export const CreateRecruitmentTeamResponse = zod.object({
   "leaderName": zod.string(),
   "eventId": zod.number().int().nullable(),
   "eventTitle": zod.string().nullable(),
+  "minTeamSize": zod.number().int().nullable(),
   "maxTeamSize": zod.number().int().nullable(),
+  "isRegistered": zod.boolean().describe('Whether the team leader has an event receipt for this team'),
   "recruitmentOpen": zod.boolean(),
   "positions": zod.array(zod.object({
   "roleTitle": zod.string().min(createRecruitmentTeamResponseTwoPositionsItemOneRoleTitleMin).max(createRecruitmentTeamResponseTwoPositionsItemOneRoleTitleMax),
@@ -224,7 +228,9 @@ export const GetRecruitmentTeamResponse = zod.object({
   "leaderName": zod.string(),
   "eventId": zod.number().int().nullable(),
   "eventTitle": zod.string().nullable(),
+  "minTeamSize": zod.number().int().nullable(),
   "maxTeamSize": zod.number().int().nullable(),
+  "isRegistered": zod.boolean().describe('Whether the team leader has an event receipt for this team'),
   "recruitmentOpen": zod.boolean(),
   "positions": zod.array(zod.object({
   "roleTitle": zod.string().min(getRecruitmentTeamResponseTwoPositionsItemOneRoleTitleMin).max(getRecruitmentTeamResponseTwoPositionsItemOneRoleTitleMax),
@@ -321,7 +327,9 @@ export const UpdateRecruitmentTeamResponse = zod.object({
   "leaderName": zod.string(),
   "eventId": zod.number().int().nullable(),
   "eventTitle": zod.string().nullable(),
+  "minTeamSize": zod.number().int().nullable(),
   "maxTeamSize": zod.number().int().nullable(),
+  "isRegistered": zod.boolean().describe('Whether the team leader has an event receipt for this team'),
   "recruitmentOpen": zod.boolean(),
   "positions": zod.array(zod.object({
   "roleTitle": zod.string().min(updateRecruitmentTeamResponseTwoPositionsItemOneRoleTitleMin).max(updateRecruitmentTeamResponseTwoPositionsItemOneRoleTitleMax),
@@ -419,7 +427,9 @@ export const CreateTeamPositionResponse = zod.object({
   "leaderName": zod.string(),
   "eventId": zod.number().int().nullable(),
   "eventTitle": zod.string().nullable(),
+  "minTeamSize": zod.number().int().nullable(),
   "maxTeamSize": zod.number().int().nullable(),
+  "isRegistered": zod.boolean().describe('Whether the team leader has an event receipt for this team'),
   "recruitmentOpen": zod.boolean(),
   "positions": zod.array(zod.object({
   "roleTitle": zod.string().min(createTeamPositionResponseTwoPositionsItemOneRoleTitleMin).max(createTeamPositionResponseTwoPositionsItemOneRoleTitleMax),
@@ -509,7 +519,9 @@ export const UpdateTeamPositionResponse = zod.object({
   "leaderName": zod.string(),
   "eventId": zod.number().int().nullable(),
   "eventTitle": zod.string().nullable(),
+  "minTeamSize": zod.number().int().nullable(),
   "maxTeamSize": zod.number().int().nullable(),
+  "isRegistered": zod.boolean().describe('Whether the team leader has an event receipt for this team'),
   "recruitmentOpen": zod.boolean(),
   "positions": zod.array(zod.object({
   "roleTitle": zod.string().min(updateTeamPositionResponseTwoPositionsItemOneRoleTitleMin).max(updateTeamPositionResponseTwoPositionsItemOneRoleTitleMax),
@@ -604,7 +616,9 @@ export const ApplyToTeamResponse = zod.object({
   "leaderName": zod.string(),
   "eventId": zod.number().int().nullable(),
   "eventTitle": zod.string().nullable(),
+  "minTeamSize": zod.number().int().nullable(),
   "maxTeamSize": zod.number().int().nullable(),
+  "isRegistered": zod.boolean().describe('Whether the team leader has an event receipt for this team'),
   "recruitmentOpen": zod.boolean(),
   "positions": zod.array(zod.object({
   "roleTitle": zod.string().min(applyToTeamResponseTwoPositionsItemOneRoleTitleMin).max(applyToTeamResponseTwoPositionsItemOneRoleTitleMax),
@@ -683,7 +697,9 @@ export const ReviewTeamApplicationResponse = zod.object({
   "leaderName": zod.string(),
   "eventId": zod.number().int().nullable(),
   "eventTitle": zod.string().nullable(),
+  "minTeamSize": zod.number().int().nullable(),
   "maxTeamSize": zod.number().int().nullable(),
+  "isRegistered": zod.boolean().describe('Whether the team leader has an event receipt for this team'),
   "recruitmentOpen": zod.boolean(),
   "positions": zod.array(zod.object({
   "roleTitle": zod.string().min(reviewTeamApplicationResponseTwoPositionsItemOneRoleTitleMin).max(reviewTeamApplicationResponseTwoPositionsItemOneRoleTitleMax),
@@ -755,6 +771,7 @@ export const getEventRegistrationResponseTeamsItemOneDescriptionMax = 1000;
 
 
 
+
 export const GetEventRegistrationResponse = zod.object({
   "registration": zod.union([zod.object({
   "id": zod.number().int(),
@@ -770,7 +787,8 @@ export const GetEventRegistrationResponse = zod.object({
 }).and(zod.object({
   "id": zod.number().int(),
   "eventId": zod.number().int(),
-  "leaderId": zod.number().int()
+  "leaderId": zod.number().int(),
+  "memberCount": zod.number().int().min(1).describe('Leader plus accepted teammates; excludes pending requests and unfilled roles')
 }))),
   "registrationOpen": zod.boolean()
 })
@@ -828,13 +846,15 @@ export const createEventTeamResponseOneDescriptionMax = 1000;
 
 
 
+
 export const CreateEventTeamResponse = zod.object({
   "name": zod.string().min(createEventTeamResponseOneNameMin).max(createEventTeamResponseOneNameMax),
   "description": zod.string().max(createEventTeamResponseOneDescriptionMax)
 }).and(zod.object({
   "id": zod.number().int(),
   "eventId": zod.number().int(),
-  "leaderId": zod.number().int()
+  "leaderId": zod.number().int(),
+  "memberCount": zod.number().int().min(1).describe('Leader plus accepted teammates; excludes pending requests and unfilled roles')
 }))
 
 
@@ -888,6 +908,8 @@ export const listSavedEventsResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0
 export const listSavedEventsResponseOneVenueMin = 2;
 export const listSavedEventsResponseOneVenueMax = 300;
 
+export const listSavedEventsResponseOneMinTeamSizeMax = 100;
+
 export const listSavedEventsResponseOneMaxTeamSizeMin = 2;
 export const listSavedEventsResponseOneMaxTeamSizeMax = 100;
 
@@ -903,6 +925,7 @@ export const ListSavedEventsResponseItem = zod.object({
   "venue": zod.string().min(listSavedEventsResponseOneVenueMin).max(listSavedEventsResponseOneVenueMax),
   "registrationDeadline": zod.coerce.date(),
   "participationType": zod.enum(['individual', 'team']),
+  "minTeamSize": zod.number().int().min(1).max(listSavedEventsResponseOneMinTeamSizeMax).nullable(),
   "maxTeamSize": zod.number().int().min(listSavedEventsResponseOneMaxTeamSizeMin).max(listSavedEventsResponseOneMaxTeamSizeMax).nullable()
 }).and(zod.object({
   "id": zod.number().int(),
@@ -970,6 +993,8 @@ export const listEventsResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):
 export const listEventsResponseOneVenueMin = 2;
 export const listEventsResponseOneVenueMax = 300;
 
+export const listEventsResponseOneMinTeamSizeMax = 100;
+
 export const listEventsResponseOneMaxTeamSizeMin = 2;
 export const listEventsResponseOneMaxTeamSizeMax = 100;
 
@@ -985,6 +1010,7 @@ export const ListEventsResponseItem = zod.object({
   "venue": zod.string().min(listEventsResponseOneVenueMin).max(listEventsResponseOneVenueMax),
   "registrationDeadline": zod.coerce.date(),
   "participationType": zod.enum(['individual', 'team']),
+  "minTeamSize": zod.number().int().min(1).max(listEventsResponseOneMinTeamSizeMax).nullable(),
   "maxTeamSize": zod.number().int().min(listEventsResponseOneMaxTeamSizeMin).max(listEventsResponseOneMaxTeamSizeMax).nullable()
 }).and(zod.object({
   "id": zod.number().int(),
@@ -1013,6 +1039,8 @@ export const createEventBodyEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\
 export const createEventBodyVenueMin = 2;
 export const createEventBodyVenueMax = 300;
 
+export const createEventBodyMinTeamSizeMax = 100;
+
 export const createEventBodyMaxTeamSizeMin = 2;
 export const createEventBodyMaxTeamSizeMax = 100;
 
@@ -1028,6 +1056,7 @@ export const CreateEventBody = zod.object({
   "venue": zod.string().min(createEventBodyVenueMin).max(createEventBodyVenueMax),
   "registrationDeadline": zod.coerce.date(),
   "participationType": zod.enum(['individual', 'team']),
+  "minTeamSize": zod.number().int().min(1).max(createEventBodyMinTeamSizeMax).nullable(),
   "maxTeamSize": zod.number().int().min(createEventBodyMaxTeamSizeMin).max(createEventBodyMaxTeamSizeMax).nullable()
 })
 
@@ -1042,6 +1071,8 @@ export const createEventResponseOneStartTimeRegExp = new RegExp('^([01]\\d|2[0-3
 export const createEventResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
 export const createEventResponseOneVenueMin = 2;
 export const createEventResponseOneVenueMax = 300;
+
+export const createEventResponseOneMinTeamSizeMax = 100;
 
 export const createEventResponseOneMaxTeamSizeMin = 2;
 export const createEventResponseOneMaxTeamSizeMax = 100;
@@ -1058,6 +1089,7 @@ export const CreateEventResponse = zod.object({
   "venue": zod.string().min(createEventResponseOneVenueMin).max(createEventResponseOneVenueMax),
   "registrationDeadline": zod.coerce.date(),
   "participationType": zod.enum(['individual', 'team']),
+  "minTeamSize": zod.number().int().min(1).max(createEventResponseOneMinTeamSizeMax).nullable(),
   "maxTeamSize": zod.number().int().min(createEventResponseOneMaxTeamSizeMin).max(createEventResponseOneMaxTeamSizeMax).nullable()
 }).and(zod.object({
   "id": zod.number().int(),
@@ -1085,6 +1117,8 @@ export const listMyEventsResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]
 export const listMyEventsResponseOneVenueMin = 2;
 export const listMyEventsResponseOneVenueMax = 300;
 
+export const listMyEventsResponseOneMinTeamSizeMax = 100;
+
 export const listMyEventsResponseOneMaxTeamSizeMin = 2;
 export const listMyEventsResponseOneMaxTeamSizeMax = 100;
 
@@ -1100,6 +1134,7 @@ export const ListMyEventsResponseItem = zod.object({
   "venue": zod.string().min(listMyEventsResponseOneVenueMin).max(listMyEventsResponseOneVenueMax),
   "registrationDeadline": zod.coerce.date(),
   "participationType": zod.enum(['individual', 'team']),
+  "minTeamSize": zod.number().int().min(1).max(listMyEventsResponseOneMinTeamSizeMax).nullable(),
   "maxTeamSize": zod.number().int().min(listMyEventsResponseOneMaxTeamSizeMin).max(listMyEventsResponseOneMaxTeamSizeMax).nullable()
 }).and(zod.object({
   "id": zod.number().int(),
@@ -1132,6 +1167,8 @@ export const listReviewEventsResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[
 export const listReviewEventsResponseOneVenueMin = 2;
 export const listReviewEventsResponseOneVenueMax = 300;
 
+export const listReviewEventsResponseOneMinTeamSizeMax = 100;
+
 export const listReviewEventsResponseOneMaxTeamSizeMin = 2;
 export const listReviewEventsResponseOneMaxTeamSizeMax = 100;
 
@@ -1147,6 +1184,7 @@ export const ListReviewEventsResponseItem = zod.object({
   "venue": zod.string().min(listReviewEventsResponseOneVenueMin).max(listReviewEventsResponseOneVenueMax),
   "registrationDeadline": zod.coerce.date(),
   "participationType": zod.enum(['individual', 'team']),
+  "minTeamSize": zod.number().int().min(1).max(listReviewEventsResponseOneMinTeamSizeMax).nullable(),
   "maxTeamSize": zod.number().int().min(listReviewEventsResponseOneMaxTeamSizeMin).max(listReviewEventsResponseOneMaxTeamSizeMax).nullable()
 }).and(zod.object({
   "id": zod.number().int(),
@@ -1194,6 +1232,8 @@ export const getEventResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0
 export const getEventResponseOneVenueMin = 2;
 export const getEventResponseOneVenueMax = 300;
 
+export const getEventResponseOneMinTeamSizeMax = 100;
+
 export const getEventResponseOneMaxTeamSizeMin = 2;
 export const getEventResponseOneMaxTeamSizeMax = 100;
 
@@ -1209,6 +1249,7 @@ export const GetEventResponse = zod.object({
   "venue": zod.string().min(getEventResponseOneVenueMin).max(getEventResponseOneVenueMax),
   "registrationDeadline": zod.coerce.date(),
   "participationType": zod.enum(['individual', 'team']),
+  "minTeamSize": zod.number().int().min(1).max(getEventResponseOneMinTeamSizeMax).nullable(),
   "maxTeamSize": zod.number().int().min(getEventResponseOneMaxTeamSizeMin).max(getEventResponseOneMaxTeamSizeMax).nullable()
 }).and(zod.object({
   "id": zod.number().int(),
@@ -1243,6 +1284,8 @@ export const updateEventBodyOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-
 export const updateEventBodyOneVenueMin = 2;
 export const updateEventBodyOneVenueMax = 300;
 
+export const updateEventBodyOneMinTeamSizeMax = 100;
+
 export const updateEventBodyOneMaxTeamSizeMin = 2;
 export const updateEventBodyOneMaxTeamSizeMax = 100;
 
@@ -1259,6 +1302,7 @@ export const UpdateEventBody = zod.object({
   "venue": zod.string().min(updateEventBodyOneVenueMin).max(updateEventBodyOneVenueMax),
   "registrationDeadline": zod.coerce.date(),
   "participationType": zod.enum(['individual', 'team']),
+  "minTeamSize": zod.number().int().min(1).max(updateEventBodyOneMinTeamSizeMax).nullable(),
   "maxTeamSize": zod.number().int().min(updateEventBodyOneMaxTeamSizeMin).max(updateEventBodyOneMaxTeamSizeMax).nullable()
 }).and(zod.object({
   "expectedVersion": zod.number().int().min(1)
@@ -1276,6 +1320,8 @@ export const updateEventResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3])
 export const updateEventResponseOneVenueMin = 2;
 export const updateEventResponseOneVenueMax = 300;
 
+export const updateEventResponseOneMinTeamSizeMax = 100;
+
 export const updateEventResponseOneMaxTeamSizeMin = 2;
 export const updateEventResponseOneMaxTeamSizeMax = 100;
 
@@ -1291,6 +1337,7 @@ export const UpdateEventResponse = zod.object({
   "venue": zod.string().min(updateEventResponseOneVenueMin).max(updateEventResponseOneVenueMax),
   "registrationDeadline": zod.coerce.date(),
   "participationType": zod.enum(['individual', 'team']),
+  "minTeamSize": zod.number().int().min(1).max(updateEventResponseOneMinTeamSizeMax).nullable(),
   "maxTeamSize": zod.number().int().min(updateEventResponseOneMaxTeamSizeMin).max(updateEventResponseOneMaxTeamSizeMax).nullable()
 }).and(zod.object({
   "id": zod.number().int(),
@@ -1339,6 +1386,8 @@ export const reviewEventResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3])
 export const reviewEventResponseOneVenueMin = 2;
 export const reviewEventResponseOneVenueMax = 300;
 
+export const reviewEventResponseOneMinTeamSizeMax = 100;
+
 export const reviewEventResponseOneMaxTeamSizeMin = 2;
 export const reviewEventResponseOneMaxTeamSizeMax = 100;
 
@@ -1354,6 +1403,7 @@ export const ReviewEventResponse = zod.object({
   "venue": zod.string().min(reviewEventResponseOneVenueMin).max(reviewEventResponseOneVenueMax),
   "registrationDeadline": zod.coerce.date(),
   "participationType": zod.enum(['individual', 'team']),
+  "minTeamSize": zod.number().int().min(1).max(reviewEventResponseOneMinTeamSizeMax).nullable(),
   "maxTeamSize": zod.number().int().min(reviewEventResponseOneMaxTeamSizeMin).max(reviewEventResponseOneMaxTeamSizeMax).nullable()
 }).and(zod.object({
   "id": zod.number().int(),

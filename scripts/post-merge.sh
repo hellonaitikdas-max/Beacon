@@ -1,4 +1,6 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 pnpm install --frozen-lockfile
-pnpm --filter db push
+# Development only: backfill legacy rows before validating new constraints.
+# Do not run this hook from deployment builds or application startup.
+pnpm --filter @workspace/db run migrate:dev

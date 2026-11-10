@@ -10,6 +10,8 @@ import type { CampusEvent } from '@workspace/api-client-react';
 import { ErrorPanel } from '@/components/brand';
 import { errMessage } from '@/lib/beacon';
 import { fmtTimestampIST, invalidateEvents } from '@/lib/events';
+import { invalidateTeams, teamSizeIssue } from '@/lib/teams';
+import { TeamSizeNotice } from '@/components/teams/team-size-notice';
 
 /** Ticks every second so deadline countdown/closed state updates while the page is open. */
 export function useNow(ms = 1000) {
@@ -51,6 +53,8 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
   const isTeam = e.participationType === 'team';
 
   const teams = data?.teams ?? [];
+  const selectedTeam = teams.find((t) => t.id === teamId);
+  const teamIssue = selectedTeam ? teamSizeIssue(selectedTeam.memberCount, e.minTeamSize, e.maxTeamSize) : null;
   useEffect(() => {
     if (teamId != null && data && !data.teams.some((t) => t.id === teamId)) setTeamId(null);
   }, [data, teamId]);
@@ -84,6 +88,10 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
           <span>{reg.teamName ? 'Only you, the team leader, are enrolled. Teammates are not registered by this receipt.' : 'You are enrolled for this event.'}</span>
           <Link href="/workspace/my-registrations" className="mono text-[11px] tracking-[0.08em] hover:text-[#ff3b00] inline-flex items-center gap-1" data-testid="link-my-registrations">MY REGISTRATIONS <ArrowRight size={12} /></Link>
         </div>
+        {reg.teamId != null && (() => {
+          const registeredTeam = teams.find((t) => t.id === reg.teamId);
+          return registeredTeam ? <div className="px-5 pb-4"><TeamSizeNotice memberCount={registeredTeam.memberCount} minimum={e.minTeamSize} maximum={e.maxTeamSize} isRegistered teamId={reg.teamId} /></div> : null;
+        })()}
       </div>
     );
   }
@@ -108,13 +116,14 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
   };
 
   const doRegister = () => {
-    if (submitting.current || !canRegister) return;
+    if (submitting.current || !canRegister || (isTeam && (!selectedTeam || teamIssue))) return;
     submitting.current = true;
     setRegErr(null);
     register.mutate({ id: e.id, data: { teamId: isTeam ? teamId : null, expectedVersion: e.version } }, {
       onSuccess: (receipt) => {
         qc.setQueryData(key, (old: typeof data) => old ? { ...old, registration: receipt } : old);
         afterChange();
+        invalidateTeams(qc, receipt.teamId ?? undefined, e.id);
       },
       onError: (err) => { setRegErr(errMessage(err, 'Registration failed.')); afterChange(); invalidateEvents(qc, e.id); },
       onSettled: () => { submitting.current = false; },
@@ -150,6 +159,7 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
           <>
             <div className="border-l-4 border-[#ff3b00] bg-[#f6f5f0] px-4 py-3 text-[14px]" data-testid="text-leader-only">
               Team registration enrolls <strong>only you, the team leader</strong>. Teammates are not registered and must not assume they are on the list.
+              <p className="mt-2">Required roster: <strong>{e.minTeamSize}–{e.maxTeamSize} members including leader</strong>. You can create a team now and recruit before registering.</p>
             </div>
             <div className="text-[14px] space-y-2" data-testid="text-team-join-guidance">
               <p>This selector only lists teams you lead. To join someone else's team, go to Teams, open their team and choose Join team.</p>
@@ -163,7 +173,7 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
                   {teams.map((t) => (
                     <label key={t.id} className={`flex items-start gap-3 px-4 py-3 border-b last:border-b-0 border-[#d8d6d0] cursor-pointer snap ${teamId === t.id ? 'bg-[#111] text-[#f6f5f0]' : 'hover:bg-[#f6f5f0]'}`} data-testid={`option-team-${t.id}`}>
                       <input type="radio" name="team" className="mt-1 accent-[#ff3b00]" checked={teamId === t.id} onChange={() => setTeamId(t.id)} />
-                      <span className="min-w-0"><span className="font-semibold break-words">{t.name}</span>{t.description && <span className="block text-[13px] opacity-75 break-words">{t.description}</span>}</span>
+                      <span className="min-w-0"><span className="font-semibold break-words">{t.name}</span><span className="block text-[13px] opacity-75">{t.memberCount} on roster · required {e.minTeamSize}–{e.maxTeamSize} including leader</span>{t.description && <span className="block text-[13px] opacity-75 break-words">{t.description}</span>}</span>
                     </label>
                   ))}
                 </div>
@@ -181,12 +191,13 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
                 </div>
               </form>
             )}
+            {selectedTeam && <TeamSizeNotice memberCount={selectedTeam.memberCount} minimum={e.minTeamSize} maximum={e.maxTeamSize} teamId={selectedTeam.id} />}
           </>
         )}
         {regErr && <p className="text-[14px] text-[#d9232e] border-l-4 border-[#d9232e] bg-[#fbeeee] px-4 py-3" role="alert" data-testid="text-register-error">{regErr}</p>}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span className="mono text-[11px] text-[#52524e]">DEADLINE {fmtTimestampIST(e.registrationDeadline)} / SERVER DECIDES</span>
-          <button className="btn btn-signal" onClick={doRegister} disabled={register.isPending || (isTeam && teamId == null)} data-testid="button-register">
+          <button className="btn btn-signal" onClick={doRegister} disabled={register.isPending || (isTeam && (!selectedTeam || !!teamIssue))} data-testid="button-register">
             {register.isPending ? 'Registering' : isTeam ? 'Register as team leader' : 'Register'} <ArrowRight size={14} />
           </button>
         </div>

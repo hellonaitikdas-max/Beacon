@@ -19,7 +19,11 @@ export type RecruitmentTeam = TeamDetailsInput & ({
   /** @nullable */
   eventTitle: string | null;
   /** @nullable */
+  minTeamSize: number | null;
+  /** @nullable */
   maxTeamSize: number | null;
+  /** Whether the team leader has an event receipt for this team */
+  isRegistered: boolean;
   recruitmentOpen: boolean;
   positions: TeamPosition[];
   roster: TeamRosterMember[];

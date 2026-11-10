@@ -34,6 +34,12 @@ export interface EventInput {
   registrationDeadline: Date;
   participationType: EventInputParticipationType;
   /**
+     * @minimum 1
+     * @maximum 100
+     * @nullable
+     */
+  minTeamSize: number | null;
+  /**
      * @minimum 2
      * @maximum 100
      * @nullable

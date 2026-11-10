@@ -596,14 +596,16 @@ components:
       allOf:
         - { $ref: "#/components/schemas/TeamDetailsInput" }
         - type: object
-          required: [id, leaderId, leaderName, eventId, eventTitle, maxTeamSize, recruitmentOpen, positions, roster, applications]
+          required: [id, leaderId, leaderName, eventId, eventTitle, minTeamSize, maxTeamSize, isRegistered, recruitmentOpen, positions, roster, applications]
           properties:
             id: { type: integer }
             leaderId: { type: integer }
             leaderName: { type: string }
             eventId: { type: ["integer", "null"] }
             eventTitle: { type: ["string", "null"] }
+            minTeamSize: { type: ["integer", "null"] }
             maxTeamSize: { type: ["integer", "null"] }
+            isRegistered: { type: boolean, description: Whether the team leader has an event receipt for this team }
             recruitmentOpen: { type: boolean }
             positions: { type: array, items: { $ref: "#/components/schemas/TeamPosition" } }
             roster: { type: array, items: { $ref: "#/components/schemas/TeamRosterMember" } }
@@ -618,11 +620,12 @@ components:
       allOf:
         - { $ref: "#/components/schemas/EventTeamInput" }
         - type: object
-          required: [id, eventId, leaderId]
+          required: [id, eventId, leaderId, memberCount]
           properties:
             id: { type: integer }
             eventId: { type: integer }
             leaderId: { type: integer }
+            memberCount: { type: integer, minimum: 1, description: Leader plus accepted teammates; excludes pending requests and unfilled roles }
     RegistrationInput:
       type: object
       required: [teamId, expectedVersion]
@@ -682,7 +685,7 @@ components:
       enum: [pending, approved, rejected, changes_requested]
     EventInput:
       type: object
-      required: [title, description, category, date, startTime, endTime, venue, registrationDeadline, participationType, maxTeamSize]
+      required: [title, description, category, date, startTime, endTime, venue, registrationDeadline, participationType, minTeamSize, maxTeamSize]
       properties:
         title: { type: string, minLength: 3, maxLength: 180 }
         description: { type: string, minLength: 10, maxLength: 10000 }
@@ -693,6 +696,7 @@ components:
         venue: { type: string, minLength: 2, maxLength: 300 }
         registrationDeadline: { type: string, format: date-time }
         participationType: { type: string, enum: [individual, team] }
+        minTeamSize: { type: ["integer", "null"], minimum: 1, maximum: 100 }
         maxTeamSize: { type: ["integer", "null"], minimum: 2, maximum: 100 }
     EventEditInput:
       allOf:

@@ -11,4 +11,9 @@ export type EventTeam = EventTeamInput & {
   id: number;
   eventId: number;
   leaderId: number;
+  /**
+     * Leader plus accepted teammates; excludes pending requests and unfilled roles
+     * @minimum 1
+     */
+  memberCount: number;
 };

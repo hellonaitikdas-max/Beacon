@@ -103,7 +103,18 @@ export function EventForm({
   const [f, setF] = useState<EventFormState>(initial);
   const [errors, setErrors] = useState<FormErrors>({});
   const [ack, setAck] = useState(false);
-  const set = <K extends keyof EventFormState>(k: K, v: EventFormState[K]) => setF((p) => ({ ...p, [k]: v }));
+  const set = <K extends keyof EventFormState>(k: K, v: EventFormState[K]) => {
+    setF((p) => ({ ...p, [k]: v }));
+    setErrors((p) => {
+      const next = { ...p };
+      delete next[k];
+      if (k === 'minTeamSize' || k === 'maxTeamSize') {
+        delete next.minTeamSize;
+        delete next.maxTeamSize;
+      }
+      return next;
+    });
+  };
   const today = todayIST();
   const a = (k: keyof EventFormState) => ({ 'aria-invalid': !!errors[k], 'aria-describedby': errors[k] ? `ev-${k}-err` : undefined });
 
@@ -151,16 +162,21 @@ export function EventForm({
           <div className="grid grid-cols-2 border border-[#d8d6d0]">
             {(['individual', 'team'] as const).map((p) => (
               <button type="button" key={p} aria-pressed={f.participationType === p}
-                onClick={() => setF((s) => ({ ...s, participationType: p, maxTeamSize: p === 'individual' ? '' : s.maxTeamSize || '4' }))}
+                onClick={() => setF((s) => ({ ...s, participationType: p, minTeamSize: p === 'individual' ? '' : s.minTeamSize || '2', maxTeamSize: p === 'individual' ? '' : s.maxTeamSize || '4' }))}
                 className={`h-12 mono text-[11px] tracking-[0.1em] uppercase snap ${p === 'team' ? 'border-l border-[#d8d6d0]' : ''} ${f.participationType === p ? 'bg-[#111] text-white' : 'bg-white hover:bg-[#f6f5f0]'}`}
                 data-testid={`toggle-participation-${p}`}>{p}</button>
             ))}
           </div>
         </fieldset>
         {f.participationType === 'team' && (
-          <Field id="ev-maxTeamSize" label="Max team size" error={errors.maxTeamSize} hint="2 to 100" className="md:col-span-2">
+          <>
+          <Field id="ev-minTeamSize" label="Min team size" error={errors.minTeamSize} hint="Includes leader and accepted teammates." className="md:col-span-3">
+            <input id="ev-minTeamSize" type="number" min={1} max={Number(f.maxTeamSize) || 100} step={1} className="field mono" value={f.minTeamSize} onChange={(e) => set('minTeamSize', e.target.value)} {...a('minTeamSize')} data-testid="input-min-team-size" />
+          </Field>
+          <Field id="ev-maxTeamSize" label="Max team size" error={errors.maxTeamSize} hint="2 to 100, including leader." className="md:col-span-3">
             <input id="ev-maxTeamSize" type="number" min={2} max={100} step={1} className="field mono" value={f.maxTeamSize} onChange={(e) => set('maxTeamSize', e.target.value)} {...a('maxTeamSize')} data-testid="input-max-team-size" />
           </Field>
+          </>
         )}
         <Field id="ev-description" label="Description" error={errors.description} hint={`${f.description.trim().length} / 10000`} className="md:col-span-6">
           <textarea id="ev-description" rows={7} className="field" maxLength={10000} value={f.description} onChange={(e) => set('description', e.target.value)} {...a('description')} data-testid="input-description" />

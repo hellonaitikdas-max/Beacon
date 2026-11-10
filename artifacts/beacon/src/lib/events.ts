@@ -10,6 +10,7 @@ import {
   getListMyRegistrationsQueryKey,
   getGetEventRegistrationQueryKey,
   getGetEventParticipantsQueryKey,
+  getListTeamsQueryKey,
 } from '@workspace/api-client-react';
 import type { CampusEvent, EventCategory, EventInput, EventStatus, Role } from '@workspace/api-client-react';
 
@@ -109,19 +110,20 @@ export type EventFormState = {
   venue: string;
   deadline: string;
   participationType: 'individual' | 'team';
+  minTeamSize: string;
   maxTeamSize: string;
 };
 
 export const EMPTY_FORM: EventFormState = {
   title: '', description: '', category: '', date: '', startTime: '', endTime: '', venue: '', deadline: '',
-  participationType: 'individual', maxTeamSize: '',
+  participationType: 'individual', minTeamSize: '', maxTeamSize: '',
 };
 
 export function eventToForm(e: CampusEvent): EventFormState {
   return {
     title: e.title, description: e.description, category: e.category, date: e.date, startTime: e.startTime,
     endTime: e.endTime, venue: e.venue, deadline: isoToLocalIST(e.registrationDeadline),
-    participationType: e.participationType, maxTeamSize: e.maxTeamSize == null ? '' : String(e.maxTeamSize),
+    participationType: e.participationType, minTeamSize: e.minTeamSize == null ? '' : String(e.minTeamSize), maxTeamSize: e.maxTeamSize == null ? '' : String(e.maxTeamSize),
   };
 }
 
@@ -152,23 +154,29 @@ export function validateEvent(f: EventFormState): { errors: FormErrors; input: E
     if (!(dl > now)) e.deadline = 'Deadline must be in the future.';
     else if (!Number.isNaN(start) && dl > start) e.deadline = 'Deadline must be on or before the event start.';
   }
-  let maxTeamSize: number | null = null;
+  let minTeamSize: number | null = null, maxTeamSize: number | null = null;
   if (f.participationType === 'team') {
     const n = Number(f.maxTeamSize);
     if (!Number.isInteger(n) || n < 2 || n > 100) e.maxTeamSize = 'Team size must be a whole number from 2 to 100.';
     else maxTeamSize = n;
+    const minimum = Number(f.minTeamSize);
+    if (!Number.isInteger(minimum) || minimum < 1 || minimum > 100) e.minTeamSize = 'Minimum must be a whole number from 1 to 100.';
+    else if (maxTeamSize !== null && minimum > maxTeamSize) e.minTeamSize = 'Minimum cannot exceed the maximum team size.';
+    else minTeamSize = minimum;
   }
   if (Object.keys(e).length) return { errors: e, input: null };
   return {
     errors: e,
     input: {
       title, description, category: f.category as EventCategory, date: f.date, startTime: f.startTime, endTime: f.endTime,
-      venue, registrationDeadline: localISTToIso(f.deadline.slice(0, 16)), participationType: f.participationType, maxTeamSize,
+      venue, registrationDeadline: localISTToIso(f.deadline.slice(0, 16)), participationType: f.participationType, minTeamSize, maxTeamSize,
     },
   };
 }
 
 export function invalidateEvents(qc: QueryClient, id?: number) {
+  qc.invalidateQueries({ queryKey: getListTeamsQueryKey() });
+  qc.invalidateQueries({ predicate: (q) => typeof q.queryKey[0] === 'string' && q.queryKey[0].startsWith('/api/teams/') });
   qc.invalidateQueries({ queryKey: getListEventsQueryKey() });
   qc.invalidateQueries({ queryKey: getListMyEventsQueryKey() });
   qc.invalidateQueries({ queryKey: getListReviewEventsQueryKey() });

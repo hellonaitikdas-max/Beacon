@@ -6,6 +6,15 @@ import type { TeamPositionInput } from '@workspace/api-client-react';
 
 export const EXTERNAL_LABEL = 'EXTERNAL — NOT FACULTY APPROVED';
 
+export function teamSizeIssue(size: number, minimum: number | null, maximum: number | null): string | null {
+  if (minimum !== null && size < minimum) {
+    const missing = minimum - size;
+    return `${missing} more accepted member${missing === 1 ? '' : 's'} needed (${size}/${minimum} minimum, including leader).`;
+  }
+  if (maximum !== null && size > maximum) return `Roster of ${size} exceeds the maximum of ${maximum}, including leader.`;
+  return null;
+}
+
 export function invalidateTeams(qc: QueryClient, teamId?: number, eventId?: number | null) {
   qc.invalidateQueries({ queryKey: getListTeamsQueryKey() });
   qc.invalidateQueries({ queryKey: getListMyTeamApplicationsQueryKey() });

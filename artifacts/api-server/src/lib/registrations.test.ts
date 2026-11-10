@@ -30,10 +30,10 @@ test("Step 4 registration: leader-only enrolment, deadlines, duplicates and tena
     const date = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
     const input = { title: "Registration regression", description: "Testing real persisted event registrations.", category: "workshop" as const,
       date, startTime: "10:00", endTime: "12:00", venue: "Test hall", registrationDeadline: new Date(`${date}T08:00:00+05:30`),
-      participationType: "individual" as const, maxTeamSize: null };
+      participationType: "individual" as const, minTeamSize: null, maxTeamSize: null };
     const approve = async (id: number, version: number) => decideEvent(admin, id, { decision: "approved", feedback: "", expectedVersion: version });
     let individual = await submitEvent(owner, input);
-    let teamEvent = await submitEvent(owner, { ...input, participationType: "team", maxTeamSize: 4 });
+    let teamEvent = await submitEvent(owner, { ...input, participationType: "team", minTeamSize: 1, maxTeamSize: 4 });
 
     await t.test("pending/foreign events cannot accept registrations or teams", async () => {
       await assert.rejects(registerEvent(leader, individual.id, { teamId: null, expectedVersion: individual.version }), status(409));
@@ -78,7 +78,7 @@ test("Step 4 registration: leader-only enrolment, deadlines, duplicates and tena
     });
     await t.test("approval withdrawal preserves receipts, blocks registration and forbids type conversion", async () => {
       await assert.rejects(reviseEvent(owner, teamEvent.id, input, teamEvent.version), status(409));
-      teamEvent = await reviseEvent(owner, teamEvent.id, { ...input, participationType: "team", maxTeamSize: 4 }, teamEvent.version);
+      teamEvent = await reviseEvent(owner, teamEvent.id, { ...input, participationType: "team", minTeamSize: 1, maxTeamSize: 4 }, teamEvent.version);
       assert.equal((await myRegistrations(leader)).find((r) => r.eventId === teamEvent.id)?.eventStatus, "pending");
       assert.equal((await eventParticipants(owner, teamEvent.id)).total, 1);
       await assert.rejects(registerEvent(other, teamEvent.id, { teamId: null, expectedVersion: teamEvent.version }), status(409));

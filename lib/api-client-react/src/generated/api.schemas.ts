@@ -119,7 +119,11 @@ export type RecruitmentTeam = TeamDetailsInput & ({
   /** @nullable */
   eventTitle: string | null;
   /** @nullable */
+  minTeamSize: number | null;
+  /** @nullable */
   maxTeamSize: number | null;
+  /** Whether the team leader has an event receipt for this team */
+  isRegistered: boolean;
   recruitmentOpen: boolean;
   positions: TeamPosition[];
   roster: TeamRosterMember[];
@@ -140,6 +144,11 @@ export type EventTeam = EventTeamInput & {
   id: number;
   eventId: number;
   leaderId: number;
+  /**
+     * Leader plus accepted teammates; excludes pending requests and unfilled roles
+     * @minimum 1
+     */
+  memberCount: number;
 };
 
 export interface RegistrationInput {
@@ -245,6 +254,12 @@ export interface EventInput {
   venue: string;
   registrationDeadline: string;
   participationType: EventInputParticipationType;
+  /**
+     * @minimum 1
+     * @maximum 100
+     * @nullable
+     */
+  minTeamSize: number | null;
   /**
      * @minimum 2
      * @maximum 100

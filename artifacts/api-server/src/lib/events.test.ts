@@ -18,7 +18,7 @@ test("Beacon events: lifecycle, tenant isolation and persistent bookmarks", asyn
   const draft: EventInput = {
     title: `Regression workshop ${suffix}`, description: "A detailed test-only campus workshop.",
     category: "workshop", date: eventDay, startTime: "10:00", endTime: "12:00",
-    venue: "Test auditorium", registrationDeadline: deadline, participationType: "individual", maxTeamSize: null,
+    venue: "Test auditorium", registrationDeadline: deadline, participationType: "individual", minTeamSize: null, maxTeamSize: null,
   };
   try {
     const institutions = await db.insert(institutionsTable).values([

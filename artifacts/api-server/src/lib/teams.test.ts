@@ -37,7 +37,7 @@ test("Step 5: tenant-private recruitment, roles, atomic decisions and external l
     const draft = {
       title: "Step 5 test event", description: "Recruitment regression event", category: "hackathon" as const,
       date, startTime: "10:00", endTime: "12:00", venue: "Hall",
-      registrationDeadline: new Date(`${date}T08:00:00+05:30`), participationType: "team" as const, maxTeamSize: 3,
+      registrationDeadline: new Date(`${date}T08:00:00+05:30`), participationType: "team" as const, minTeamSize: 1, maxTeamSize: 3,
     };
     let event = await submitEvent(organiser, draft);
     const internalInput = { name: "Internal team", description: "Find teammates", eventId: event.id, externalEvent: null,

@@ -54,7 +54,7 @@ export default function EventDetail({ me, id }: { me: Member; id: number }) {
             ['DATE', fmtEventDate(e.date)],
             ['VENUE', e.venue],
             ['REGISTER BY', fmtTimestampIST(e.registrationDeadline)],
-            ['PARTICIPATION', e.participationType === 'team' ? `Team, up to ${e.maxTeamSize}` : 'Individual'],
+            ['PARTICIPATION', e.participationType === 'team' ? `Team, ${e.minTeamSize}–${e.maxTeamSize} including leader` : 'Individual'],
             ['ORGANISER', e.organiserName],
             ['LAST UPDATED', fmtTimestampIST(e.updatedAt)],
           ].map(([k, v]) => (

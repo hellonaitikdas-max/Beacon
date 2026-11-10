@@ -74,9 +74,10 @@ export function CreateTeamForm({ kind, onClose }: { kind: 'internal' | 'external
             ) : (
               <select id="ct-event" className="field" value={eventId} onChange={(e) => setEventId(e.target.value)} data-testid="select-team-event">
                 <option value="">Select an event</option>
-                {teamEvents.map((e) => <option key={e.id} value={e.id}>{fmtEventDate(e.date)} — {e.title}{e.maxTeamSize ? ` (max ${e.maxTeamSize} incl. leader)` : ''}</option>)}
+                {teamEvents.map((e) => <option key={e.id} value={e.id}>{fmtEventDate(e.date)} — {e.title}{e.maxTeamSize ? ` (${e.minTeamSize}–${e.maxTeamSize} incl. leader)` : ''}</option>)}
               </select>
             )}
+            {chosen && <p className="text-[13px] text-[#52524e] mt-2" data-testid="text-create-team-size">Required to register: {chosen.minTeamSize}–{chosen.maxTeamSize} members including you as leader. Create the team first, then recruit and accept teammates; pending requests do not count.</p>}
           </div>
         ) : (
           <>

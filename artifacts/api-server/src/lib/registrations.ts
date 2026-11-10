@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, sql } from "drizzle-orm";
-import { db, eventsTable, membersTable, registrationsTable, teamsTable, type Member } from "@workspace/db";
+import { db, eventsTable, membersTable, registrationsTable, teamsTable, teamJoinRequestsTable, type Member } from "@workspace/db";
 import type { EventTeamInput, RegistrationInput } from "@workspace/api-zod";
 import { findEvent } from "./events";
 import { HttpError } from "./tenant";
@@ -17,8 +17,17 @@ export async function registrationContext(actor: Member, eventId: number) {
   const [registration] = await registrationQuery().where(and(
     eq(registrationsTable.institutionId, actor.institutionId), eq(registrationsTable.eventId, eventId), eq(registrationsTable.memberId, actor.id),
   ));
-  const teams = await db.select({ id: teamsTable.id, eventId: teamsTable.eventId, leaderId: teamsTable.leaderId, name: teamsTable.name, description: teamsTable.description })
-    .from(teamsTable).where(and(eq(teamsTable.institutionId, actor.institutionId), eq(teamsTable.eventId, eventId), eq(teamsTable.leaderId, actor.id)));
+  const acceptedCounts = db.select({
+    teamId: teamJoinRequestsTable.teamId,
+    count: sql<number>`count(*)::int`.as("accepted_count"),
+  }).from(teamJoinRequestsTable).where(and(
+    eq(teamJoinRequestsTable.institutionId, actor.institutionId), eq(teamJoinRequestsTable.status, "accepted"),
+  )).groupBy(teamJoinRequestsTable.teamId).as("accepted_roster");
+  const teams = await db.select({
+    id: teamsTable.id, eventId: teamsTable.eventId, leaderId: teamsTable.leaderId, name: teamsTable.name, description: teamsTable.description,
+    memberCount: sql<number>`1 + coalesce(${acceptedCounts.count}, 0)`,
+  }).from(teamsTable).leftJoin(acceptedCounts, eq(acceptedCounts.teamId, teamsTable.id))
+    .where(and(eq(teamsTable.institutionId, actor.institutionId), eq(teamsTable.eventId, eventId), eq(teamsTable.leaderId, actor.id)));
   return { registration: registration ? { ...registration, registeredAt: registration.registeredAt.toISOString() } : null,
     teams, registrationOpen: event.status === "approved" && Date.parse(event.registrationDeadline) > Date.now() };
 }
@@ -36,12 +45,18 @@ export async function createEventTeam(actor: Member, eventId: number, input: Eve
     const [team] = await tx.insert(teamsTable).values({ institutionId: actor.institutionId, eventId, leaderId: actor.id, name, description })
       .onConflictDoNothing({ target: [teamsTable.institutionId, teamsTable.eventId, teamsTable.leaderId] }).returning();
     if (!team) throw new HttpError(409, "You already lead a team for this event. Select your existing team.");
-    return { id: team.id, eventId, leaderId: team.leaderId, name: team.name, description: team.description };
+    return { id: team.id, eventId, leaderId: team.leaderId, name: team.name, description: team.description, memberCount: 1 };
   });
 }
 
 export async function registerEvent(actor: Member, eventId: number, input: RegistrationInput) {
   return db.transaction(async (tx) => {
+    // Match recruitment's team -> event lock order. The exclusive team lock
+    // serializes registration's roster check with acceptance, leaving and deletion.
+    const [team] = input.teamId === null ? [] : await tx.select().from(teamsTable).where(and(
+      eq(teamsTable.id, input.teamId), eq(teamsTable.institutionId, actor.institutionId),
+      eq(teamsTable.eventId, eventId), eq(teamsTable.leaderId, actor.id),
+    )).for("update");
     // Lock approval, participation mode and deadline against concurrent revisions.
     const [event] = await tx.select().from(eventsTable)
       .where(and(eq(eventsTable.id, eventId), eq(eventsTable.institutionId, actor.institutionId))).for("share");
@@ -51,11 +66,17 @@ export async function registerEvent(actor: Member, eventId: number, input: Regis
     let teamName: string | null = null;
     if (event.participationType === "team") {
       if (input.teamId === null) throw new HttpError(400, "Choose or create a team first.");
-      const [team] = await tx.select().from(teamsTable).where(and(
-        eq(teamsTable.id, input.teamId), eq(teamsTable.institutionId, actor.institutionId),
-        eq(teamsTable.eventId, eventId), eq(teamsTable.leaderId, actor.id),
-      )).for("share");
       if (!team) throw new HttpError(403, "Choose a team you lead for this event in your institution.");
+      const [roster] = await tx.select({ memberCount: sql<number>`1 + count(*)::int` }).from(teamJoinRequestsTable).where(and(
+        eq(teamJoinRequestsTable.teamId, team.id), eq(teamJoinRequestsTable.institutionId, actor.institutionId),
+        eq(teamJoinRequestsTable.status, "accepted"),
+      ));
+      const size = roster!.memberCount;
+      if (size < event.minTeamSize!) {
+        const missing = event.minTeamSize! - size;
+        throw new HttpError(409, `Your team needs ${missing} more accepted member${missing === 1 ? "" : "s"} before registration (${size}/${event.minTeamSize} minimum, including you as leader). Manage your team to recruit; pending requests do not count.`);
+      }
+      if (size > event.maxTeamSize!) throw new HttpError(409, `Your roster has ${size} members, above this event's maximum of ${event.maxTeamSize}. Manage your team before registering.`);
       teamName = team.name;
     } else if (input.teamId !== null) {
       throw new HttpError(400, "This event requires individual registration.");

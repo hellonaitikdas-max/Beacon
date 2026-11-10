@@ -1,7 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import {
   db, teamsTable, eventsTable, externalEventsTable, membersTable,
-  teamPositionsTable, teamJoinRequestsTable, type Member,
+  teamPositionsTable, teamJoinRequestsTable, registrationsTable, type Member,
 } from "@workspace/db";
 import type { RecruitmentTeam, TeamApplication } from "@workspace/api-zod";
 import { HttpError } from "./tenant";
@@ -11,7 +11,7 @@ export const campusToday = () => new Intl.DateTimeFormat("en-CA", {
 }).format(new Date());
 
 export async function listRecruitmentTeams(actor: Member): Promise<RecruitmentTeam[]> {
-  const [teams, positions, requests] = await Promise.all([
+  const [teams, positions, requests, registered] = await Promise.all([
     db.select({
       team: teamsTable, event: eventsTable, external: externalEventsTable,
       leaderName: membersTable.name,
@@ -25,6 +25,8 @@ export async function listRecruitmentTeams(actor: Member): Promise<RecruitmentTe
       .from(teamJoinRequestsTable).innerJoin(membersTable, and(
         eq(membersTable.id, teamJoinRequestsTable.applicantId), eq(membersTable.institutionId, teamJoinRequestsTable.institutionId),
       )).where(eq(teamJoinRequestsTable.institutionId, actor.institutionId)),
+    db.select({ teamId: registrationsTable.teamId }).from(registrationsTable)
+      .where(eq(registrationsTable.institutionId, actor.institutionId)),
   ]);
   return teams.filter(({ team, event, external }) =>
     team.leaderId === actor.id || event?.status === "approved" || Boolean(external) ||
@@ -43,7 +45,9 @@ export async function listRecruitmentTeams(actor: Member): Promise<RecruitmentTe
       id: team.id, name: team.name, description: team.description,
       leaderId: team.leaderId, leaderName, eventId: team.eventId,
       eventTitle: event && (event.status === "approved" || event.organiserId === actor.id || actor.role === "admin" || actor.role === "faculty") ? event.title : null,
-      maxTeamSize: team.eventId === null ? 100 : event?.maxTeamSize ?? null,
+       minTeamSize: team.eventId === null ? null : event?.minTeamSize ?? null,
+       maxTeamSize: team.eventId === null ? 100 : event?.maxTeamSize ?? null,
+       isRegistered: registered.some((r) => r.teamId === team.id),
       externalEvent: external ? { eventName: external.eventName, eventDate: external.eventDate, externalLink: external.externalLink } : null,
       recruitmentOpen: recruitmentOpen &&
         accepted.length + 1 < (team.eventId === null ? 100 : event?.maxTeamSize ?? 1) &&

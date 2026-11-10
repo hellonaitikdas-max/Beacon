@@ -28,12 +28,13 @@ export function validateEventDraft(input: EventInput, now = Date.now()) {
   if (!Number.isFinite(start) || start <= now) throw new HttpError(400, "The event must start in the future (IST).");
   if (!Number.isFinite(deadline.getTime()) || deadline.getTime() <= now || deadline.getTime() > start) throw new HttpError(400, "Registration deadline must be in the future and no later than the event start.");
   if (input.participationType === "team" && (!Number.isInteger(input.maxTeamSize) || input.maxTeamSize! < 2 || input.maxTeamSize! > 100)) throw new HttpError(400, "Team events need a maximum team size between 2 and 100.");
-  if (input.participationType === "individual" && input.maxTeamSize !== null) throw new HttpError(400, "Individual events must not specify a team size.");
+  if (input.participationType === "team" && (!Number.isInteger(input.minTeamSize) || input.minTeamSize! < 1 || input.minTeamSize! > input.maxTeamSize!)) throw new HttpError(400, "Minimum team size must be a whole number from 1 to the maximum team size, including the leader.");
+  if (input.participationType === "individual" && (input.minTeamSize !== null || input.maxTeamSize !== null)) throw new HttpError(400, "Individual events must not specify a minimum or maximum team size.");
   // Whitelist columns: edit input also contains expectedVersion, which must never
   // be passed to Drizzle as an update column or client-controlled server state.
   return { title, description, venue, category: input.category, date: input.date,
     startTime: input.startTime, endTime: input.endTime, registrationDeadline: deadline,
-    participationType: input.participationType, maxTeamSize: input.maxTeamSize };
+    participationType: input.participationType, minTeamSize: input.minTeamSize, maxTeamSize: input.maxTeamSize };
 }
 
 const savedBy = (actor: Member) => sql<boolean>`exists (
@@ -53,7 +54,7 @@ function serialize(event: CampusEventRecord, organiserName: string, actor: Membe
     title: event.title, description: event.description, category: event.category,
     date: event.date, startTime: event.startTime, endTime: event.endTime,
     venue: event.venue, registrationDeadline: event.registrationDeadline.toISOString(),
-    participationType: event.participationType, maxTeamSize: event.maxTeamSize,
+    participationType: event.participationType, minTeamSize: event.minTeamSize, maxTeamSize: event.maxTeamSize,
     status: event.status, adminFeedback: event.organiserId === actor.id || canReview(actor) ? event.adminFeedback : null,
     version: event.version, createdAt: event.createdAt.toISOString(), updatedAt: event.updatedAt.toISOString(), isSaved,
   };
