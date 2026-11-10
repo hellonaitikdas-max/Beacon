@@ -1,0 +1,132 @@
+import { and, asc, desc, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
+import { db, eventsTable, membersTable, type Member, type CampusEventRecord } from "@workspace/db";
+import type { EventInput, EventReviewInput, ListEventsParams } from "@workspace/api-zod";
+import { HttpError } from "./tenant";
+
+export const canReview = (member: Member) => member.role === "admin" || member.role === "faculty";
+
+export function requireSubmitter(member: Member) {
+  if (member.role === "member") throw new HttpError(403, "Enable Organiser mode in My membership before submitting or revising events.");
+}
+
+export function validCalendarDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+/** Campus clock times are IST, not the browser/server's implicit timezone. */
+export function validateEventDraft(input: EventInput, now = Date.now()) {
+  const title = input.title.trim();
+  const description = input.description.trim();
+  const venue = input.venue.trim();
+  if (title.length < 3 || description.length < 10 || venue.length < 2) throw new HttpError(400, "Enter a title of at least 3 characters, a description of at least 10, and a venue of at least 2.");
+  if (!validCalendarDate(input.date)) throw new HttpError(400, "Choose a real calendar date.");
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(input.startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(input.endTime) || input.endTime <= input.startTime) throw new HttpError(400, "End time must be after start time on the same day.");
+  const start = Date.parse(`${input.date}T${input.startTime}:00+05:30`);
+  const deadline = new Date(input.registrationDeadline);
+  if (!Number.isFinite(start) || start <= now) throw new HttpError(400, "The event must start in the future (IST).");
+  if (!Number.isFinite(deadline.getTime()) || deadline.getTime() <= now || deadline.getTime() > start) throw new HttpError(400, "Registration deadline must be in the future and no later than the event start.");
+  if (input.participationType === "team" && (!Number.isInteger(input.maxTeamSize) || input.maxTeamSize! < 2 || input.maxTeamSize! > 100)) throw new HttpError(400, "Team events need a maximum team size between 2 and 100.");
+  if (input.participationType === "individual" && input.maxTeamSize !== null) throw new HttpError(400, "Individual events must not specify a team size.");
+  // Whitelist columns: edit input also contains expectedVersion, which must never
+  // be passed to Drizzle as an update column or client-controlled server state.
+  return { title, description, venue, category: input.category, date: input.date,
+    startTime: input.startTime, endTime: input.endTime, registrationDeadline: deadline,
+    participationType: input.participationType, maxTeamSize: input.maxTeamSize };
+}
+
+const joined = () => db.select({ event: eventsTable, organiserName: membersTable.name })
+  .from(eventsTable)
+  .innerJoin(membersTable, and(eq(membersTable.id, eventsTable.organiserId), eq(membersTable.institutionId, eventsTable.institutionId)));
+
+function serialize(event: CampusEventRecord, organiserName: string, actor: Member) {
+  return {
+    id: event.id, institutionId: event.institutionId, organiserId: event.organiserId, organiserName,
+    title: event.title, description: event.description, category: event.category,
+    date: event.date, startTime: event.startTime, endTime: event.endTime,
+    venue: event.venue, registrationDeadline: event.registrationDeadline.toISOString(),
+    participationType: event.participationType, maxTeamSize: event.maxTeamSize,
+    status: event.status, adminFeedback: event.organiserId === actor.id || canReview(actor) ? event.adminFeedback : null,
+    version: event.version, createdAt: event.createdAt.toISOString(), updatedAt: event.updatedAt.toISOString(),
+  };
+}
+
+export async function findEvent(actor: Member, id: number) {
+  const visibility = canReview(actor) ? undefined : or(eq(eventsTable.status, "approved"), eq(eventsTable.organiserId, actor.id));
+  const [result] = await joined().where(and(eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.id, id), visibility));
+  if (!result) throw new HttpError(404, "Event not found.");
+  return serialize(result.event, result.organiserName, actor);
+}
+
+export async function discoverEvents(actor: Member, filter: ListEventsParams = {}) {
+  const conditions: (SQL | undefined)[] = [eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.status, "approved")];
+  if ((filter.from && !validCalendarDate(filter.from)) || (filter.to && !validCalendarDate(filter.to))) throw new HttpError(400, "Choose valid filter dates.");
+  if (filter.from && filter.to && filter.from > filter.to) throw new HttpError(400, "The end date must be on or after the start date.");
+  if (filter.from) conditions.push(gte(eventsTable.date, filter.from));
+  if (filter.to) conditions.push(lte(eventsTable.date, filter.to));
+  if (filter.category) conditions.push(eq(eventsTable.category, filter.category));
+  if (filter.q?.trim()) {
+    const pattern = `%${filter.q.trim().replace(/[\\%_]/g, "\\$&")}%`;
+    conditions.push(or(ilike(eventsTable.title, pattern), ilike(eventsTable.description, pattern), ilike(eventsTable.venue, pattern), ilike(membersTable.name, pattern)));
+  }
+  const results = await joined().where(and(...conditions)).orderBy(asc(eventsTable.date), asc(eventsTable.startTime), asc(eventsTable.id));
+  return results.map((r) => serialize(r.event, r.organiserName, actor));
+}
+
+export async function ownEvents(actor: Member) {
+  const results = await joined().where(and(eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.organiserId, actor.id))).orderBy(desc(eventsTable.updatedAt), desc(eventsTable.id));
+  return results.map((r) => serialize(r.event, r.organiserName, actor));
+}
+
+export async function reviewQueue(actor: Member, status: "all" | CampusEventRecord["status"] = "pending") {
+  if (!canReview(actor)) throw new HttpError(403, "Faculty or administrator access required.");
+  const results = await joined().where(and(eq(eventsTable.institutionId, actor.institutionId), status === "all" ? undefined : eq(eventsTable.status, status))).orderBy(asc(eventsTable.updatedAt), asc(eventsTable.id));
+  return results.map((r) => serialize(r.event, r.organiserName, actor));
+}
+
+export async function submitEvent(actor: Member, input: EventInput) {
+  requireSubmitter(actor);
+  const draft = validateEventDraft(input);
+  const [event] = await db.insert(eventsTable).values({ ...draft, institutionId: actor.institutionId, organiserId: actor.id, status: "pending" }).returning();
+  return serialize(event!, actor.name, actor);
+}
+
+export async function reviseEvent(actor: Member, id: number, input: EventInput, expectedVersion: number) {
+  requireSubmitter(actor);
+  const current = await findEvent(actor, id);
+  if (current.organiserId !== actor.id) throw new HttpError(403, "Only the event organiser can edit this submission.");
+  const draft = validateEventDraft(input);
+  const [event] = await db.update(eventsTable).set({ ...draft, status: "pending", adminFeedback: null, reviewedBy: null, updatedAt: new Date(), version: sql`${eventsTable.version} + 1` })
+    .where(and(eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.organiserId, actor.id), eq(eventsTable.version, expectedVersion))).returning();
+  if (!event) throw new HttpError(409, "This event has changed since you opened it. Your draft was not saved. Reload the latest version before trying again.");
+  return serialize(event, actor.name, actor);
+}
+
+export async function decideEvent(actor: Member, id: number, input: EventReviewInput) {
+  if (!canReview(actor)) throw new HttpError(403, "Faculty or administrator access required.");
+  const current = await findEvent(actor, id);
+  const feedback = input.feedback.trim();
+  if (input.decision !== "approved" && !feedback) throw new HttpError(400, "Feedback is required when rejecting an event or requesting changes.");
+  if (current.status !== "pending" || current.version !== input.expectedVersion) throw new HttpError(409, "This submission has already been reviewed or revised. Reload the queue.");
+  if (input.decision === "approved") {
+    const start = Date.parse(`${current.date}T${current.startTime}:00+05:30`);
+    if (start <= Date.now()) throw new HttpError(400, "An event that has already started cannot be approved. Request a revised schedule.");
+  }
+  const [event] = await db.update(eventsTable).set({ status: input.decision, adminFeedback: feedback || null, reviewedBy: actor.id, updatedAt: new Date(), version: sql`${eventsTable.version} + 1` })
+    .where(and(eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.status, "pending"), eq(eventsTable.version, input.expectedVersion))).returning();
+  if (!event) throw new HttpError(409, "This submission changed while you reviewed it. Reload the queue.");
+  return serialize(event, current.organiserName, actor);
+}
+
+export async function eventSummary(actor: Member) {
+  const totals = await db.select({ status: eventsTable.status, n: sql<number>`count(*)::integer` })
+    .from(eventsTable).where(and(eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.organiserId, actor.id))).groupBy(eventsTable.status);
+  const myCounts = { pending: 0, approved: 0, rejected: 0, changes_requested: 0 };
+  for (const row of totals) myCounts[row.status] = row.n;
+  const [counts] = await db.select({
+    approvedCount: sql<number>`count(*) filter (where ${eventsTable.status} = 'approved')::integer`,
+    pending: sql<number>`count(*) filter (where ${eventsTable.status} = 'pending')::integer`,
+  }).from(eventsTable).where(eq(eventsTable.institutionId, actor.institutionId));
+  return { approvedCount: counts!.approvedCount, myCounts, pendingReviewCount: canReview(actor) ? counts!.pending : null };
+}

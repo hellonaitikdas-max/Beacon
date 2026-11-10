@@ -33,7 +33,7 @@ export default function Profile({ me, institution }: { me: Member; institution: 
 
   return (
     <>
-      <PageHead index={elevated ? '04' : '02'} eyebrow="Personal membership" title="My membership" />
+      <PageHead index={elevated ? '07' : '04'} eyebrow="Personal membership" title="My membership" />
       <div className="grid grid-cols-1 lg:grid-cols-12">
         <section className="lg:col-span-7 px-5 md:px-10 py-8 lg:border-r border-[#d8d6d0]">
           <div className="border border-[#111] bg-white">

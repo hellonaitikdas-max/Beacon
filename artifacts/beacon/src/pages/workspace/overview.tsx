@@ -1,16 +1,28 @@
 import { Link } from 'wouter';
 import { ArrowRight } from 'lucide-react';
-import { useGetWorkspace, getGetWorkspaceQueryKey } from '@workspace/api-client-react';
+import { useGetWorkspace, getGetWorkspaceQueryKey, useGetEventSummary, getGetEventSummaryQueryKey } from '@workspace/api-client-react';
 import type { Member } from '@workspace/api-client-react';
 import { PageHead } from '@/components/workspace-shell';
 import { ErrorPanel, RoleTag } from '@/components/brand';
 import { canManage, errMessage, fmtDate, pad, ROLE_LABEL } from '@/lib/beacon';
+import { useTitle } from '@/lib/events';
 
 export default function Overview({ me }: { me: Member }) {
   const { data, isLoading, error, refetch, dataUpdatedAt } = useGetWorkspace({
     query: { queryKey: getGetWorkspaceQueryKey(), refetchInterval: 15000 },
   });
   const manage = canManage(me.role);
+  useTitle('Overview');
+  const summary = useGetEventSummary({ query: { queryKey: getGetEventSummaryQueryKey(), refetchInterval: 15000 } });
+  const sm = summary.data;
+  const tiles = sm ? [
+    { k: 'Approved on timetable', v: sm.approvedCount, c: '#008a4b', href: '/workspace/discover', id: 'approved' },
+    { k: 'My pending', v: sm.myCounts.pending, c: '#e5a000', href: '/workspace/my-events', id: 'my-pending' },
+    { k: 'My changes requested', v: sm.myCounts.changes_requested, c: '#0047ff', href: '/workspace/my-events', id: 'my-changes' },
+    { k: 'My rejected', v: sm.myCounts.rejected, c: '#d9232e', href: '/workspace/my-events', id: 'my-rejected' },
+    { k: 'My approved', v: sm.myCounts.approved, c: '#008a4b', href: '/workspace/my-events', id: 'my-approved' },
+    ...(sm.pendingReviewCount !== null ? [{ k: 'Awaiting your review', v: sm.pendingReviewCount, c: '#ff3b00', href: '/workspace/review', id: 'review' }] : []),
+  ] : [];
 
   return (
     <>
@@ -24,6 +36,21 @@ export default function Overview({ me }: { me: Member }) {
             {Array.from({ length: 4 }).map((_, i) => <div key={i} className="bg-[#f6f5f0] h-36 p-5"><div className="h-3 w-20 skeleton-bar" /><div className="h-10 w-16 skeleton-bar mt-6" /></div>)}
           </div>
         )}
+        <section aria-label="Event timetable summary">
+          <div className="flex items-center justify-between mb-3"><div className="eyebrow">Event timetable</div><Link href="/workspace/discover" className="mono text-[11px] tracking-[0.08em] hover:text-[#ff3b00] inline-flex items-center gap-1.5" data-testid="link-overview-discover">DISCOVER <ArrowRight size={12} /></Link></div>
+          {summary.error && <ErrorPanel message={errMessage(summary.error, 'Could not load event counts.')} onRetry={() => summary.refetch()} />}
+          {summary.isLoading && <div className="grid grid-cols-2 md:grid-cols-3 gap-px bg-[#d8d6d0] border border-[#d8d6d0]">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="bg-[#f6f5f0] h-28 p-5"><div className="h-3 w-24 skeleton-bar" /><div className="h-8 w-12 skeleton-bar mt-5" /></div>)}</div>}
+          {sm && (
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-px bg-[#d8d6d0] border border-[#d8d6d0]">
+              {tiles.map((t) => (
+                <Link key={t.id} href={t.href} className="bg-white p-5 cell-invert flex flex-col" data-testid={`link-summary-${t.id}`}>
+                  <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 shrink-0" style={{ background: t.c }} /><span className="eyebrow">{t.k}</span></span>
+                  <span className="flex items-end justify-between mt-4"><span className="mono text-[40px] font-bold tracking-[-0.05em] leading-none" data-testid={`text-summary-${t.id}`}>{pad(t.v)}</span><ArrowRight size={16} /></span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
         {data && (
           <>
             <div className="grid grid-cols-4 md:grid-cols-12 border-t border-[#111]">

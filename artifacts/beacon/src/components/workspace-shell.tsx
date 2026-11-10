@@ -12,12 +12,20 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
   const [loc] = useLocation();
   const { signOut } = useClerk();
   const manage = canManage(member.role);
-  const nav = [
-    { href: '/workspace', n: '01', label: 'Overview', show: true },
-    { href: '/workspace/invites', n: '02', label: 'Invite codes', show: manage },
-    { href: '/workspace/members', n: '03', label: 'Members', show: manage },
-    { href: '/workspace/profile', n: manage ? '04' : '02', label: 'My membership', show: true },
+  const all = [
+    { href: '/workspace', label: 'Overview', show: true },
+    { href: '/workspace/discover', label: 'Discover', show: true },
+    { href: '/workspace/my-events', label: 'My events', show: true },
+    { href: '/workspace/review', label: 'Faculty review', show: manage },
+    { href: '/workspace/invites', label: 'Invite codes', show: manage },
+    { href: '/workspace/members', label: 'Members', show: manage },
+    { href: '/workspace/profile', label: 'My membership', show: true },
   ].filter((n) => n.show);
+  const nav = all.map((n, i) => ({ ...n, n: String(i + 1).padStart(2, '0') }));
+  const isActive = (href: string) =>
+    loc === href ||
+    (href === '/workspace/my-events' && (loc === '/workspace/events/new' || loc.endsWith('/edit'))) ||
+    (href === '/workspace/discover' && /^\/workspace\/events\/\d+$/.test(loc));
 
   return (
     <div className="min-h-[100dvh] bg-[#f6f5f0] md:grid md:grid-cols-12">
@@ -33,7 +41,7 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
         </div>
         <nav className="flex md:flex-col overflow-x-auto border-b md:border-b-0 border-[#d8d6d0]">
           {nav.map((n) => {
-            const active = loc === n.href;
+            const active = isActive(n.href);
             return (
               <Link key={n.href} href={n.href} data-active={active}
                 className={`accent-bar shrink-0 flex items-center gap-3 px-5 h-12 md:h-14 md:border-b border-r md:border-r-0 border-[#d8d6d0] snap ${active ? 'bg-white font-semibold' : 'hover:bg-[#111] hover:text-[#f6f5f0]'}`}

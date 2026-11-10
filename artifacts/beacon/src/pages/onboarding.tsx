@@ -69,7 +69,7 @@ function JoinForm({ defaultName, defaultCode }: { defaultName: string; defaultCo
   return (
     <form onSubmit={submit} className="space-y-6 snap-in">
       <Field label="Join code" hint="6–32 CHARACTERS">
-        <input className="field field-code h-14" value={code} maxLength={32} autoFocus={!defaultCode}
+        <input className="field field-code h-14" value={code} maxLength={32} autoFocus={!defaultCode} disabled={validate.isPending || join.isPending}
           onChange={(e) => { setCode(e.target.value.replace(/[^a-zA-Z0-9-]/g, '')); setChecked(null); validate.reset(); join.reset(); }}
           placeholder="XXXXXXXX" data-testid="input-join-code" />
       </Field>
@@ -83,7 +83,7 @@ function JoinForm({ defaultName, defaultCode }: { defaultName: string; defaultCo
         </div>
       )}
       <Field label="Your name, as your campus knows it" hint="2–100">
-        <input className="field" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="Aarav Menon" data-testid="input-join-name" />
+        <input className="field" value={name} maxLength={100} disabled={join.isPending} onChange={(e) => setName(e.target.value)} placeholder="Aarav Menon" data-testid="input-join-name" />
       </Field>
       {(validate.isError || join.isError) && <ErrorLine e={validate.error ?? join.error} />}
       <button type="submit" className="btn btn-signal w-full"

@@ -86,7 +86,7 @@ export default function Invites() {
 
   return (
     <>
-      <PageHead index="02" eyebrow="Invite code registry" title={<>Invite codes</>} />
+      <PageHead index="05" eyebrow="Invite code registry" title={<>Invite codes</>} />
       <div className="grid grid-cols-1 xl:grid-cols-12">
         <section className="xl:col-span-4 border-b xl:border-b-0 xl:border-r border-[#d8d6d0] px-5 md:px-10 xl:px-8 py-8">
           <div className="eyebrow mb-5">Issue new code</div>

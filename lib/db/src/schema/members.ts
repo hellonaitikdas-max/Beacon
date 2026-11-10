@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, timestamp, index, check, foreignKey } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, timestamp, index, check, foreignKey, unique } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { institutionsTable } from "./institutions";
@@ -15,6 +15,7 @@ export const membersTable = pgTable("members", {
   joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   index("member_institution_idx").on(t.institutionId),
+  unique("member_id_institution_unique").on(t.id, t.institutionId),
   check("member_role_valid", sql`${t.role} IN ('member', 'organiser', 'faculty', 'admin')`),
   foreignKey({
     columns: [t.joinedViaCodeId, t.institutionId],

@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { Router, type IRouter } from "express";
-import { and, count, desc, eq, gt, inArray } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { db, institutionsTable, membersTable, inviteCodesTable } from "@workspace/db";
 import { GetWorkspaceResponse, ListInvitesResponse, CreateInviteBody, CreateInviteResponse, RevokeInviteParams, RevokeInviteResponse, ListMembersResponse, UpdateMemberRoleParams, UpdateMemberRoleBody, UpdateMemberRoleResponse, UpdateMyModeBody, UpdateMyModeResponse } from "@workspace/api-zod";
 import { requireIdentity, requireMembership, requireAdmin, HttpError, memberJson, institutionJson, inviteJson } from "../lib/tenant";
@@ -56,7 +56,16 @@ router.patch("/members/:id/role", requireAdmin, async (req, res): Promise<void> 
   const parsed = UpdateMemberRoleBody.safeParse(req.body);
   if (!params.success || !parsed.success) throw new HttpError(400, "Choose a valid member and role.");
   if (params.data.id === req.member.id) throw new HttpError(400, "You cannot change your own administrative role.");
-  const [member] = await db.update(membersTable).set({ role: parsed.data.role }).where(and(eq(membersTable.id, params.data.id), eq(membersTable.institutionId, req.member.institutionId))).returning();
+  const member = await db.transaction(async (tx) => {
+    // Serialize role changes inside this institution, then recheck the actor.
+    // Two administrators demoting each other must not leave a campus with no
+    // administrator because both passed middleware using an older role.
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('beacon-membership-roles'), ${req.member.institutionId})`);
+    const [actor] = await tx.select().from(membersTable).where(and(eq(membersTable.id, req.member.id), eq(membersTable.institutionId, req.member.institutionId)));
+    if (!actor || (actor.role !== "admin" && actor.role !== "faculty")) throw new HttpError(403, "Your administrative role has changed. Reload your workspace.");
+    const [updated] = await tx.update(membersTable).set({ role: parsed.data.role }).where(and(eq(membersTable.id, params.data.id), eq(membersTable.institutionId, req.member.institutionId))).returning();
+    return updated;
+  });
   if (!member) throw new HttpError(404, "Member not found.");
   res.json(UpdateMemberRoleResponse.parse(memberJson(member)));
 });

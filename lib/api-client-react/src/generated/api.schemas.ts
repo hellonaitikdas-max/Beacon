@@ -5,6 +5,119 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type EventCategory = typeof EventCategory[keyof typeof EventCategory];
+
+
+export const EventCategory = {
+  hackathon: 'hackathon',
+  competition: 'competition',
+  workshop: 'workshop',
+  seminar: 'seminar',
+  cultural: 'cultural',
+  sports: 'sports',
+  other: 'other',
+} as const;
+
+export type EventStatus = typeof EventStatus[keyof typeof EventStatus];
+
+
+export const EventStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+  changes_requested: 'changes_requested',
+} as const;
+
+export type EventInputParticipationType = typeof EventInputParticipationType[keyof typeof EventInputParticipationType];
+
+
+export const EventInputParticipationType = {
+  individual: 'individual',
+  team: 'team',
+} as const;
+
+export interface EventInput {
+  /**
+     * @minLength 3
+     * @maxLength 180
+     */
+  title: string;
+  /**
+     * @minLength 10
+     * @maxLength 10000
+     */
+  description: string;
+  category: EventCategory;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  date: string;
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  startTime: string;
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  endTime: string;
+  /**
+     * @minLength 2
+     * @maxLength 300
+     */
+  venue: string;
+  registrationDeadline: string;
+  participationType: EventInputParticipationType;
+  /**
+     * @minimum 2
+     * @maximum 100
+     * @nullable
+     */
+  maxTeamSize: number | null;
+}
+
+export type EventEditInput = EventInput & {
+  /** @minimum 1 */
+  expectedVersion: number;
+};
+
+export type EventReviewInputDecision = typeof EventReviewInputDecision[keyof typeof EventReviewInputDecision];
+
+
+export const EventReviewInputDecision = {
+  approved: 'approved',
+  rejected: 'rejected',
+  changes_requested: 'changes_requested',
+} as const;
+
+export interface EventReviewInput {
+  decision: EventReviewInputDecision;
+  /** @maxLength 2000 */
+  feedback: string;
+  /** @minimum 1 */
+  expectedVersion: number;
+}
+
+export type CampusEvent = EventInput & ({
+  id: number;
+  institutionId: number;
+  organiserId: number;
+  organiserName: string;
+  status: EventStatus;
+  /** @nullable */
+  adminFeedback: string | null;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+});
+
+export interface EventStatusCounts {
+  pending: number;
+  approved: number;
+  rejected: number;
+  changes_requested: number;
+}
+
+export interface EventSummary {
+  approvedCount: number;
+  myCounts: EventStatusCounts;
+  /** @nullable */
+  pendingReviewCount: number | null;
+}
+
 export type Role = typeof Role[keyof typeof Role];
 
 
@@ -157,4 +270,35 @@ export interface Workspace {
 export interface HealthStatus {
   status: string;
 }
+
+export type ListEventsParams = {
+/**
+ * @maxLength 200
+ */
+q?: string;
+category?: EventCategory;
+/**
+ * @pattern ^\d{4}-\d{2}-\d{2}$
+ */
+from?: string;
+/**
+ * @pattern ^\d{4}-\d{2}-\d{2}$
+ */
+to?: string;
+};
+
+export type ListReviewEventsParams = {
+status?: ListReviewEventsStatus;
+};
+
+export type ListReviewEventsStatus = typeof ListReviewEventsStatus[keyof typeof ListReviewEventsStatus];
+
+
+export const ListReviewEventsStatus = {
+  all: 'all',
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+  changes_requested: 'changes_requested',
+} as const;
 

@@ -6,7 +6,7 @@ Beacon is a private institutional community and opportunity platform, replacing 
 
 - The uploaded PRD `attached_assets/beacon_prd_1794316949196.txt` defines the ordered build roadmap and exact visual requirements.
 - `attached_assets/Beacon_Project_Overview_v3_1794316945159.pdf` describes the broader product vision.
-- Build **only the step explicitly requested**. Current implementation scope is Step 1: landing, institutions, invite codes, membership and roles. Wait for user confirmation before Step 2.
+- Build **only the step explicitly requested**. Steps 1–2 are now in scope: institutions, invite codes, membership/roles, event submission, faculty review and approved discovery. Wait for user confirmation before Step 3.
 - Do not scaffold UI, routes or tables for future steps. Marketing explanations on the landing page do not imply later modules are implemented.
 - The detailed Step 1 PRD takes precedence over the overview's broader multi-institution vision: one institution per authenticated account for this stage; joining requires an active institution-issued code. Multiple simultaneous institution memberships are not in Step 1.
 
@@ -25,6 +25,8 @@ Beacon is a private institutional community and opportunity platform, replacing 
 - A creator becomes their new institution's founding admin. Member/organiser self-switching never grants faculty/admin authority. Faculty/admin can issue member/faculty codes and manage other members' roles, but cannot change their own administrative role.
 - A join-code check in the landing terminal is informational only. Admission revalidates and consumes the code atomically in the membership transaction, so revocations and usage limits remain authoritative under concurrency.
 - No seeded institutions or privileged demo accounts: campuses must be created by authenticated founders. This avoids confusing sample access with real institutional access.
+- Campus event dates and clock times use **Asia/Kolkata / IST (UTC+05:30)**, matching this Indian-campus product's context. Registration deadlines are stored as instants and displayed in IST; never infer the event timezone from the visitor's browser.
+- Any organiser edit resubmits an event as pending, including previously approved events. **Why:** faculty verification must apply to the actual content on the timetable, not an earlier revision. Stale event edits and faculty decisions return 409 rather than overwriting newer work; preserve the user's draft in that case.
 
 ## Run & Operate
 
@@ -33,6 +35,7 @@ Beacon is a private institutional community and opportunity platform, replacing 
 - `pnpm run typecheck` — full workspace typecheck.
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate hooks and validators after API contract edits.
 - `pnpm --filter @workspace/db run push` — apply development database schema.
+- `pnpm --filter @workspace/api-server run test:events` — real-database event lifecycle, validation, concurrency and tenant-isolation regressions; fixtures are isolated and cleaned up.
 - Restart artifact-owned workflows by their existing names; do not create replacements or inline their ports.
 - Managed database schema reaches production through Replit's Publish flow, not app-startup DDL.
 

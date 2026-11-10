@@ -85,6 +85,7 @@ function AccessTerminal() {
           placeholder="XXXXXXXX"
           value={code}
           maxLength={32}
+          disabled={validate.isPending}
           autoComplete="off"
           spellCheck={false}
           onChange={(e) => {
@@ -146,9 +147,9 @@ const SYSTEMS = [
   {
     n: '01',
     title: 'Verified Event Timetable',
-    body: 'Faculty-approved campus schedule with deadline tracking and calendar sync. Nothing is announced until someone accountable has signed off.',
-    meta: ['APPROVAL', 'DEADLINES', 'CALENDAR'],
-    status: 'SCHEDULED',
+    body: 'Organisers submit, faculty approve, reject or request changes, and members search one approved campus schedule. Nothing is announced until someone accountable has signed off. Saving and calendar sync are scheduled next.',
+    meta: ['SUBMIT', 'APPROVAL', 'SEARCH'],
+    status: 'BOARDING',
   },
   {
     n: '02',
@@ -274,7 +275,7 @@ export default function Landing() {
               A system departure board for campus life.
             </h2>
             <p className="mt-6 text-[16px] leading-[1.55] text-[#3a3a37] max-w-[56ch]">
-              Beacon ships in planned stages. Institution spaces, invite codes and roles are boarding now.
+              Beacon ships in planned stages. Institution spaces, invite codes, roles and the verified event timetable are boarding now.
               The modules below are on the board, scheduled for upcoming releases.
             </p>
           </div>
@@ -313,7 +314,11 @@ export default function Landing() {
             </div>
             <div className="col-span-4 md:col-span-5 px-5 py-2 md:py-6 md:border-l border-[#d8d6d0] group-hover:border-[#333] text-[15px] leading-[1.55] muted-ink text-[#3a3a37]">{s.body}</div>
             <div className="col-span-4 md:col-span-2 px-5 py-5 md:py-6 md:border-l border-[#d8d6d0] group-hover:border-[#333]">
-              <span className="mono inline-flex items-center h-7 px-2.5 text-[11px] font-semibold tracking-[0.1em] bg-[#e5a000] text-[#111]">{s.status}</span>
+              {s.status === 'BOARDING' ? (
+                <span className="mono inline-flex items-center gap-2 h-7 px-2.5 text-[11px] font-semibold tracking-[0.1em] bg-[#008a4b] text-white"><span className="w-1.5 h-1.5 bg-white blink" /> BOARDING</span>
+              ) : (
+                <span className="mono inline-flex items-center h-7 px-2.5 text-[11px] font-semibold tracking-[0.1em] bg-[#e5a000] text-[#111]">{s.status}</span>
+              )}
             </div>
           </div>
         ))}

@@ -14,6 +14,11 @@ import Overview from '@/pages/workspace/overview';
 import Invites from '@/pages/workspace/invites';
 import Members from '@/pages/workspace/members';
 import Profile from '@/pages/workspace/profile';
+import Discover from '@/pages/workspace/discover';
+import MyEvents from '@/pages/workspace/my-events';
+import Review from '@/pages/workspace/review';
+import EventDetail from '@/pages/workspace/event-detail';
+import { EditEvent, NewEvent } from '@/pages/workspace/event-form-pages';
 import { RequireMember } from '@/components/gates';
 import { Restricted, WorkspaceShell } from '@/components/workspace-shell';
 import { canManage } from '@/lib/beacon';
@@ -130,7 +135,10 @@ function HomeRedirect() {
   );
 }
 
-function WorkspaceRoute({ page, adminOnly = false }: { page: 'overview' | 'invites' | 'members' | 'profile'; adminOnly?: boolean }) {
+type Page = 'overview' | 'invites' | 'members' | 'profile' | 'discover' | 'my-events' | 'review' | 'new-event' | 'edit-event' | 'event';
+
+function WorkspaceRoute({ page, adminOnly = false, id }: { page: Page; adminOnly?: boolean; id?: string }) {
+  const eid = Number(id);
   return (
     <RequireMember>
       {(member, institution) => (
@@ -143,6 +151,18 @@ function WorkspaceRoute({ page, adminOnly = false }: { page: 'overview' | 'invit
             <Invites />
           ) : page === 'members' ? (
             <Members me={member} />
+          ) : page === 'discover' ? (
+            <Discover me={member} />
+          ) : page === 'my-events' ? (
+            <MyEvents me={member} />
+          ) : page === 'review' ? (
+            <Review />
+          ) : page === 'new-event' ? (
+            <NewEvent me={member} />
+          ) : page === 'edit-event' ? (
+            <EditEvent key={eid} me={member} id={eid} />
+          ) : page === 'event' ? (
+            <EventDetail key={eid} me={member} id={eid} />
           ) : (
             <Profile me={member} institution={institution} />
           )}
@@ -200,6 +220,12 @@ function ClerkProviderWithRoutes() {
               <Route path="/workspace/invites">{() => <WorkspaceRoute page="invites" adminOnly />}</Route>
               <Route path="/workspace/members">{() => <WorkspaceRoute page="members" adminOnly />}</Route>
               <Route path="/workspace/profile">{() => <WorkspaceRoute page="profile" />}</Route>
+              <Route path="/workspace/discover">{() => <WorkspaceRoute page="discover" />}</Route>
+              <Route path="/workspace/my-events">{() => <WorkspaceRoute page="my-events" />}</Route>
+              <Route path="/workspace/review">{() => <WorkspaceRoute page="review" adminOnly />}</Route>
+              <Route path="/workspace/events/new">{() => <WorkspaceRoute page="new-event" />}</Route>
+              <Route path="/workspace/events/:id/edit">{(p) => <WorkspaceRoute page="edit-event" id={p.id} />}</Route>
+              <Route path="/workspace/events/:id">{(p) => <WorkspaceRoute page="event" id={p.id} />}</Route>
               <Route component={NotFoundPage} />
             </Switch>
           </RoutedErrorBoundary>

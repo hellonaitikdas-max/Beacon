@@ -55,7 +55,7 @@ export default function Members({ me }: { me: Member }) {
 
   return (
     <>
-      <PageHead index="03" eyebrow="Membership directory" title="Members">
+      <PageHead index="06" eyebrow="Membership directory" title="Members">
         <label className="relative w-full md:w-[300px]">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#52524e]" />
           <input className="field pl-10 h-11" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} data-testid="input-search-members" />

@@ -1,0 +1,2 @@
+- [Safe additive schema changes](safe-additive-schema-changes.md) — Drizzle may propose truncation when adding a unique constraint, even when a primary key guarantees uniqueness.
+- [Editing snapshots](editing-snapshots.md) — refresh on editor entry before freezing a draft; cached detail data can hide newer faculty feedback.

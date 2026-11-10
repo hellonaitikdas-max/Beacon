@@ -7,7 +7,17 @@
  */
 
 export * from './account';
+export * from './campusEvent';
 export * from './codeInput';
+export * from './eventCategory';
+export * from './eventEditInput';
+export * from './eventInput';
+export * from './eventInputParticipationType';
+export * from './eventReviewInput';
+export * from './eventReviewInputDecision';
+export * from './eventStatus';
+export * from './eventStatusCounts';
+export * from './eventSummary';
 export * from './healthStatus';
 export * from './institution';
 export * from './institutionInput';
@@ -18,6 +28,9 @@ export * from './inviteRoleAssigned';
 export * from './inviteValidation';
 export * from './inviteValidationRoleAssigned';
 export * from './joinInput';
+export * from './listEventsParams';
+export * from './listReviewEventsParams';
+export * from './listReviewEventsStatus';
 export * from './member';
 export * from './memberRoleInput';
 export * from './modeInput';
