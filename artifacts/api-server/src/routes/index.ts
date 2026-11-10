@@ -7,9 +7,11 @@ import eventsRouter from "./events";
 import registrationsRouter from "./registrations";
 import travelRouter from "./travel";
 import communityRouter from "./community";
+import notificationsRouter from "./notifications";
 
 const router: IRouter = Router();
 router.use(communityRouter);
+router.use(notificationsRouter);
 router.use(teamsRouter);
 router.use(travelRouter);
 

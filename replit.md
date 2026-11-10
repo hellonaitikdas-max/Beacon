@@ -6,7 +6,7 @@ Beacon is a private institutional community and opportunity platform, replacing 
 
 - The uploaded PRD `attached_assets/beacon_prd_1794330302231.txt` defines the ordered build roadmap and exact visual requirements.
 - `attached_assets/Beacon_Project_Overview_v3_1794330377539.pdf` describes the broader product vision.
-- Build **only the step explicitly requested**. Steps 1–7 are now in scope, including institution community chat and the verified WhatsApp directory. Wait for explicit approval before Step 8; do not add notifications or AI as a side effect.
+- Build **only the step explicitly requested**. Steps 1–8 are now in scope, including in-app notifications and personalized local opportunity matching. The user explicitly approved **local matching**, not AI-provider usage. Do not enable AI, email, push or WhatsApp messaging without separate approval.
 - Do not scaffold UI, routes or tables for future steps. Marketing explanations on the landing page do not imply later modules are implemented.
 - The detailed Step 1 PRD takes precedence over the overview's broader multi-institution vision: one institution per authenticated account for this stage; joining requires an active institution-issued code. Multiple simultaneous institution memberships are not in Step 1.
 
@@ -20,6 +20,8 @@ Beacon is a private institutional community and opportunity platform, replacing 
 6. CLARIFY AMBIGUITY: If any requirement in the current step is ambiguous, ask one short clarifying question instead of guessing.
 
 ## Architecture decisions
+
+- Step 8 recommendations use deterministic local keyword/category matching, not an AI provider (explicit user choice). Skills are private to their owner; matching uses only that member's skills and approved-event registration/bookmark categories. **Why:** the user chose to avoid AI-provider costs and external sharing. Do not replace local matching with a paid provider without explicit approval.
 
 - Step 7 directory policy (explicit user confirmation): all members, including organisers, faculty and admins, can submit WhatsApp group links. Every submission starts pending; only Faculty/Admin may approve or reject. Pending/rejected links are private to their submitter and Faculty/Admin; the campus directory shows approved groups only. Verification is institutional review, not an automated guarantee that an external invite remains valid.
 

@@ -2,6 +2,7 @@ import { and, asc, desc, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-
 import { db, eventsTable, membersTable, savedEventsTable, registrationsTable, type Member, type CampusEventRecord } from "@workspace/db";
 import type { EventInput, EventReviewInput, ListEventsParams } from "@workspace/api-zod";
 import { HttpError } from "./tenant";
+import { insertNotification } from "./notifications";
 
 export const canReview = (member: Member) => member.role === "admin" || member.role === "faculty";
 
@@ -126,6 +127,14 @@ export async function reviseEvent(actor: Member, id: number, input: EventInput, 
     }
     const [updated] = await tx.update(eventsTable).set({ ...draft, status: "pending", adminFeedback: null, reviewedBy: null, updatedAt: new Date(), version: sql`${eventsTable.version} + 1` })
       .where(and(eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.organiserId, actor.id), eq(eventsTable.version, expectedVersion))).returning();
+    if (updated && locked.status !== "pending") {
+      await insertNotification(tx, {
+        institutionId: actor.institutionId, recipientId: updated.organiserId, kind: "event_status",
+        sourceKey: `event:${updated.id}:version:${updated.version}`, title: "Event pending review",
+        body: `Your revised event “${updated.title}” is pending faculty review again.`,
+        href: `/workspace/events/${updated.id}`,
+      });
+    }
     return updated;
   });
   if (!event) throw new HttpError(409, "This event has changed since you opened it. Your draft was not saved. Reload the latest version before trying again.");
@@ -138,13 +147,34 @@ export async function decideEvent(actor: Member, id: number, input: EventReviewI
   const feedback = input.feedback.trim();
   if (input.decision !== "approved" && !feedback) throw new HttpError(400, "Feedback is required when rejecting an event or requesting changes.");
   if (current.status !== "pending" || current.version !== input.expectedVersion) throw new HttpError(409, "This submission has already been reviewed or revised. Reload the queue.");
-  if (input.decision === "approved") {
-    const start = Date.parse(`${current.date}T${current.startTime}:00+05:30`);
-    if (start <= Date.now()) throw new HttpError(400, "An event that has already started cannot be approved. Request a revised schedule.");
-  }
-  const [event] = await db.update(eventsTable).set({ status: input.decision, adminFeedback: feedback || null, reviewedBy: actor.id, updatedAt: new Date(), version: sql`${eventsTable.version} + 1` })
-    .where(and(eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.status, "pending"), eq(eventsTable.version, input.expectedVersion))).returning();
-  if (!event) throw new HttpError(409, "This submission changed while you reviewed it. Reload the queue.");
+  const event = await db.transaction(async (tx) => {
+    const [locked] = await tx.select().from(eventsTable).where(and(
+      eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId),
+    )).for("update");
+    if (!locked || locked.status !== "pending" || locked.version !== input.expectedVersion) {
+      throw new HttpError(409, "This submission changed while you reviewed it. Reload the queue.");
+    }
+    if (input.decision === "approved") {
+      const start = Date.parse(`${locked.date}T${locked.startTime}:00+05:30`);
+      if (start <= Date.now()) throw new HttpError(400, "An event that has already started cannot be approved. Request a revised schedule.");
+    }
+    const [updated] = await tx.update(eventsTable).set({
+      status: input.decision, adminFeedback: feedback || null, reviewedBy: actor.id,
+      updatedAt: new Date(), version: sql`${eventsTable.version} + 1`,
+    }).where(and(
+      eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId),
+      eq(eventsTable.status, "pending"), eq(eventsTable.version, input.expectedVersion),
+    )).returning();
+    if (!updated) throw new HttpError(409, "This submission changed while you reviewed it. Reload the queue.");
+    await insertNotification(tx, {
+      institutionId: actor.institutionId, recipientId: updated.organiserId, kind: "event_status",
+      sourceKey: `event:${updated.id}:version:${updated.version}`,
+      title: `Event ${updated.status.replace("_", " ")}`,
+      body: `Your event “${updated.title}” is now ${updated.status.replace("_", " ")}.`,
+      href: `/workspace/events/${updated.id}`,
+    });
+    return updated;
+  });
   return serialize(event, current.organiserName, actor, current.isSaved);
 }
 

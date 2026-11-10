@@ -10,6 +10,7 @@ export const membersTable = pgTable("members", {
   authId: text("auth_id").notNull().unique(),
   name: text("name").notNull(),
   email: text("email").notNull(),
+  skills: text("skills").notNull().default(""),
   role: text("role", { enum: ["member", "organiser", "faculty", "admin"] }).notNull(),
   joinedViaCodeId: integer("joined_via_code_id"),
   joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
@@ -17,6 +18,7 @@ export const membersTable = pgTable("members", {
   index("member_institution_idx").on(t.institutionId),
   unique("member_id_institution_unique").on(t.id, t.institutionId),
   check("member_role_valid", sql`${t.role} IN ('member', 'organiser', 'faculty', 'admin')`),
+  check("member_skills_length_valid", sql`length(${t.skills}) <= 1000`),
   foreignKey({
     columns: [t.joinedViaCodeId, t.institutionId],
     foreignColumns: [inviteCodesTable.id, inviteCodesTable.institutionId],

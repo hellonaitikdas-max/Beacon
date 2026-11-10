@@ -5,6 +5,59 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface NotificationReadInput {
+  isRead: boolean;
+}
+
+export type NotificationKind = typeof NotificationKind[keyof typeof NotificationKind];
+
+
+export const NotificationKind = {
+  event_status: 'event_status',
+  team_join_request: 'team_join_request',
+  team_application_accepted: 'team_application_accepted',
+} as const;
+
+export interface Notification {
+  id: number;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  href: string;
+  isRead: boolean;
+  /** @nullable */
+  readAt: string | null;
+  createdAt: string;
+}
+
+export type OpportunityKind = typeof OpportunityKind[keyof typeof OpportunityKind];
+
+
+export const OpportunityKind = {
+  internal_event: 'internal_event',
+  open_team_role: 'open_team_role',
+  external_hackathon: 'external_hackathon',
+} as const;
+
+export interface Opportunity {
+  kind: OpportunityKind;
+  title: string;
+  detail: string;
+  /** @nullable */
+  date: string | null;
+  href: string;
+  reason: string;
+}
+
+export interface MemberSkillsInput {
+  /** @maxLength 1000 */
+  skills: string;
+}
+
+export interface MemberSkills {
+  skills: string;
+}
+
 export interface ChatMessageInput {
   /**
      * @minLength 1

@@ -11,6 +11,71 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /notifications:
+    get:
+      operationId: listNotifications
+      responses:
+        "200":
+          description: Private inbox for the authenticated member, newest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Notification" } }
+  /notifications/{id}/read:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    patch:
+      operationId: setNotificationRead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationReadInput" }
+      responses:
+        "200":
+          description: Own notification read state updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Notification" }
+  /notifications/read-all:
+    patch:
+      operationId: markAllNotificationsRead
+      responses:
+        "200":
+          description: All unread notifications for the current member marked read
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Notification" } }
+  /opportunities:
+    get:
+      operationId: listPersonalizedOpportunities
+      responses:
+        "200":
+          description: Matching upcoming internal events and open campus team roles
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Opportunity" } }
+  /me/skills:
+    get:
+      operationId: getMySkills
+      responses:
+        "200":
+          description: Skills profile private to the authenticated member
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MemberSkills" }
+    put:
+      operationId: updateMySkills
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MemberSkillsInput" }
+      responses:
+        "200":
+          description: Own skills profile updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MemberSkills" }
   /community/messages:
     get:
       operationId: listChatMessages
@@ -693,6 +758,43 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    NotificationReadInput:
+      type: object
+      required: [isRead]
+      properties:
+        isRead: { type: boolean }
+    Notification:
+      type: object
+      required: [id, kind, title, body, href, isRead, readAt, createdAt]
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [event_status, team_join_request, team_application_accepted] }
+        title: { type: string }
+        body: { type: string }
+        href: { type: string }
+        isRead: { type: boolean }
+        readAt: { type: ["string", "null"] }
+        createdAt: { type: string }
+    Opportunity:
+      type: object
+      required: [kind, title, detail, date, href, reason]
+      properties:
+        kind: { type: string, enum: [internal_event, open_team_role, external_hackathon] }
+        title: { type: string }
+        detail: { type: string }
+        date: { type: ["string", "null"] }
+        href: { type: string }
+        reason: { type: string }
+    MemberSkillsInput:
+      type: object
+      required: [skills]
+      properties:
+        skills: { type: string, maxLength: 1000 }
+    MemberSkills:
+      type: object
+      required: [skills]
+      properties:
+        skills: { type: string }
     ChatMessageInput:
       type: object
       required: [body]

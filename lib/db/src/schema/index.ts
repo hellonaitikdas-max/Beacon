@@ -31,3 +31,4 @@ export * from "./travel-routes";
 export * from "./travel-team-links";
 export * from "./chat-messages";
 export * from "./campus-groups";
+export * from "./notifications";

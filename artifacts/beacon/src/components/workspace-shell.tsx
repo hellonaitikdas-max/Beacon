@@ -5,6 +5,7 @@ import { LogOut, Lock } from 'lucide-react';
 import type { Institution, Member } from '@workspace/api-client-react';
 import { Wordmark, RoleTag, SystemStatus } from '@/components/brand';
 import { canManage } from '@/lib/beacon';
+import { NotificationBell } from '@/components/notification-bell';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -15,6 +16,7 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
   const all = [
     { href: '/workspace', label: 'Overview', show: true },
     { href: '/workspace/discover', label: 'Discover', show: true },
+    { href: '/workspace/opportunities', label: 'For you', show: true },
     { href: '/workspace/saved-events', label: 'Saved events', show: true },
     { href: '/workspace/my-registrations', label: 'My registrations', show: true },
     { href: '/workspace/my-events', label: 'My events', show: true },
@@ -41,7 +43,7 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
       <aside className="md:col-span-3 lg:col-span-2 md:border-r border-[#d8d6d0] md:sticky md:top-0 md:h-[100dvh] md:overflow-y-auto flex flex-col bg-[#f6f5f0] z-30">
         <div className="h-14 flex items-center justify-between px-5 border-b border-[#d8d6d0]">
           <Wordmark href="/workspace" />
-          <span className="md:hidden"><RoleTag role={member.role} /></span>
+          <div className="flex items-center gap-3"><NotificationBell /><span className="md:hidden"><RoleTag role={member.role} /></span></div>
         </div>
         <div className="hidden md:block px-5 py-5 border-b border-[#d8d6d0]">
           <div className="eyebrow">Institution</div>

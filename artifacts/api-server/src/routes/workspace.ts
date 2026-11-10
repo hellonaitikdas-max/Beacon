@@ -4,6 +4,7 @@ import { and, count, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { db, institutionsTable, membersTable, inviteCodesTable } from "@workspace/db";
 import { GetWorkspaceResponse, ListInvitesResponse, CreateInviteBody, CreateInviteResponse, RevokeInviteParams, RevokeInviteResponse, ListMembersResponse, UpdateMemberRoleParams, UpdateMemberRoleBody, UpdateMemberRoleResponse, UpdateMyModeBody, UpdateMyModeResponse } from "@workspace/api-zod";
 import { requireIdentity, requireMembership, requireAdmin, HttpError, memberJson, institutionJson, inviteJson } from "../lib/tenant";
+import { GetMySkillsResponse, UpdateMySkillsBody, UpdateMySkillsResponse } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 router.use(requireIdentity, requireMembership);
@@ -19,6 +20,20 @@ router.get("/workspace", async (req, res): Promise<void> => {
     admin ? db.select({ n: count() }).from(inviteCodesTable).where(and(eq(inviteCodesTable.institutionId, tenant), eq(inviteCodesTable.isActive, true), gt(inviteCodesTable.maxUses, inviteCodesTable.usedCount))) : Promise.resolve(null),
   ]);
   res.json(GetWorkspaceResponse.parse({ institution: institutionJson(institution!), member: memberJson(req.member), memberCount: members!.n, organiserCount: organisers!.n, facultyCount: faculty!.n, activeInviteCount: invites ? invites[0]!.n : null }));
+});
+
+router.get("/me/skills", async (req, res): Promise<void> => {
+  res.json(GetMySkillsResponse.parse({ skills: req.member.skills }));
+});
+
+router.put("/me/skills", async (req, res): Promise<void> => {
+  const parsed = UpdateMySkillsBody.safeParse(req.body);
+  if (!parsed.success) throw new HttpError(400, "Skills must be 1000 characters or fewer.");
+  const [updated] = await db.update(membersTable).set({ skills: parsed.data.skills.trim() }).where(and(
+    eq(membersTable.id, req.member.id), eq(membersTable.institutionId, req.member.institutionId),
+  )).returning({ skills: membersTable.skills });
+  if (!updated) throw new HttpError(404, "Membership not found.");
+  res.json(UpdateMySkillsResponse.parse(updated));
 });
 
 router.get("/invites", requireAdmin, async (req, res): Promise<void> => {

@@ -8,6 +8,84 @@
 import * as zod from 'zod';
 
 
+export const ListNotificationsResponseItem = zod.object({
+  "id": zod.number().int(),
+  "kind": zod.enum(['event_status', 'team_join_request', 'team_application_accepted']),
+  "title": zod.string(),
+  "body": zod.string(),
+  "href": zod.string(),
+  "isRead": zod.boolean(),
+  "readAt": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+export const ListNotificationsResponse = zod.array(ListNotificationsResponseItem)
+
+
+
+
+
+export const SetNotificationReadParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const SetNotificationReadBody = zod.object({
+  "isRead": zod.boolean()
+})
+
+export const SetNotificationReadResponse = zod.object({
+  "id": zod.number().int(),
+  "kind": zod.enum(['event_status', 'team_join_request', 'team_application_accepted']),
+  "title": zod.string(),
+  "body": zod.string(),
+  "href": zod.string(),
+  "isRead": zod.boolean(),
+  "readAt": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+
+
+export const MarkAllNotificationsReadResponseItem = zod.object({
+  "id": zod.number().int(),
+  "kind": zod.enum(['event_status', 'team_join_request', 'team_application_accepted']),
+  "title": zod.string(),
+  "body": zod.string(),
+  "href": zod.string(),
+  "isRead": zod.boolean(),
+  "readAt": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+export const MarkAllNotificationsReadResponse = zod.array(MarkAllNotificationsReadResponseItem)
+
+
+export const ListPersonalizedOpportunitiesResponseItem = zod.object({
+  "kind": zod.enum(['internal_event', 'open_team_role', 'external_hackathon']),
+  "title": zod.string(),
+  "detail": zod.string(),
+  "date": zod.string().nullable(),
+  "href": zod.string(),
+  "reason": zod.string()
+})
+export const ListPersonalizedOpportunitiesResponse = zod.array(ListPersonalizedOpportunitiesResponseItem)
+
+
+export const GetMySkillsResponse = zod.object({
+  "skills": zod.string()
+})
+
+
+export const updateMySkillsBodySkillsMax = 1000;
+
+
+
+export const UpdateMySkillsBody = zod.object({
+  "skills": zod.string().max(updateMySkillsBodySkillsMax)
+})
+
+export const UpdateMySkillsResponse = zod.object({
+  "skills": zod.string()
+})
+
+
 
 
 

@@ -10,6 +10,7 @@ import type { Institution, Member } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
 import { PageHead } from '@/components/workspace-shell';
 import { RoleTag } from '@/components/brand';
+import { SkillsEditor } from '@/components/skills-editor';
 import { canManage, errMessage, fmtDate, pad } from '@/lib/beacon';
 
 export default function Profile({ me, institution }: { me: Member; institution: Institution }) {
@@ -56,6 +57,7 @@ export default function Profile({ me, institution }: { me: Member; institution: 
               ))}
             </dl>
           </div>
+          <SkillsEditor />
         </section>
         <section className="lg:col-span-5 px-5 md:px-10 lg:px-8 py-8">
           <div className="eyebrow">Operating mode</div>

@@ -1,11 +1,14 @@
+import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { db, teamJoinRequestsTable, teamPositionsTable, type Member } from "@workspace/db";
 import type { TeamApplicationInput } from "@workspace/api-zod";
 import { HttpError } from "./tenant";
 import { lockTeam, recruitmentCapacity } from "./teams";
 import { recruitmentTeam } from "./team-reads";
+import { insertNotification } from "./notifications";
 
 export async function applyToTeam(actor: Member, id: number, input: TeamApplicationInput) {
+  const attemptKey = randomUUID();
   await db.transaction(async (tx) => {
     // Every recruitment write locks the team first, serializing capacity,
     // requests, removal and leader decisions against each other.
@@ -27,10 +30,21 @@ export async function applyToTeam(actor: Member, id: number, input: TeamApplicat
     ));
     if (existing && existing.status !== "declined") throw new HttpError(409, "You already have a pending request or belong to this team.");
     const values = { positionId: input.positionId, message: input.message.trim(), status: "pending" as const, createdAt: new Date() };
-    if (existing) await tx.update(teamJoinRequestsTable).set(values).where(and(
-      eq(teamJoinRequestsTable.id, existing.id), eq(teamJoinRequestsTable.institutionId, actor.institutionId),
-    ));
-    else await tx.insert(teamJoinRequestsTable).values({ ...values, teamId: id, institutionId: actor.institutionId, applicantId: actor.id });
+    const [request] = existing
+      ? await tx.update(teamJoinRequestsTable).set(values).where(and(
+          eq(teamJoinRequestsTable.id, existing.id), eq(teamJoinRequestsTable.institutionId, actor.institutionId),
+        )).returning()
+      : await tx.insert(teamJoinRequestsTable).values({
+          ...values, teamId: id, institutionId: actor.institutionId, applicantId: actor.id,
+        }).returning();
+    if (!request) throw new HttpError(409, "This request changed before it could be submitted. Refresh the team.");
+    await insertNotification(tx, {
+      institutionId: actor.institutionId, recipientId: team.leaderId, kind: "team_join_request",
+      sourceKey: `team-request:${request.id}:${attemptKey}`,
+      title: "New team join request",
+      body: `${actor.name} requested the ${position.roleTitle} role on ${team.name}.`,
+      href: `/workspace/teams/${team.id}`,
+    });
   });
   return recruitmentTeam(actor, id);
 }
@@ -56,9 +70,23 @@ export async function reviewTeamApplication(actor: Member, id: number, requestId
         throw new HttpError(409, "This role or team has filled since the request was submitted.");
       }
     }
-    await tx.update(teamJoinRequestsTable).set({ status: decision }).where(and(
+    const [updated] = await tx.update(teamJoinRequestsTable).set({ status: decision }).where(and(
       eq(teamJoinRequestsTable.id, requestId), eq(teamJoinRequestsTable.teamId, id), eq(teamJoinRequestsTable.institutionId, actor.institutionId),
-    ));
+    )).returning();
+    if (!updated) throw new HttpError(409, "This request changed before it could be resolved. Refresh the team.");
+    if (decision === "accepted") {
+      const [position] = await tx.select().from(teamPositionsTable).where(and(
+        eq(teamPositionsTable.id, updated.positionId), eq(teamPositionsTable.teamId, id),
+        eq(teamPositionsTable.institutionId, actor.institutionId),
+      ));
+      await insertNotification(tx, {
+        institutionId: actor.institutionId, recipientId: updated.applicantId, kind: "team_application_accepted",
+        sourceKey: `team-accepted:${updated.id}`,
+        title: "Your team request was accepted",
+        body: `Your request to join ${team.name}${position ? ` as ${position.roleTitle}` : ""} was accepted.`,
+        href: `/workspace/teams/${team.id}`,
+      });
+    }
   });
   return recruitmentTeam(actor, id);
 }
