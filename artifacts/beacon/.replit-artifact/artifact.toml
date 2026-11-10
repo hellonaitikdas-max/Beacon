@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Beacon"
+description = "A code-gated institutional campus platform. Step 1 includes a Swiss-style public landing page, institution onboarding, invite code management and tenant-isolated roles."
+version = "1.0.0"
+id = "artifacts/beacon"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18245
+
+[services.development]
+run = "pnpm --filter @workspace/beacon run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/beacon", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/beacon/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18245"
+BASE_PATH = "/"

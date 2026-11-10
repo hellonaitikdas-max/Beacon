@@ -11,6 +11,159 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /me:
+    get:
+      operationId: getMe
+      responses:
+        "200":
+          description: Current authenticated account and campus membership
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+  /institutions:
+    post:
+      operationId: createInstitution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InstitutionInput"
+      responses:
+        "201":
+          description: Institution and founding administrator created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+  /join:
+    post:
+      operationId: joinInstitution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinInput"
+      responses:
+        "201":
+          description: Joined institution using an active code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Account"
+  /invite-validation:
+    post:
+      operationId: validateInvite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodeInput"
+      responses:
+        "200":
+          description: Code validation result; invalid codes return 400
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InviteValidation"
+  /workspace:
+    get:
+      operationId: getWorkspace
+      responses:
+        "200":
+          description: Tenant-scoped workspace overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+  /invites:
+    get:
+      operationId: listInvites
+      responses:
+        "200":
+          description: Administrator-only institution invite codes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invite"
+    post:
+      operationId: createInvite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteInput"
+      responses:
+        "201":
+          description: Invite code generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invite"
+  /invites/{id}/revoke:
+    post:
+      operationId: revokeInvite
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Invite revoked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invite"
+  /members:
+    get:
+      operationId: listMembers
+      responses:
+        "200":
+          description: Tenant members, administrators only
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Member"
+  /members/{id}/role:
+    patch:
+      operationId: updateMemberRole
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberRoleInput"
+      responses:
+        "200":
+          description: Member role updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+  /me/mode:
+    patch:
+      operationId: updateMyMode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModeInput"
+      responses:
+        "200":
+          description: Student organiser capability switched
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +179,104 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    Role:
+      type: string
+      enum: [member, organiser, faculty, admin]
+    Institution:
+      type: object
+      required: [id, name, domain, description, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        domain: { type: string }
+        description: { type: string }
+        createdAt: { type: string }
+    Member:
+      type: object
+      required: [id, institutionId, name, email, role, joinedViaCode, joinedAt]
+      properties:
+        id: { type: integer }
+        institutionId: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        joinedViaCode: { type: boolean }
+        joinedAt: { type: string }
+    Account:
+      type: object
+      required: [member, institution]
+      properties:
+        member:
+          anyOf:
+            - { $ref: "#/components/schemas/Member" }
+            - { type: "null" }
+        institution:
+          anyOf:
+            - { $ref: "#/components/schemas/Institution" }
+            - { type: "null" }
+    InstitutionInput:
+      type: object
+      required: [name, domain, description, memberName]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 150 }
+        domain: { type: string, minLength: 3, maxLength: 200 }
+        description: { type: string, maxLength: 1000 }
+        memberName: { type: string, minLength: 2, maxLength: 100 }
+    CodeInput:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, minLength: 6, maxLength: 32 }
+    JoinInput:
+      type: object
+      required: [code, memberName]
+      properties:
+        code: { type: string, minLength: 6, maxLength: 32 }
+        memberName: { type: string, minLength: 2, maxLength: 100 }
+    InviteValidation:
+      type: object
+      required: [institutionName, roleAssigned]
+      properties:
+        institutionName: { type: string }
+        roleAssigned: { type: string, enum: [member, faculty] }
+    InviteInput:
+      type: object
+      required: [roleAssigned, maxUses]
+      properties:
+        roleAssigned: { type: string, enum: [member, faculty] }
+        maxUses: { type: integer, minimum: 1, maximum: 10000 }
+    Invite:
+      type: object
+      required: [id, institutionId, code, roleAssigned, maxUses, usedCount, isActive, createdAt]
+      properties:
+        id: { type: integer }
+        institutionId: { type: integer }
+        code: { type: string }
+        roleAssigned: { type: string, enum: [member, faculty] }
+        maxUses: { type: integer }
+        usedCount: { type: integer }
+        isActive: { type: boolean }
+        createdAt: { type: string }
+    MemberRoleInput:
+      type: object
+      required: [role]
+      properties:
+        role: { $ref: "#/components/schemas/Role" }
+    ModeInput:
+      type: object
+      required: [mode]
+      properties:
+        mode: { type: string, enum: [member, organiser] }
+    Workspace:
+      type: object
+      required: [institution, member, memberCount, organiserCount, facultyCount, activeInviteCount]
+      properties:
+        institution: { $ref: "#/components/schemas/Institution" }
+        member: { $ref: "#/components/schemas/Member" }
+        memberCount: { type: integer }
+        organiserCount: { type: integer }
+        facultyCount: { type: integer }
+        activeInviteCount: { type: ["integer", "null"] }
     HealthStatus:
       type: object
       properties:
