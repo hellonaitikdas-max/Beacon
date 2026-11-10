@@ -36,3 +36,24 @@ test("calendar timestamps are independent of browser/server timezone and reject 
   assert.throws(() => getGoogleCalendarUrl({ ...event, endTime: "00:15" }));
   assert.throws(() => getGoogleCalendarUrl({ ...event, registrationDeadline: "not-a-date" }));
 });
+
+test("calendar drafts retain event instants in other viewer timezones", () => {
+  const originalTimezone = process.env.TZ;
+  try {
+    const expected = getGoogleCalendarUrl(event);
+    for (const timezone of ["UTC", "America/Los_Angeles", "Europe/Zurich", "Asia/Tokyo"]) {
+      process.env.TZ = timezone;
+      assert.equal(getGoogleCalendarUrl(event), expected, timezone);
+    }
+  } finally {
+    if (originalTimezone === undefined) delete process.env.TZ;
+    else process.env.TZ = originalTimezone;
+  }
+});
+
+test("equivalent registration deadline offsets yield the same calendar description", () => {
+  assert.equal(
+    getGoogleCalendarUrl({ ...event, registrationDeadline: "2027-12-31T18:00:00+05:30" }),
+    getGoogleCalendarUrl(event),
+  );
+});

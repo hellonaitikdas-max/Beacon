@@ -63,11 +63,11 @@ export function EventSaveActions({ e, compact = false }: { e: CampusEvent; compa
         </button>
         {url ? (
           <a href={url} target="_blank" rel="noopener noreferrer"
-            aria-label={`Open a prefilled Google Calendar draft for ${e.title} in a new tab`}
+            aria-label={`Add ${e.title} to Google Calendar in a new tab`}
             title="Opens a prefilled Google Calendar draft. You still need to save it in Google Calendar."
             className={`mono inline-flex items-center gap-2 ${h} border border-[#d8d6d0] bg-white tracking-[0.08em] uppercase font-semibold hover:border-[#111] snap`}
             data-testid={`link-gcal-${e.id}`}>
-            <CalendarPlus size={14} aria-hidden="true" /> Google Calendar draft
+            <CalendarPlus size={14} aria-hidden="true" /> Add to Google Calendar
           </a>
         ) : <span role="alert" className="text-[12px] text-[#d9232e]">Calendar link unavailable: check the event schedule.</span>}
         <span role="status" aria-live="polite" className={`mono text-[11px] ${msg?.kind === 'err' ? 'text-[#d9232e]' : 'text-[#008a4b]'}`} data-testid={`status-save-${e.id}`}>
