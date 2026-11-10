@@ -5,6 +5,129 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type TravelKind = typeof TravelKind[keyof typeof TravelKind];
+
+
+export const TravelKind = {
+  ride_needed: 'ride_needed',
+  ride_offered: 'ride_offered',
+} as const;
+
+export type TravelEventOptionKind = typeof TravelEventOptionKind[keyof typeof TravelEventOptionKind];
+
+
+export const TravelEventOptionKind = {
+  internal: 'internal',
+  external: 'external',
+} as const;
+
+export interface TravelEventOption {
+  key: string;
+  kind: TravelEventOptionKind;
+  title: string;
+  /** @nullable */
+  date: string | null;
+  /** @nullable */
+  eventId: number | null;
+  /** @nullable */
+  externalLink: string | null;
+}
+
+export interface TravelTeamOption {
+  id: number;
+  name: string;
+  eventKey: string;
+}
+
+export interface TravelOptions {
+  events: TravelEventOption[];
+  teams: TravelTeamOption[];
+}
+
+export interface TravelRouteInput {
+  /**
+     * @minLength 2
+     * @maxLength 200
+     */
+  origin: string;
+  /**
+     * @minLength 2
+     * @maxLength 200
+     */
+  destination: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  travelDate: string;
+  /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
+  travelTime: string;
+  type: TravelKind;
+  /**
+     * @minimum 1
+     * @maximum 100
+     */
+  seatsAvailable: number;
+  /**
+     * @minimum 0
+     * @maximum 1000000
+     */
+  budgetInr: number;
+  /**
+     * @minLength 1
+     * @maxLength 2200
+     * @nullable
+     */
+  eventKey: string | null;
+}
+
+export type TravelRouteEditInput = TravelRouteInput & {
+  /** @minimum 1 */
+  expectedVersion: number;
+};
+
+export interface TravelDeleteInput {
+  /** @minimum 1 */
+  expectedVersion: number;
+}
+
+export interface TravelMatch {
+  id: number;
+  creatorName: string;
+  origin: string;
+  destination: string;
+  travelDate: string;
+  travelTime: string;
+  type: TravelKind;
+  seatsAvailable: number;
+  budgetInr: number;
+  timeDifferenceMinutes: number;
+}
+
+export interface TravelLinkedTeam {
+  id: number;
+  name: string;
+  leaderId: number;
+}
+
+export interface TravelRoute {
+  id: number;
+  creatorId: number;
+  creatorName: string;
+  origin: string;
+  destination: string;
+  travelDate: string;
+  travelTime: string;
+  type: TravelKind;
+  seatsAvailable: number;
+  budgetInr: number;
+  event: TravelEventOption | null;
+  eventAvailable: boolean;
+  linkedTeams: TravelLinkedTeam[];
+  hasLinkedTeams: boolean;
+  matches: TravelMatch[];
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface TeamPositionInput {
   /**
      * @minLength 2

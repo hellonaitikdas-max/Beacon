@@ -52,6 +52,7 @@ export function TeamSettings({ team, onDone }: { team: RecruitmentTeam; onDone: 
             <input id="ts-xd" type="date" className="field mono text-[13px]" value={ext.eventDate} onChange={(e) => setExt({ ...ext, eventDate: e.target.value })} data-testid="input-edit-external-date" /></div>
           <div className="md:col-span-4"><label htmlFor="ts-xl" className="eyebrow block mb-2">Official link</label>
             <input id="ts-xl" className="field mono text-[13px]" maxLength={2000} value={ext.externalLink} onChange={(e) => setExt({ ...ext, externalLink: e.target.value })} data-testid="input-edit-external-link" /></div>
+          <p className="md:col-span-12 text-[13px] text-[#52524e]">Changing the official link or event date removes this team's links to old travel routes. The trips and other teams' links remain.</p>
         </>}
         <div className="md:col-span-12"><FormError msg={error} /></div>
         <div className="md:col-span-12 flex flex-wrap gap-3">

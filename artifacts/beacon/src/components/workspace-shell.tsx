@@ -20,6 +20,7 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
     { href: '/workspace/my-events', label: 'My events', show: true },
     { href: '/workspace/teams', label: 'Teams', show: true },
     { href: '/workspace/external-events', label: 'External board', show: true },
+    { href: '/workspace/travel', label: member.joinedViaCode ? 'Travel' : 'Travel (restricted)', show: true },
     { href: '/workspace/review', label: 'Faculty review', show: manage },
     { href: '/workspace/invites', label: 'Invite codes', show: manage },
     { href: '/workspace/members', label: 'Members', show: manage },
@@ -29,6 +30,7 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
   const isActive = (href: string) =>
     loc === href ||
     (href === '/workspace/my-events' && (loc === '/workspace/events/new' || loc.endsWith('/edit') || loc.endsWith('/participants'))) ||
+    (href === '/workspace/travel' && /^\/workspace\/travel\/\d+$/.test(loc)) ||
     (href === '/workspace/teams' && /^\/workspace\/teams\/\d+$/.test(loc)) ||
     (href === '/workspace/discover' && /^\/workspace\/events\/\d+$/.test(loc));
 
@@ -50,7 +52,7 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
             return (
               <Link key={n.href} href={n.href} data-active={active}
                 className={`accent-bar shrink-0 flex items-center gap-3 px-5 h-12 md:h-14 md:border-b border-r md:border-r-0 border-[#d8d6d0] snap ${active ? 'bg-white font-semibold' : 'hover:bg-[#111] hover:text-[#f6f5f0]'}`}
-                data-testid={`link-nav-${n.label.toLowerCase().replace(/\s/g, '-')}`}>
+                data-testid={`link-nav-${n.label.toLowerCase().replace(/[()]/g, '').replace(/\s/g, '-')}`}>
                 <span className="mono text-[11px] text-[#ff3b00]">{n.n}</span>
                 <span className="text-[14px] whitespace-nowrap">{n.label}</span>
               </Link>

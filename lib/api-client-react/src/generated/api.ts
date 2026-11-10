@@ -59,6 +59,11 @@ import type {
   TeamDecisionInput,
   TeamDetailsInput,
   TeamPositionInput,
+  TravelDeleteInput,
+  TravelOptions,
+  TravelRoute,
+  TravelRouteEditInput,
+  TravelRouteInput,
   Workspace
 } from './api.schemas';
 
@@ -88,6 +93,679 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetTravelOptionsUrl = () => {
+
+
+
+
+  return `/api/travel/options`
+}
+
+export const getTravelOptions = async ( options?: Parameters<typeof customFetch>[1]): Promise<TravelOptions> => {
+
+  return customFetch<TravelOptions>(getGetTravelOptionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTravelOptionsQueryKey = () => {
+    return [
+    `/api/travel/options`
+    ] as const;
+    }
+
+
+export const getGetTravelOptionsQueryOptions = <TData = Awaited<ReturnType<typeof getTravelOptions>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTravelOptionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTravelOptions>>> = ({ signal }) => getTravelOptions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTravelOptions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTravelOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof getTravelOptions>>>
+export type GetTravelOptionsQueryError = ErrorType<unknown>
+
+
+export function useGetTravelOptions<TData = Awaited<ReturnType<typeof getTravelOptions>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelOptions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTravelOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getTravelOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTravelOptions<TData = Awaited<ReturnType<typeof getTravelOptions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelOptions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTravelOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getTravelOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTravelOptions<TData = Awaited<ReturnType<typeof getTravelOptions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetTravelOptions<TData = Awaited<ReturnType<typeof getTravelOptions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetTravelOptionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListTravelRoutesUrl = () => {
+
+
+
+
+  return `/api/travel/routes`
+}
+
+export const listTravelRoutes = async ( options?: Parameters<typeof customFetch>[1]): Promise<TravelRoute[]> => {
+
+  return customFetch<TravelRoute[]>(getListTravelRoutesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTravelRoutesQueryKey = () => {
+    return [
+    `/api/travel/routes`
+    ] as const;
+    }
+
+
+export const getListTravelRoutesQueryOptions = <TData = Awaited<ReturnType<typeof listTravelRoutes>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTravelRoutes>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTravelRoutesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTravelRoutes>>> = ({ signal }) => listTravelRoutes({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTravelRoutes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListTravelRoutesQueryResult = NonNullable<Awaited<ReturnType<typeof listTravelRoutes>>>
+export type ListTravelRoutesQueryError = ErrorType<unknown>
+
+
+export function useListTravelRoutes<TData = Awaited<ReturnType<typeof listTravelRoutes>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTravelRoutes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTravelRoutes>>,
+          TError,
+          Awaited<ReturnType<typeof listTravelRoutes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListTravelRoutes<TData = Awaited<ReturnType<typeof listTravelRoutes>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTravelRoutes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTravelRoutes>>,
+          TError,
+          Awaited<ReturnType<typeof listTravelRoutes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListTravelRoutes<TData = Awaited<ReturnType<typeof listTravelRoutes>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTravelRoutes>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListTravelRoutes<TData = Awaited<ReturnType<typeof listTravelRoutes>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTravelRoutes>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListTravelRoutesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateTravelRouteUrl = () => {
+
+
+
+
+  return `/api/travel/routes`
+}
+
+export const createTravelRoute = async (travelRouteInput: TravelRouteInput, options?: Parameters<typeof customFetch>[1]): Promise<TravelRoute> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TravelRoute>(getCreateTravelRouteUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(travelRouteInput)
+  }
+);}
+
+
+
+
+
+export const getCreateTravelRouteMutationKey = () => ['createTravelRoute'] as const;
+
+export const getCreateTravelRouteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTravelRoute>>, TError,CreateTravelRouteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createTravelRoute>>, TError,CreateTravelRouteMutationVariables, TContext> => {
+
+const mutationKey = getCreateTravelRouteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTravelRoute>>, CreateTravelRouteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createTravelRoute(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateTravelRouteMutationResult = NonNullable<Awaited<ReturnType<typeof createTravelRoute>>>
+    export type CreateTravelRouteMutationBody = BodyType<TravelRouteInput>
+    export type CreateTravelRouteMutationError = ErrorType<unknown>
+    export type CreateTravelRouteMutationVariables = {data: BodyType<TravelRouteInput>}
+
+    export const useCreateTravelRoute = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTravelRoute>>, TError,CreateTravelRouteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createTravelRoute>>,
+        TError,
+        CreateTravelRouteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateTravelRouteMutationOptions(options), queryClient);
+    }
+
+export const getGetTravelRouteUrl = (id: number,) => {
+
+
+
+
+  return `/api/travel/routes/${id}`
+}
+
+export const getTravelRoute = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<TravelRoute> => {
+
+  return customFetch<TravelRoute>(getGetTravelRouteUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTravelRouteQueryKey = (id: number,) => {
+    return [
+    `/api/travel/routes/${id}`
+    ] as const;
+    }
+
+
+export const getGetTravelRouteQueryOptions = <TData = Awaited<ReturnType<typeof getTravelRoute>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelRoute>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTravelRouteQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTravelRoute>>> = ({ signal }) => getTravelRoute(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTravelRoute>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTravelRouteQueryResult = NonNullable<Awaited<ReturnType<typeof getTravelRoute>>>
+export type GetTravelRouteQueryError = ErrorType<unknown>
+
+
+export function useGetTravelRoute<TData = Awaited<ReturnType<typeof getTravelRoute>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelRoute>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTravelRoute>>,
+          TError,
+          Awaited<ReturnType<typeof getTravelRoute>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTravelRoute<TData = Awaited<ReturnType<typeof getTravelRoute>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelRoute>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTravelRoute>>,
+          TError,
+          Awaited<ReturnType<typeof getTravelRoute>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTravelRoute<TData = Awaited<ReturnType<typeof getTravelRoute>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelRoute>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetTravelRoute<TData = Awaited<ReturnType<typeof getTravelRoute>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelRoute>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetTravelRouteQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateTravelRouteUrl = (id: number,) => {
+
+
+
+
+  return `/api/travel/routes/${id}`
+}
+
+export const updateTravelRoute = async (id: number,
+    travelRouteEditInput: TravelRouteEditInput, options?: Parameters<typeof customFetch>[1]): Promise<TravelRoute> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<TravelRoute>(getUpdateTravelRouteUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(travelRouteEditInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateTravelRouteMutationKey = () => ['updateTravelRoute'] as const;
+
+export const getUpdateTravelRouteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTravelRoute>>, TError,UpdateTravelRouteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateTravelRoute>>, TError,UpdateTravelRouteMutationVariables, TContext> => {
+
+const mutationKey = getUpdateTravelRouteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTravelRoute>>, UpdateTravelRouteMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateTravelRoute(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateTravelRouteMutationResult = NonNullable<Awaited<ReturnType<typeof updateTravelRoute>>>
+    export type UpdateTravelRouteMutationBody = BodyType<TravelRouteEditInput>
+    export type UpdateTravelRouteMutationError = ErrorType<unknown>
+    export type UpdateTravelRouteMutationVariables = {id: number;data: BodyType<TravelRouteEditInput>}
+
+    export const useUpdateTravelRoute = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTravelRoute>>, TError,UpdateTravelRouteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateTravelRoute>>,
+        TError,
+        UpdateTravelRouteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateTravelRouteMutationOptions(options), queryClient);
+    }
+
+export const getDeleteTravelRouteUrl = (id: number,) => {
+
+
+
+
+  return `/api/travel/routes/${id}`
+}
+
+export const deleteTravelRoute = async (id: number,
+    travelDeleteInput: TravelDeleteInput, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<void>(getDeleteTravelRouteUrl(id),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(travelDeleteInput)
+  }
+);}
+
+
+
+
+
+export const getDeleteTravelRouteMutationKey = () => ['deleteTravelRoute'] as const;
+
+export const getDeleteTravelRouteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTravelRoute>>, TError,DeleteTravelRouteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteTravelRoute>>, TError,DeleteTravelRouteMutationVariables, TContext> => {
+
+const mutationKey = getDeleteTravelRouteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteTravelRoute>>, DeleteTravelRouteMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  deleteTravelRoute(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteTravelRouteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTravelRoute>>>
+    export type DeleteTravelRouteMutationBody = BodyType<TravelDeleteInput>
+    export type DeleteTravelRouteMutationError = ErrorType<unknown>
+    export type DeleteTravelRouteMutationVariables = {id: number;data: BodyType<TravelDeleteInput>}
+
+    export const useDeleteTravelRoute = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTravelRoute>>, TError,DeleteTravelRouteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteTravelRoute>>,
+        TError,
+        DeleteTravelRouteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteTravelRouteMutationOptions(options), queryClient);
+    }
+
+export const getLinkTravelTeamUrl = (id: number,
+    teamId: number,) => {
+
+
+
+
+  return `/api/travel/routes/${id}/teams/${teamId}`
+}
+
+export const linkTravelTeam = async (id: number,
+    teamId: number, options?: Parameters<typeof customFetch>[1]): Promise<TravelRoute> => {
+
+  return customFetch<TravelRoute>(getLinkTravelTeamUrl(id,teamId),
+  {
+    ...options,
+    method: 'PUT'
+
+
+  }
+);}
+
+
+
+
+
+export const getLinkTravelTeamMutationKey = () => ['linkTravelTeam'] as const;
+
+export const getLinkTravelTeamMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkTravelTeam>>, TError,LinkTravelTeamMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof linkTravelTeam>>, TError,LinkTravelTeamMutationVariables, TContext> => {
+
+const mutationKey = getLinkTravelTeamMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof linkTravelTeam>>, LinkTravelTeamMutationVariables> = (props) => {
+          const {id,teamId} = props ?? {};
+
+          return  linkTravelTeam(id,teamId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LinkTravelTeamMutationResult = NonNullable<Awaited<ReturnType<typeof linkTravelTeam>>>
+
+    export type LinkTravelTeamMutationError = ErrorType<unknown>
+    export type LinkTravelTeamMutationVariables = {id: number;teamId: number}
+
+    export const useLinkTravelTeam = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof linkTravelTeam>>, TError,LinkTravelTeamMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof linkTravelTeam>>,
+        TError,
+        LinkTravelTeamMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLinkTravelTeamMutationOptions(options), queryClient);
+    }
+
+export const getUnlinkTravelTeamUrl = (id: number,
+    teamId: number,) => {
+
+
+
+
+  return `/api/travel/routes/${id}/teams/${teamId}`
+}
+
+export const unlinkTravelTeam = async (id: number,
+    teamId: number, options?: Parameters<typeof customFetch>[1]): Promise<TravelRoute> => {
+
+  return customFetch<TravelRoute>(getUnlinkTravelTeamUrl(id,teamId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getUnlinkTravelTeamMutationKey = () => ['unlinkTravelTeam'] as const;
+
+export const getUnlinkTravelTeamMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlinkTravelTeam>>, TError,UnlinkTravelTeamMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unlinkTravelTeam>>, TError,UnlinkTravelTeamMutationVariables, TContext> => {
+
+const mutationKey = getUnlinkTravelTeamMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unlinkTravelTeam>>, UnlinkTravelTeamMutationVariables> = (props) => {
+          const {id,teamId} = props ?? {};
+
+          return  unlinkTravelTeam(id,teamId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnlinkTravelTeamMutationResult = NonNullable<Awaited<ReturnType<typeof unlinkTravelTeam>>>
+
+    export type UnlinkTravelTeamMutationError = ErrorType<unknown>
+    export type UnlinkTravelTeamMutationVariables = {id: number;teamId: number}
+
+    export const useUnlinkTravelTeam = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unlinkTravelTeam>>, TError,UnlinkTravelTeamMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof unlinkTravelTeam>>,
+        TError,
+        UnlinkTravelTeamMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUnlinkTravelTeamMutationOptions(options), queryClient);
+    }
 
 export const getListTeamsUrl = () => {
 

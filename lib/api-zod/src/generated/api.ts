@@ -8,6 +8,396 @@
 import * as zod from 'zod';
 
 
+export const GetTravelOptionsResponse = zod.object({
+  "events": zod.array(zod.object({
+  "key": zod.string(),
+  "kind": zod.enum(['internal', 'external']),
+  "title": zod.string(),
+  "date": zod.string().nullable(),
+  "eventId": zod.number().int().nullable(),
+  "externalLink": zod.string().nullable()
+})),
+  "teams": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "eventKey": zod.string()
+}))
+})
+
+
+export const ListTravelRoutesResponseItem = zod.object({
+  "id": zod.number().int(),
+  "creatorId": zod.number().int(),
+  "creatorName": zod.string(),
+  "origin": zod.string(),
+  "destination": zod.string(),
+  "travelDate": zod.string(),
+  "travelTime": zod.string(),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int(),
+  "budgetInr": zod.number(),
+  "event": zod.union([zod.object({
+  "key": zod.string(),
+  "kind": zod.enum(['internal', 'external']),
+  "title": zod.string(),
+  "date": zod.string().nullable(),
+  "eventId": zod.number().int().nullable(),
+  "externalLink": zod.string().nullable()
+}),zod.null()]),
+  "eventAvailable": zod.boolean(),
+  "linkedTeams": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "leaderId": zod.number().int()
+})),
+  "hasLinkedTeams": zod.boolean(),
+  "matches": zod.array(zod.object({
+  "id": zod.number().int(),
+  "creatorName": zod.string(),
+  "origin": zod.string(),
+  "destination": zod.string(),
+  "travelDate": zod.string(),
+  "travelTime": zod.string(),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int(),
+  "budgetInr": zod.number(),
+  "timeDifferenceMinutes": zod.number().int()
+})),
+  "version": zod.number().int(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListTravelRoutesResponse = zod.array(ListTravelRoutesResponseItem)
+
+
+export const createTravelRouteBodyOriginMin = 2;
+export const createTravelRouteBodyOriginMax = 200;
+
+export const createTravelRouteBodyDestinationMin = 2;
+export const createTravelRouteBodyDestinationMax = 200;
+
+export const createTravelRouteBodyTravelDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createTravelRouteBodyTravelTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+export const createTravelRouteBodySeatsAvailableMax = 100;
+
+export const createTravelRouteBodyBudgetInrMin = 0;
+export const createTravelRouteBodyBudgetInrMax = 1000000;
+
+export const createTravelRouteBodyEventKeyMax = 2200;
+
+
+
+export const CreateTravelRouteBody = zod.object({
+  "origin": zod.string().min(createTravelRouteBodyOriginMin).max(createTravelRouteBodyOriginMax),
+  "destination": zod.string().min(createTravelRouteBodyDestinationMin).max(createTravelRouteBodyDestinationMax),
+  "travelDate": zod.string().regex(createTravelRouteBodyTravelDateRegExp),
+  "travelTime": zod.string().regex(createTravelRouteBodyTravelTimeRegExp),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int().min(1).max(createTravelRouteBodySeatsAvailableMax),
+  "budgetInr": zod.number().min(createTravelRouteBodyBudgetInrMin).max(createTravelRouteBodyBudgetInrMax),
+  "eventKey": zod.string().min(1).max(createTravelRouteBodyEventKeyMax).nullable()
+})
+
+export const CreateTravelRouteResponse = zod.object({
+  "id": zod.number().int(),
+  "creatorId": zod.number().int(),
+  "creatorName": zod.string(),
+  "origin": zod.string(),
+  "destination": zod.string(),
+  "travelDate": zod.string(),
+  "travelTime": zod.string(),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int(),
+  "budgetInr": zod.number(),
+  "event": zod.union([zod.object({
+  "key": zod.string(),
+  "kind": zod.enum(['internal', 'external']),
+  "title": zod.string(),
+  "date": zod.string().nullable(),
+  "eventId": zod.number().int().nullable(),
+  "externalLink": zod.string().nullable()
+}),zod.null()]),
+  "eventAvailable": zod.boolean(),
+  "linkedTeams": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "leaderId": zod.number().int()
+})),
+  "hasLinkedTeams": zod.boolean(),
+  "matches": zod.array(zod.object({
+  "id": zod.number().int(),
+  "creatorName": zod.string(),
+  "origin": zod.string(),
+  "destination": zod.string(),
+  "travelDate": zod.string(),
+  "travelTime": zod.string(),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int(),
+  "budgetInr": zod.number(),
+  "timeDifferenceMinutes": zod.number().int()
+})),
+  "version": zod.number().int(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+
+
+
+export const GetTravelRouteParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetTravelRouteResponse = zod.object({
+  "id": zod.number().int(),
+  "creatorId": zod.number().int(),
+  "creatorName": zod.string(),
+  "origin": zod.string(),
+  "destination": zod.string(),
+  "travelDate": zod.string(),
+  "travelTime": zod.string(),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int(),
+  "budgetInr": zod.number(),
+  "event": zod.union([zod.object({
+  "key": zod.string(),
+  "kind": zod.enum(['internal', 'external']),
+  "title": zod.string(),
+  "date": zod.string().nullable(),
+  "eventId": zod.number().int().nullable(),
+  "externalLink": zod.string().nullable()
+}),zod.null()]),
+  "eventAvailable": zod.boolean(),
+  "linkedTeams": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "leaderId": zod.number().int()
+})),
+  "hasLinkedTeams": zod.boolean(),
+  "matches": zod.array(zod.object({
+  "id": zod.number().int(),
+  "creatorName": zod.string(),
+  "origin": zod.string(),
+  "destination": zod.string(),
+  "travelDate": zod.string(),
+  "travelTime": zod.string(),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int(),
+  "budgetInr": zod.number(),
+  "timeDifferenceMinutes": zod.number().int()
+})),
+  "version": zod.number().int(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+
+
+
+export const UpdateTravelRouteParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const updateTravelRouteBodyOneOriginMin = 2;
+export const updateTravelRouteBodyOneOriginMax = 200;
+
+export const updateTravelRouteBodyOneDestinationMin = 2;
+export const updateTravelRouteBodyOneDestinationMax = 200;
+
+export const updateTravelRouteBodyOneTravelDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateTravelRouteBodyOneTravelTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
+export const updateTravelRouteBodyOneSeatsAvailableMax = 100;
+
+export const updateTravelRouteBodyOneBudgetInrMin = 0;
+export const updateTravelRouteBodyOneBudgetInrMax = 1000000;
+
+export const updateTravelRouteBodyOneEventKeyMax = 2200;
+
+
+
+
+export const UpdateTravelRouteBody = zod.object({
+  "origin": zod.string().min(updateTravelRouteBodyOneOriginMin).max(updateTravelRouteBodyOneOriginMax),
+  "destination": zod.string().min(updateTravelRouteBodyOneDestinationMin).max(updateTravelRouteBodyOneDestinationMax),
+  "travelDate": zod.string().regex(updateTravelRouteBodyOneTravelDateRegExp),
+  "travelTime": zod.string().regex(updateTravelRouteBodyOneTravelTimeRegExp),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int().min(1).max(updateTravelRouteBodyOneSeatsAvailableMax),
+  "budgetInr": zod.number().min(updateTravelRouteBodyOneBudgetInrMin).max(updateTravelRouteBodyOneBudgetInrMax),
+  "eventKey": zod.string().min(1).max(updateTravelRouteBodyOneEventKeyMax).nullable()
+}).and(zod.object({
+  "expectedVersion": zod.number().int().min(1)
+}))
+
+export const UpdateTravelRouteResponse = zod.object({
+  "id": zod.number().int(),
+  "creatorId": zod.number().int(),
+  "creatorName": zod.string(),
+  "origin": zod.string(),
+  "destination": zod.string(),
+  "travelDate": zod.string(),
+  "travelTime": zod.string(),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int(),
+  "budgetInr": zod.number(),
+  "event": zod.union([zod.object({
+  "key": zod.string(),
+  "kind": zod.enum(['internal', 'external']),
+  "title": zod.string(),
+  "date": zod.string().nullable(),
+  "eventId": zod.number().int().nullable(),
+  "externalLink": zod.string().nullable()
+}),zod.null()]),
+  "eventAvailable": zod.boolean(),
+  "linkedTeams": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "leaderId": zod.number().int()
+})),
+  "hasLinkedTeams": zod.boolean(),
+  "matches": zod.array(zod.object({
+  "id": zod.number().int(),
+  "creatorName": zod.string(),
+  "origin": zod.string(),
+  "destination": zod.string(),
+  "travelDate": zod.string(),
+  "travelTime": zod.string(),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int(),
+  "budgetInr": zod.number(),
+  "timeDifferenceMinutes": zod.number().int()
+})),
+  "version": zod.number().int(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+
+
+
+export const DeleteTravelRouteParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+
+
+
+export const DeleteTravelRouteBody = zod.object({
+  "expectedVersion": zod.number().int().min(1)
+})
+
+export const DeleteTravelRouteResponse = zod.void()
+
+
+
+
+
+
+export const LinkTravelTeamParams = zod.object({
+  "id": zod.coerce.number().int().min(1),
+  "teamId": zod.coerce.number().int().min(1)
+})
+
+export const LinkTravelTeamResponse = zod.object({
+  "id": zod.number().int(),
+  "creatorId": zod.number().int(),
+  "creatorName": zod.string(),
+  "origin": zod.string(),
+  "destination": zod.string(),
+  "travelDate": zod.string(),
+  "travelTime": zod.string(),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int(),
+  "budgetInr": zod.number(),
+  "event": zod.union([zod.object({
+  "key": zod.string(),
+  "kind": zod.enum(['internal', 'external']),
+  "title": zod.string(),
+  "date": zod.string().nullable(),
+  "eventId": zod.number().int().nullable(),
+  "externalLink": zod.string().nullable()
+}),zod.null()]),
+  "eventAvailable": zod.boolean(),
+  "linkedTeams": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "leaderId": zod.number().int()
+})),
+  "hasLinkedTeams": zod.boolean(),
+  "matches": zod.array(zod.object({
+  "id": zod.number().int(),
+  "creatorName": zod.string(),
+  "origin": zod.string(),
+  "destination": zod.string(),
+  "travelDate": zod.string(),
+  "travelTime": zod.string(),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int(),
+  "budgetInr": zod.number(),
+  "timeDifferenceMinutes": zod.number().int()
+})),
+  "version": zod.number().int(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+
+
+
+
+export const UnlinkTravelTeamParams = zod.object({
+  "id": zod.coerce.number().int().min(1),
+  "teamId": zod.coerce.number().int().min(1)
+})
+
+export const UnlinkTravelTeamResponse = zod.object({
+  "id": zod.number().int(),
+  "creatorId": zod.number().int(),
+  "creatorName": zod.string(),
+  "origin": zod.string(),
+  "destination": zod.string(),
+  "travelDate": zod.string(),
+  "travelTime": zod.string(),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int(),
+  "budgetInr": zod.number(),
+  "event": zod.union([zod.object({
+  "key": zod.string(),
+  "kind": zod.enum(['internal', 'external']),
+  "title": zod.string(),
+  "date": zod.string().nullable(),
+  "eventId": zod.number().int().nullable(),
+  "externalLink": zod.string().nullable()
+}),zod.null()]),
+  "eventAvailable": zod.boolean(),
+  "linkedTeams": zod.array(zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "leaderId": zod.number().int()
+})),
+  "hasLinkedTeams": zod.boolean(),
+  "matches": zod.array(zod.object({
+  "id": zod.number().int(),
+  "creatorName": zod.string(),
+  "origin": zod.string(),
+  "destination": zod.string(),
+  "travelDate": zod.string(),
+  "travelTime": zod.string(),
+  "type": zod.enum(['ride_needed', 'ride_offered']),
+  "seatsAvailable": zod.number().int(),
+  "budgetInr": zod.number(),
+  "timeDifferenceMinutes": zod.number().int()
+})),
+  "version": zod.number().int(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
 export const listTeamsResponseOneNameMin = 2;
 export const listTeamsResponseOneNameMax = 100;
 

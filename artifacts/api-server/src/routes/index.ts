@@ -5,9 +5,11 @@ import onboardingRouter from "./onboarding";
 import workspaceRouter from "./workspace";
 import eventsRouter from "./events";
 import registrationsRouter from "./registrations";
+import travelRouter from "./travel";
 
 const router: IRouter = Router();
 router.use(teamsRouter);
+router.use(travelRouter);
 
 router.use(healthRouter);
 router.use(onboardingRouter);

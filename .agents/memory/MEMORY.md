@@ -2,3 +2,4 @@
 - [Drizzle correlated counts](drizzle-correlated-counts.md) — single-table SQL rendering can strip nested outer references; use grouped joins and test nonempty counts.
 - [Editing snapshots](editing-snapshots.md) — refresh on editor entry before freezing a draft; cached detail data can hide newer faculty feedback.
 - [GitHub upload access](github-upload-access.md) — an attached connector can lack usable credentials; an existing CLI sign-in may be an alternative after account confirmation.
+- [OpenAPI deletion parameters](openapi-delete-parameters.md) — path and query parameters can collide in generated type exports; keep optimistic deletion versions in a dedicated body.

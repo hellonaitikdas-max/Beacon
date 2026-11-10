@@ -112,6 +112,7 @@ export default function TeamDetail({ me, id }: { me: Member; id: number }) {
                   : t.recruitmentOpen ? 'Recruitment is open. Other members can use Join team to apply for an open role.'
                     : 'Recruitment is closed by event approval, deadline or the team-size limit. Existing members remain.'}</p>
               {t.eventId && <Link href={`/workspace/events/${t.eventId}`} className="btn btn-line btn-sm mt-4" data-testid="link-register-event">Event registration</Link>}
+              {isLeader && me.joinedViaCode && <Link href="/workspace/travel" className="btn btn-line btn-sm mt-4 ml-2" data-testid="link-team-travel">Coordinate travel</Link>}
             </div>
           ) : <ApplyPanel team={t} meId={me.id} />}
         </aside>

@@ -11,6 +11,90 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /travel/options:
+    get:
+      operationId: getTravelOptions
+      responses:
+        "200":
+          description: Code-admitted member's eligible institution events and own leader teams
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TravelOptions" }
+  /travel/routes:
+    get:
+      operationId: listTravelRoutes
+      responses:
+        "200":
+          description: Invite-admitted members only; institution routes with compatible matches
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/TravelRoute" } }
+    post:
+      operationId: createTravelRoute
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TravelRouteInput" }
+      responses:
+        "201":
+          description: Route created by the authenticated member
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TravelRoute" }
+  /travel/routes/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getTravelRoute
+      responses:
+        "200":
+          description: Same-institution route, linked teams and compatible route matches
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TravelRoute" }
+    put:
+      operationId: updateTravelRoute
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TravelRouteEditInput" }
+      responses:
+        "200":
+          description: Owner edit saved; stale versions return 409 without overwriting the draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TravelRoute" }
+    delete:
+      operationId: deleteTravelRoute
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TravelDeleteInput" }
+      responses:
+        "204": { description: "Owner route and team links removed, without touching registrations" }
+  /travel/routes/{id}/teams/{teamId}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: teamId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: linkTravelTeam
+      responses:
+        "200":
+          description: Own leader team linked idempotently to its event's route
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TravelRoute" }
+    delete:
+      operationId: unlinkTravelTeam
+      responses:
+        "200":
+          description: Own leader team unlinked, even after departure or event withdrawal
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TravelRoute" }
   /teams:
     get:
       operationId: listTeams
@@ -519,6 +603,102 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    TravelKind:
+      type: string
+      enum: [ride_needed, ride_offered]
+    TravelEventOption:
+      type: object
+      required: [key, kind, title, date, eventId, externalLink]
+      properties:
+        key: { type: string }
+        kind: { type: string, enum: [internal, external] }
+        title: { type: string }
+        date: { type: ["string", "null"] }
+        eventId: { type: ["integer", "null"] }
+        externalLink: { type: ["string", "null"] }
+    TravelTeamOption:
+      type: object
+      required: [id, name, eventKey]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        eventKey: { type: string }
+    TravelOptions:
+      type: object
+      required: [events, teams]
+      properties:
+        events: { type: array, items: { $ref: "#/components/schemas/TravelEventOption" } }
+        teams: { type: array, items: { $ref: "#/components/schemas/TravelTeamOption" } }
+    TravelRouteInput:
+      type: object
+      required: [origin, destination, travelDate, travelTime, type, seatsAvailable, budgetInr, eventKey]
+      properties:
+        origin: { type: string, minLength: 2, maxLength: 200 }
+        destination: { type: string, minLength: 2, maxLength: 200 }
+        travelDate: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        travelTime: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
+        type: { $ref: "#/components/schemas/TravelKind" }
+        seatsAvailable: { type: integer, minimum: 1, maximum: 100 }
+        budgetInr: { type: number, minimum: 0, maximum: 1000000 }
+        eventKey: { type: ["string", "null"], minLength: 1, maxLength: 2200 }
+    TravelRouteEditInput:
+      allOf:
+        - { $ref: "#/components/schemas/TravelRouteInput" }
+        - type: object
+          required: [expectedVersion]
+          properties:
+            expectedVersion: { type: integer, minimum: 1 }
+    TravelDeleteInput:
+      type: object
+      required: [expectedVersion]
+      properties:
+        expectedVersion: { type: integer, minimum: 1 }
+    TravelMatch:
+      type: object
+      required: [id, creatorName, origin, destination, travelDate, travelTime, type, seatsAvailable, budgetInr, timeDifferenceMinutes]
+      properties:
+        id: { type: integer }
+        creatorName: { type: string }
+        origin: { type: string }
+        destination: { type: string }
+        travelDate: { type: string }
+        travelTime: { type: string }
+        type: { $ref: "#/components/schemas/TravelKind" }
+        seatsAvailable: { type: integer }
+        budgetInr: { type: number }
+        timeDifferenceMinutes: { type: integer }
+    TravelLinkedTeam:
+      type: object
+      required: [id, name, leaderId]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        leaderId: { type: integer }
+    TravelRoute:
+      type: object
+      required: [id, creatorId, creatorName, origin, destination, travelDate, travelTime, type, seatsAvailable, budgetInr, event, eventAvailable, linkedTeams, hasLinkedTeams, matches, version, createdAt, updatedAt]
+      properties:
+        id: { type: integer }
+        creatorId: { type: integer }
+        creatorName: { type: string }
+        origin: { type: string }
+        destination: { type: string }
+        travelDate: { type: string }
+        travelTime: { type: string }
+        type: { $ref: "#/components/schemas/TravelKind" }
+        seatsAvailable: { type: integer }
+        budgetInr: { type: number }
+        event:
+          anyOf:
+            - { $ref: "#/components/schemas/TravelEventOption" }
+            - { type: "null" }
+        eventAvailable: { type: boolean }
+        linkedTeams: { type: array, items: { $ref: "#/components/schemas/TravelLinkedTeam" } }
+        hasLinkedTeams: { type: boolean }
+        matches: { type: array, items: { $ref: "#/components/schemas/TravelMatch" } }
+        version: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: string }
     TeamPositionInput:
       type: object
       required: [roleTitle, skillsRequired, spotsTotal]

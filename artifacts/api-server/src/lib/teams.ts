@@ -1,11 +1,12 @@
 import { and, eq, sql } from "drizzle-orm";
 import {
   db, teamsTable, eventsTable, externalEventsTable, teamPositionsTable,
-  teamJoinRequestsTable, registrationsTable, type Member,
+  teamJoinRequestsTable, registrationsTable, travelTeamLinksTable, type Member,
 } from "@workspace/db";
 import type { RecruitmentTeamInput, TeamDetailsInput, TeamPositionInput } from "@workspace/api-zod";
 import { HttpError } from "./tenant";
 import { campusToday, recruitmentTeam } from "./team-reads";
+import { externalTravelKey } from "./travel-utils";
 
 export type TeamTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -99,9 +100,19 @@ export async function updateRecruitmentTeam(actor: Member, id: number, input: Te
     const team = await lockTeam(tx, actor, id, true);
     if ((team.eventId === null) !== Boolean(value.externalEvent)) throw new HttpError(400, "A team's internal or external event type cannot be changed.");
     await tx.update(teamsTable).set({ name: value.name, description: value.description }).where(and(eq(teamsTable.id, id), eq(teamsTable.institutionId, actor.institutionId)));
-    if (value.externalEvent) await tx.update(externalEventsTable).set(value.externalEvent).where(and(
-      eq(externalEventsTable.postedByTeamId, id), eq(externalEventsTable.institutionId, actor.institutionId),
-    ));
+    if (value.externalEvent) {
+      const [previous] = await tx.select().from(externalEventsTable).where(and(
+        eq(externalEventsTable.postedByTeamId, id), eq(externalEventsTable.institutionId, actor.institutionId),
+      ));
+      if (previous && externalTravelKey(previous.eventDate, previous.externalLink) !== externalTravelKey(value.externalEvent.eventDate, value.externalEvent.externalLink)) {
+        // An actual event change must not leave this team on the old event's
+        // shared trips. The trips and all other teams' links remain intact.
+        await tx.delete(travelTeamLinksTable).where(and(eq(travelTeamLinksTable.teamId, id), eq(travelTeamLinksTable.institutionId, actor.institutionId)));
+      }
+      await tx.update(externalEventsTable).set(value.externalEvent).where(and(
+        eq(externalEventsTable.postedByTeamId, id), eq(externalEventsTable.institutionId, actor.institutionId),
+      ));
+    }
   });
   return recruitmentTeam(actor, id);
 }
