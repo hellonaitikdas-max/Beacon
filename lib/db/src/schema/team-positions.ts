@@ -14,7 +14,7 @@ export const teamPositionsTable = pgTable("team_positions", {
 }, (t) => [
   index("team_position_institution_idx").on(t.institutionId),
   unique("position_team_tenant_unique").on(t.id, t.teamId, t.institutionId),
-  foreignKey({ columns: [t.teamId, t.institutionId], foreignColumns: [teamsTable.id, teamsTable.institutionId] }).onDelete("cascade"),
+  foreignKey({ name: "team_position_team_tenant_fk", columns: [t.teamId, t.institutionId], foreignColumns: [teamsTable.id, teamsTable.institutionId] }).onDelete("cascade"),
   check("position_capacity_valid", sql`${t.spotsTotal} BETWEEN 1 AND 99`),
 ]);
 export const insertTeamPositionSchema = createInsertSchema(teamPositionsTable).omit({ id: true });

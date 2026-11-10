@@ -15,7 +15,7 @@ export const externalEventsTable = pgTable("external_events", {
 }, (t) => [
   index("external_event_institution_idx").on(t.institutionId),
   unique("external_team_unique").on(t.postedByTeamId, t.institutionId),
-  foreignKey({ columns: [t.postedByTeamId, t.institutionId], foreignColumns: [teamsTable.id, teamsTable.institutionId] }).onDelete("cascade"),
+  foreignKey({ name: "external_event_team_tenant_fk", columns: [t.postedByTeamId, t.institutionId], foreignColumns: [teamsTable.id, teamsTable.institutionId] }).onDelete("cascade"),
   check("external_event_label_required", sql`${t.isExternal} = true`),
 ]);
 export const insertExternalEventSchema = createInsertSchema(externalEventsTable).omit({ id: true });

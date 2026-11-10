@@ -19,8 +19,8 @@ export const teamJoinRequestsTable = pgTable("team_join_requests", {
 }, (t) => [
   index("team_request_institution_idx").on(t.institutionId),
   unique("team_applicant_unique").on(t.institutionId, t.teamId, t.applicantId),
-  foreignKey({ columns: [t.positionId, t.teamId, t.institutionId], foreignColumns: [teamPositionsTable.id, teamPositionsTable.teamId, teamPositionsTable.institutionId] }).onDelete("cascade"),
-  foreignKey({ columns: [t.applicantId, t.institutionId], foreignColumns: [membersTable.id, membersTable.institutionId] }),
+  foreignKey({ name: "team_request_position_tenant_fk", columns: [t.positionId, t.teamId, t.institutionId], foreignColumns: [teamPositionsTable.id, teamPositionsTable.teamId, teamPositionsTable.institutionId] }).onDelete("cascade"),
+  foreignKey({ name: "team_request_applicant_tenant_fk", columns: [t.applicantId, t.institutionId], foreignColumns: [membersTable.id, membersTable.institutionId] }),
   check("team_request_status_valid", sql`${t.status} IN ('pending', 'accepted', 'declined')`),
 ]);
 export const insertTeamJoinRequestSchema = createInsertSchema(teamJoinRequestsTable).omit({ id: true, createdAt: true });

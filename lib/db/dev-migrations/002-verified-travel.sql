@@ -35,6 +35,19 @@ CREATE TABLE IF NOT EXISTS travel_routes (
   )
 );
 CREATE INDEX IF NOT EXISTS travel_route_tenant_match_idx ON travel_routes(institution_id,destination_key,travel_date,travel_time);
+-- Older development databases may have teams.id as the only unique key. The
+-- composite key is still unique because id is a primary key, and is required
+-- by the tenant-scoped foreign key below.
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'teams'::regclass AND conname = 'team_id_institution_unique'
+  ) THEN
+    ALTER TABLE teams
+      ADD CONSTRAINT team_id_institution_unique UNIQUE (id, institution_id);
+  END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS travel_team_links (
   institution_id integer NOT NULL REFERENCES institutions(id),
   route_id integer NOT NULL,
