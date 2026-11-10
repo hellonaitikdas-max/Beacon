@@ -2,6 +2,10 @@
 -- Migration 002 adds teams(id, institution_id), the referenced tenant key.
 BEGIN;
 
+-- External-event teams do not reference an institution-owned event. Relax the
+-- legacy requirement without changing any existing team or registration.
+ALTER TABLE teams ALTER COLUMN event_id DROP NOT NULL;
+
 CREATE TABLE IF NOT EXISTS team_positions (
   id serial PRIMARY KEY,
   institution_id integer NOT NULL REFERENCES institutions(id),

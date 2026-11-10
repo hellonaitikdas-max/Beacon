@@ -14,3 +14,9 @@ Composite-constraint introspection can also propose dropping and recreating an u
 **Why:** The introspector may lose declared composite-column order; an apparent schema difference is not sufficient evidence that an existing constraint needs replacement.
 
 **How to apply:** Compare the live `pg_get_constraintdef` definitions with the intended schema before applying a diff. Preserve equivalent constraints and apply only genuinely missing development additions transactionally. Never use `CASCADE` or remove integrity constraints merely to get a schema push through.
+
+Validate development reconciliation from the oldest supported populated schema, not only fixtures that already contain a later feature's prerequisites.
+
+**Why:** Individual feature migrations can pass while the complete update still omits intermediate tables, referenced composite keys, or required nullability changes.
+
+**How to apply:** Include legacy-schema fixtures and run the affected service regressions after reconciliation. A successful migration command alone does not prove the imported features can use the resulting schema.
