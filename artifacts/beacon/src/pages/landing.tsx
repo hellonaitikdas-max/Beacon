@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Check, Lock } from 'lucide-react';
 import { useValidateInvite } from '@workspace/api-client-react';
 import type { InviteValidation } from '@workspace/api-client-react';
 import { Mark, SystemStatus, Wordmark } from '@/components/brand';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { errMessage, storeCreateIntent, storePendingCode } from '@/lib/beacon';
 
 const INDEX = [
@@ -32,6 +33,7 @@ function IndexBar() {
           ))}
         </nav>
         <div className="col-span-2 md:col-span-2 flex items-stretch">
+          <div className="flex items-center px-2 border-r border-[#d8d6d0]"><ThemeToggle compact /></div>
           <Link href="/sign-in" className="flex-1 flex items-center justify-center mono text-[11px] tracking-[0.08em] border-r border-[#d8d6d0] cell-invert" data-testid="link-sign-in">
             SIGN IN
           </Link>

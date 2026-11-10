@@ -1,0 +1,58 @@
+/* Shared palette also covers the original screens' literal Tailwind colors.
+   Keep these compatibility aliases until those screens use semantic tokens. */
+:root {
+  --beacon-paper: #f6f5f0;
+  --beacon-chalk: #ffffff;
+  --beacon-ink: #111111;
+  --beacon-graphite: #52524e;
+  --beacon-hair: #d8d6d0;
+  --beacon-strong-border: #111111;
+  --beacon-skeleton: #ebe9e2;
+}
+
+:root.dark {
+  --beacon-paper: #111111;
+  --beacon-chalk: #1b1b19;
+  --beacon-ink: #f6f5f0;
+  --beacon-graphite: #b9b7af;
+  --beacon-hair: #41413b;
+  --beacon-strong-border: #919087;
+  --beacon-skeleton: #292925;
+}
+
+.dark :is([class~="bg-[#f6f5f0]" i], [class~="bg-[#ebe9e2]" i]) { background-color: var(--beacon-paper); }
+.dark :is([class~="bg-white"], [class~="bg-[#ffffff]" i]) { background-color: var(--beacon-chalk); }
+.dark :is([class~="bg-[#d8d6d0]" i], [class~="bg-[#e3e1d9]" i]) { background-color: var(--beacon-hair); }
+.dark :is([class~="text-[#111]" i], [class~="text-[#111111]" i], [class~="text-[#2a2a28]" i]) { color: var(--beacon-ink); }
+.dark [class~="text-[#3a3a37]" i] { color: #d2d0c7; }
+.dark :is([class~="text-[#52524e]" i], [class~="text-[#8a8983]" i], [class~="text-[#9a9890]" i]) { color: var(--beacon-graphite); }
+.dark :is([class~="border-[#d8d6d0]" i], [class~="border-[#b9b7af]" i], [class~="border-[#333]" i], [class~="border-[#2a2a2a]" i]) { border-color: var(--beacon-hair); }
+.dark :is([class~="border-[#111]" i], [class~="border-[#111111]" i], [class~="border-[#9a9890]" i]) { border-color: var(--beacon-strong-border); }
+
+.dark [class~="hover:bg-[#f6f5f0]" i]:hover { background-color: #292925; }
+.dark [class~="hover:bg-[#ebe9e2]" i]:hover { background-color: #32322c; }
+.dark [class~="hover:bg-white"]:hover { background-color: var(--beacon-chalk); }
+.dark :is([class~="hover:border-[#111]" i], [class~="hover:border-[#333]" i]):hover { border-color: var(--beacon-ink); }
+.dark [class~="hover:text-[#111]" i]:hover { color: var(--beacon-ink); }
+
+/* Keep status backgrounds subdued without hiding errors or changing meaning. */
+.dark :is([class~="bg-[#fbeeee]" i], [class~="bg-[#fff6f2]" i], [class~="bg-[#fff1eb]" i]) { background-color: #321e1c; }
+.dark [class~="bg-[#fdf6e3]" i] { background-color: #302916; }
+.dark :is([class~="text-[#d9232e]" i], [class~="text-[#8e1219]" i]) { color: #ff838d; }
+.dark :is([class~="text-[#ff3b00]" i], [class~="text-[#c42d00]" i]) { color: #ff784f; }
+.dark [class~="text-[#008a4b]" i] { color: #5ee0a4; }
+.dark [class~="text-[#0047ff]" i] { color: #91acff; }
+.dark :is([class~="hover:text-[#ff3b00]" i], [class~="hover:text-[#FF3B00]"]):hover { color: #ff9675; }
+
+/* Existing inverse surfaces stay carbon with white text in either mode. */
+.dark .btn-signal:hover:not(:disabled),
+.dark .btn-line:hover:not(:disabled),
+.dark .cell-invert:hover { background: #30302b; color: #f6f5f0; }
+.dark .btn-danger { color: #ff838d; border-color: #ff838d; }
+.dark .btn-danger:hover:not(:disabled) { background: #a51c28; color: #fff; }
+.dark .field::placeholder { color: #a5a399; }
+
+/* Dark status strips use their original dark foreground for contrast. */
+.dark :is([class~="bg-[#e5a000]" i], [class~="bg-[#ff3b00]" i]) { color: #111111; }
+.dark :is([class~="bg-[#e5a000]" i], [class~="bg-[#ff3b00]" i]).text-white,
+.dark [class~="bg-[#FF3B00]"].text-white { color: #ffffff; }

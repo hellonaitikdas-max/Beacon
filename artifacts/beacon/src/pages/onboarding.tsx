@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Redirect, useLocation } from 'wouter';
 import { useClerk, useUser } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -140,9 +141,12 @@ function OnboardingInner() {
         <div className="hidden md:flex md:col-span-6 items-center px-5 mono text-[11px] tracking-[0.08em] text-[#52524e]">
           {user?.primaryEmailAddress?.emailAddress}
         </div>
-        <button onClick={() => signOut({ redirectUrl: basePath || '/' })} className="col-span-2 md:col-span-3 flex items-center justify-center gap-2 mono text-[11px] tracking-[0.08em] border-l border-[#d8d6d0] cell-invert" data-testid="button-sign-out">
-          <LogOut size={13} /> SIGN OUT
-        </button>
+        <div className="col-span-2 md:col-span-3 flex items-center justify-center gap-3 border-l border-[#d8d6d0]">
+          <ThemeToggle compact />
+          <button onClick={() => signOut({ redirectUrl: basePath || '/' })} className="h-full flex items-center justify-center gap-2 mono text-[11px] tracking-[0.08em] cell-invert" data-testid="button-sign-out">
+            <LogOut size={13} /> SIGN OUT
+          </button>
+        </div>
       </header>
       <div className="grid grid-cols-4 md:grid-cols-12 grid-guides min-h-[calc(100dvh-56px)]">
         <div className="relative z-10 col-span-4 md:col-span-5 px-5 md:px-8 py-10 md:py-16 md:border-r border-[#d8d6d0]">

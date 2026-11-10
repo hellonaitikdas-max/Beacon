@@ -6,6 +6,7 @@ import type { Institution, Member } from '@workspace/api-client-react';
 import { Wordmark, RoleTag, SystemStatus } from '@/components/brand';
 import { canManage } from '@/lib/beacon';
 import { NotificationBell } from '@/components/notification-bell';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -44,6 +45,9 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
         <div className="h-14 flex items-center justify-between px-5 border-b border-[#d8d6d0]">
           <Wordmark href="/workspace" />
           <div className="flex items-center gap-3"><NotificationBell /><span className="md:hidden"><RoleTag role={member.role} /></span></div>
+        </div>
+        <div className="px-5 py-3 border-b border-[#d8d6d0]">
+          <ThemeToggle className="w-full" />
         </div>
         <div className="hidden md:block px-5 py-5 border-b border-[#d8d6d0]">
           <div className="eyebrow">Institution</div>

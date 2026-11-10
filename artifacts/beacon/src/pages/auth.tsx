@@ -1,4 +1,5 @@
 import { SignIn, SignUp } from '@clerk/react';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Link } from 'wouter';
 import { ArrowLeft } from 'lucide-react';
 import { Wordmark } from '@/components/brand';
@@ -13,9 +14,12 @@ function AuthFrame({ index, title, kicker, children }: { index: string; title: s
       <aside className="col-span-4 md:col-span-5 border-b md:border-b-0 md:border-r border-[#d8d6d0] flex flex-col grid-guides">
         <div className="relative z-10 h-14 flex items-center justify-between px-5 md:px-8 border-b border-[#d8d6d0]">
           <Wordmark />
-          <Link href="/" className="mono text-[11px] tracking-[0.08em] flex items-center gap-2 hover:text-[#ff3b00] snap" data-testid="link-back-home">
-            <ArrowLeft size={13} /> INDEX
-          </Link>
+          <div className="flex items-center gap-3">
+            <ThemeToggle compact />
+            <Link href="/" className="mono text-[11px] tracking-[0.08em] flex items-center gap-2 hover:text-[#ff3b00] snap" data-testid="link-back-home">
+              <ArrowLeft size={13} /> INDEX
+            </Link>
+          </div>
         </div>
         <div className="relative z-10 flex-1 px-5 md:px-8 py-10 md:py-16 flex flex-col justify-between gap-10">
           <div>
