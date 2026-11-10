@@ -6,7 +6,7 @@ Beacon is a private institutional community and opportunity platform, replacing 
 
 - The uploaded PRD `attached_assets/beacon_prd_1794330302231.txt` defines the ordered build roadmap and exact visual requirements.
 - `attached_assets/Beacon_Project_Overview_v3_1794330377539.pdf` describes the broader product vision.
-- Build **only the step explicitly requested**. Steps 1–6 are now in scope: institutions, invite codes, membership/roles, event submission, faculty review, approved discovery, saved events, Google Calendar draft links, registration, per-event organiser dashboards, team recruitment, external-event listings and verified travel. Wait for user confirmation before Steps 7–8.
+- Build **only the step explicitly requested**. Steps 1–7 are now in scope, including institution community chat and the verified WhatsApp directory. Wait for explicit approval before Step 8; do not add notifications or AI as a side effect.
 - Do not scaffold UI, routes or tables for future steps. Marketing explanations on the landing page do not imply later modules are implemented.
 - The detailed Step 1 PRD takes precedence over the overview's broader multi-institution vision: one institution per authenticated account for this stage; joining requires an active institution-issued code. Multiple simultaneous institution memberships are not in Step 1.
 
@@ -20,6 +20,8 @@ Beacon is a private institutional community and opportunity platform, replacing 
 6. CLARIFY AMBIGUITY: If any requirement in the current step is ambiguous, ask one short clarifying question instead of guessing.
 
 ## Architecture decisions
+
+- Step 7 directory policy (explicit user confirmation): all members, including organisers, faculty and admins, can submit WhatsApp group links. Every submission starts pending; only Faculty/Admin may approve or reject. Pending/rejected links are private to their submitter and Faculty/Admin; the campus directory shows approved groups only. Verification is institutional review, not an automated guarantee that an external invite remains valid.
 
 - Replit-managed Clerk owns authentication, email verification and browser sessions; the application stores institution membership and roles in PostgreSQL. No local password storage. This keeps account security with the managed identity provider while tenant authorization remains enforced in application middleware.
 - A creator becomes their new institution's founding admin. Member/organiser self-switching never grants faculty/admin authority. Faculty/admin can issue member/faculty codes and manage other members' roles, but cannot change their own administrative role.
@@ -50,6 +52,7 @@ Beacon is a private institutional community and opportunity platform, replacing 
 - `pnpm --filter @workspace/db run push` — apply development database schema.
 - Known schema-tool limitation: Drizzle can propose recreating equivalent composite constraints in the wrong dependency order. If a push tries to drop an unchanged unique constraint referenced by a foreign key, stop and compare live constraint definitions; never use force, truncation or `CASCADE` to bypass it. Apply only verified missing development changes transactionally. This does not change the managed production Publish flow.
 - `pnpm --filter @workspace/api-server run test:events` — real-database event/bookmark/registration/recruitment lifecycles, deadlines, concurrency and tenant-isolation regressions, plus calendar link/timezone tests; fixtures are isolated and cleaned up.
+- `pnpm --filter @workspace/api-server run test:community` — isolated two-campus chat, directory verification, history, invite-link safety and role/tenant restrictions.
 - Restart artifact-owned workflows by their existing names; do not create replacements or inline their ports.
 - Managed database schema reaches production through Replit's Publish flow, not app-startup DDL.
 

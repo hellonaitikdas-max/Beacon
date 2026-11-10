@@ -9,6 +9,7 @@
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:travel": "tsx --test src/lib/travel.test.ts",
+    "test:community": "tsx --test src/lib/community.test.ts",
     "test:events": "tsx --test src/lib/events.test.ts src/lib/calendar.test.ts src/lib/registrations.test.ts src/lib/participant-csv.test.ts src/lib/teams.test.ts src/lib/minimum-team-size.test.ts"
   },
   "dependencies": {

@@ -21,6 +21,8 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
     { href: '/workspace/teams', label: 'Teams', show: true },
     { href: '/workspace/external-events', label: 'External board', show: true },
     { href: '/workspace/travel', label: member.joinedViaCode ? 'Travel' : 'Travel (restricted)', show: true },
+    { href: '/workspace/community', label: 'Campus chat', show: true },
+    { href: '/workspace/groups', label: 'WhatsApp groups', show: true },
     { href: '/workspace/review', label: 'Faculty review', show: manage },
     { href: '/workspace/invites', label: 'Invite codes', show: manage },
     { href: '/workspace/members', label: 'Members', show: manage },
@@ -36,7 +38,7 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
 
   return (
     <div className="min-h-[100dvh] bg-[#f6f5f0] md:grid md:grid-cols-12">
-      <aside className="md:col-span-3 lg:col-span-2 md:border-r border-[#d8d6d0] md:sticky md:top-0 md:h-[100dvh] flex flex-col bg-[#f6f5f0] z-30">
+      <aside className="md:col-span-3 lg:col-span-2 md:border-r border-[#d8d6d0] md:sticky md:top-0 md:h-[100dvh] md:overflow-y-auto flex flex-col bg-[#f6f5f0] z-30">
         <div className="h-14 flex items-center justify-between px-5 border-b border-[#d8d6d0]">
           <Wordmark href="/workspace" />
           <span className="md:hidden"><RoleTag role={member.role} /></span>
@@ -46,7 +48,7 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
           <div className="text-[17px] font-bold tracking-[-0.02em] leading-tight mt-2" data-testid="text-sidebar-institution">{institution.name}</div>
           <div className="mono text-[11px] text-[#52524e] mt-1">{institution.domain}</div>
         </div>
-        <nav className="flex md:flex-col overflow-x-auto border-b md:border-b-0 border-[#d8d6d0]">
+        <nav aria-label="Workspace" className="flex md:flex-col overflow-x-auto md:overflow-x-visible md:shrink-0 border-b md:border-b-0 border-[#d8d6d0]">
           {nav.map((n) => {
             const active = isActive(n.href);
             return (
@@ -64,7 +66,7 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
             </div>
           )}
         </nav>
-        <div className="hidden md:block mt-auto border-t border-[#d8d6d0]">
+        <div className="hidden md:block mt-auto shrink-0 border-t border-[#d8d6d0]">
           <div className="px-5 py-4">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold text-[14px] truncate" data-testid="text-sidebar-member">{member.name}</span>

@@ -8,6 +8,16 @@
 
 export * from './account';
 export * from './campusEvent';
+export * from './campusGroup';
+export * from './campusGroupCategory';
+export * from './campusGroupDecision';
+export * from './campusGroupDecisionDecision';
+export * from './campusGroupInput';
+export * from './campusGroupInputCategory';
+export * from './campusGroupLink';
+export * from './campusGroupStatus';
+export * from './chatMessage';
+export * from './chatMessageInput';
 export * from './codeInput';
 export * from './eventCategory';
 export * from './eventEditInput';
@@ -37,6 +47,9 @@ export * from './inviteRoleAssigned';
 export * from './inviteValidation';
 export * from './inviteValidationRoleAssigned';
 export * from './joinInput';
+export * from './listCampusGroupsParams';
+export * from './listCampusGroupsScope';
+export * from './listChatMessagesParams';
 export * from './listEventsParams';
 export * from './listReviewEventsParams';
 export * from './listReviewEventsStatus';

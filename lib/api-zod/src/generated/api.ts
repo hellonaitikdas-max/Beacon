@@ -8,6 +8,150 @@
 import * as zod from 'zod';
 
 
+
+
+
+export const ListChatMessagesQueryParams = zod.object({
+  "beforeId": zod.coerce.number().int().min(1).optional()
+})
+
+export const ListChatMessagesResponseItem = zod.object({
+  "id": zod.number().int(),
+  "authorId": zod.number().int(),
+  "authorName": zod.string(),
+  "authorRole": zod.enum(['member', 'organiser', 'faculty', 'admin']),
+  "body": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListChatMessagesResponse = zod.array(ListChatMessagesResponseItem)
+
+
+export const postChatMessageBodyBodyMax = 2000;
+
+
+
+export const PostChatMessageBody = zod.object({
+  "body": zod.string().min(1).max(postChatMessageBodyBodyMax)
+})
+
+export const PostChatMessageResponse = zod.object({
+  "id": zod.number().int(),
+  "authorId": zod.number().int(),
+  "authorName": zod.string(),
+  "authorRole": zod.enum(['member', 'organiser', 'faculty', 'admin']),
+  "body": zod.string(),
+  "createdAt": zod.string()
+})
+
+
+
+
+
+export const DeleteChatMessageParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const DeleteChatMessageResponse = zod.void()
+
+
+export const listCampusGroupsQueryQMax = 100;
+
+export const listCampusGroupsQueryScopeDefault = `directory`;
+
+export const ListCampusGroupsQueryParams = zod.object({
+  "q": zod.coerce.string().max(listCampusGroupsQueryQMax).optional(),
+  "scope": zod.enum(['directory', 'mine', 'review']).default(listCampusGroupsQueryScopeDefault)
+})
+
+export const ListCampusGroupsResponseItem = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "category": zod.enum(['club', 'hostel', 'academic', 'other']),
+  "description": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "submittedBy": zod.number().int(),
+  "submittedByName": zod.string(),
+  "createdAt": zod.string(),
+  "reviewedAt": zod.string().nullable()
+})
+export const ListCampusGroupsResponse = zod.array(ListCampusGroupsResponseItem)
+
+
+export const submitCampusGroupBodyNameMin = 2;
+export const submitCampusGroupBodyNameMax = 120;
+
+export const submitCampusGroupBodyDescriptionMax = 500;
+
+export const submitCampusGroupBodyInviteUrlMax = 200;
+
+
+
+export const SubmitCampusGroupBody = zod.object({
+  "name": zod.string().min(submitCampusGroupBodyNameMin).max(submitCampusGroupBodyNameMax),
+  "category": zod.enum(['club', 'hostel', 'academic', 'other']),
+  "description": zod.string().max(submitCampusGroupBodyDescriptionMax),
+  "inviteUrl": zod.string().max(submitCampusGroupBodyInviteUrlMax)
+})
+
+export const SubmitCampusGroupResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "category": zod.enum(['club', 'hostel', 'academic', 'other']),
+  "description": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "submittedBy": zod.number().int(),
+  "submittedByName": zod.string(),
+  "createdAt": zod.string(),
+  "reviewedAt": zod.string().nullable()
+})
+
+
+
+
+
+export const ReviewCampusGroupParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const ReviewCampusGroupBody = zod.object({
+  "decision": zod.enum(['approved', 'rejected'])
+})
+
+export const ReviewCampusGroupResponse = zod.object({
+  "id": zod.number().int(),
+  "name": zod.string(),
+  "category": zod.enum(['club', 'hostel', 'academic', 'other']),
+  "description": zod.string(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "submittedBy": zod.number().int(),
+  "submittedByName": zod.string(),
+  "createdAt": zod.string(),
+  "reviewedAt": zod.string().nullable()
+})
+
+
+
+
+
+export const DeleteCampusGroupParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const DeleteCampusGroupResponse = zod.void()
+
+
+
+
+
+export const GetCampusGroupLinkParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const GetCampusGroupLinkResponse = zod.object({
+  "url": zod.string()
+})
+
+
 export const GetTravelOptionsResponse = zod.object({
   "events": zod.array(zod.object({
   "key": zod.string(),

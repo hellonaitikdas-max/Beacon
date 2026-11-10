@@ -6,8 +6,10 @@ import workspaceRouter from "./workspace";
 import eventsRouter from "./events";
 import registrationsRouter from "./registrations";
 import travelRouter from "./travel";
+import communityRouter from "./community";
 
 const router: IRouter = Router();
+router.use(communityRouter);
 router.use(teamsRouter);
 router.use(travelRouter);
 

@@ -26,6 +26,8 @@ import ExternalEvents from '@/pages/workspace/external-events';
 import TeamDetail from '@/pages/workspace/team-detail';
 import Travel from '@/pages/workspace/travel';
 import TravelDetail from '@/pages/workspace/travel-detail';
+import Community from '@/pages/workspace/community';
+import Groups from '@/pages/workspace/groups';
 import { EditEvent, NewEvent } from '@/pages/workspace/event-form-pages';
 import { RequireMember } from '@/components/gates';
 import { Restricted, WorkspaceShell } from '@/components/workspace-shell';
@@ -143,7 +145,7 @@ function HomeRedirect() {
   );
 }
 
-type Page = 'overview' | 'invites' | 'members' | 'profile' | 'discover' | 'my-events' | 'review' | 'new-event' | 'edit-event' | 'event' | 'saved-events' | 'my-registrations' | 'participants' | 'teams' | 'external-events' | 'team' | 'travel' | 'trip';
+type Page = 'overview' | 'invites' | 'members' | 'profile' | 'discover' | 'my-events' | 'review' | 'new-event' | 'edit-event' | 'event' | 'saved-events' | 'my-registrations' | 'participants' | 'teams' | 'external-events' | 'team' | 'travel' | 'trip' | 'community' | 'groups';
 
 function WorkspaceRoute({ page, adminOnly = false, id }: { page: Page; adminOnly?: boolean; id?: string }) {
   const eid = Number(id);
@@ -179,6 +181,10 @@ function WorkspaceRoute({ page, adminOnly = false, id }: { page: Page; adminOnly
             <Travel me={member} />
           ) : page === 'trip' ? (
             <TravelDetail key={eid} me={member} id={eid} />
+          ) : page === 'community' ? (
+            <Community me={member} />
+          ) : page === 'groups' ? (
+            <Groups me={member} />
           ) : page === 'review' ? (
             <Review />
           ) : page === 'new-event' ? (
@@ -254,6 +260,8 @@ function ClerkProviderWithRoutes() {
               <Route path="/workspace/teams/:id">{(p) => <WorkspaceRoute page="team" id={p.id} />}</Route>
               <Route path="/workspace/travel">{() => <WorkspaceRoute page="travel" />}</Route>
               <Route path="/workspace/travel/:id">{(p) => <WorkspaceRoute page="trip" id={p.id} />}</Route>
+              <Route path="/workspace/community">{() => <WorkspaceRoute page="community" />}</Route>
+              <Route path="/workspace/groups">{() => <WorkspaceRoute page="groups" />}</Route>
               <Route path="/workspace/my-registrations">{() => <WorkspaceRoute page="my-registrations" />}</Route>
               <Route path="/workspace/events/:id/participants">{(p) => <WorkspaceRoute page="participants" id={p.id} />}</Route>
               <Route path="/workspace/events/:id/edit">{(p) => <WorkspaceRoute page="edit-event" id={p.id} />}</Route>

@@ -11,6 +11,96 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /community/messages:
+    get:
+      operationId: listChatMessages
+      parameters:
+        - { name: beforeId, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Latest 100 campus messages, newest first; use beforeId for history
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ChatMessage" } }
+    post:
+      operationId: postChatMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChatMessageInput" }
+      responses:
+        "201":
+          description: Persistent campus message
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChatMessage" }
+  /community/messages/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    delete:
+      operationId: deleteChatMessage
+      responses:
+        "204": { description: Faculty/Admin removed a campus message }
+  /community/groups:
+    get:
+      operationId: listCampusGroups
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: scope, in: query, schema: { type: string, enum: [directory, mine, review], default: directory } }
+      responses:
+        "200":
+          description: Approved campus directory, own submissions, or Faculty/Admin pending review
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/CampusGroup" } }
+    post:
+      operationId: submitCampusGroup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CampusGroupInput" }
+      responses:
+        "201":
+          description: Link queued for Faculty/Admin verification
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CampusGroup" }
+  /community/groups/{id}/review:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: reviewCampusGroup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CampusGroupDecision" }
+      responses:
+        "200":
+          description: Faculty/Admin decision; already reviewed submissions return 409
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CampusGroup" }
+  /community/groups/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    delete:
+      operationId: deleteCampusGroup
+      responses:
+        "204": { description: Faculty/Admin removed a campus group and its invite link }
+  /community/groups/{id}/link:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getCampusGroupLink
+      responses:
+        "200":
+          description: Rechecks campus membership and approval; submitter or moderator may inspect unapproved links
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CampusGroupLink" }
   /travel/options:
     get:
       operationId: getTravelOptions
@@ -603,6 +693,52 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    ChatMessageInput:
+      type: object
+      required: [body]
+      properties:
+        body: { type: string, minLength: 1, maxLength: 2000 }
+    ChatMessage:
+      type: object
+      required: [id, authorId, authorName, authorRole, body, createdAt]
+      properties:
+        id: { type: integer }
+        authorId: { type: integer }
+        authorName: { type: string }
+        authorRole: { $ref: "#/components/schemas/Role" }
+        body: { type: string }
+        createdAt: { type: string }
+    CampusGroupInput:
+      type: object
+      required: [name, category, description, inviteUrl]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+        category: { type: string, enum: [club, hostel, academic, other] }
+        description: { type: string, maxLength: 500 }
+        inviteUrl: { type: string, maxLength: 200 }
+    CampusGroup:
+      type: object
+      required: [id, name, category, description, status, submittedBy, submittedByName, createdAt, reviewedAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        category: { type: string, enum: [club, hostel, academic, other] }
+        description: { type: string }
+        status: { type: string, enum: [pending, approved, rejected] }
+        submittedBy: { type: integer }
+        submittedByName: { type: string }
+        createdAt: { type: string }
+        reviewedAt: { type: ["string", "null"] }
+    CampusGroupDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [approved, rejected] }
+    CampusGroupLink:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string }
     TravelKind:
       type: string
       enum: [ride_needed, ride_offered]

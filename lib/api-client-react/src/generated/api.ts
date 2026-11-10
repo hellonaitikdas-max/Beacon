@@ -27,6 +27,12 @@ import type {
 import type {
   Account,
   CampusEvent,
+  CampusGroup,
+  CampusGroupDecision,
+  CampusGroupInput,
+  CampusGroupLink,
+  ChatMessage,
+  ChatMessageInput,
   CodeInput,
   EventEditInput,
   EventInput,
@@ -45,6 +51,8 @@ import type {
   InviteInput,
   InviteValidation,
   JoinInput,
+  ListCampusGroupsParams,
+  ListChatMessagesParams,
   ListEventsParams,
   ListReviewEventsParams,
   Member,
@@ -93,6 +101,688 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListChatMessagesUrl = (params?: ListChatMessagesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/community/messages?${stringifiedParams}` : `/api/community/messages`
+}
+
+export const listChatMessages = async (params?: ListChatMessagesParams, options?: Parameters<typeof customFetch>[1]): Promise<ChatMessage[]> => {
+
+  return customFetch<ChatMessage[]>(getListChatMessagesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListChatMessagesQueryKey = (params?: ListChatMessagesParams,) => {
+    return [
+    `/api/community/messages`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListChatMessagesQueryOptions = <TData = Awaited<ReturnType<typeof listChatMessages>>, TError = ErrorType<unknown>>(params?: ListChatMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListChatMessagesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listChatMessages>>> = ({ signal }) => listChatMessages(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listChatMessages>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListChatMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof listChatMessages>>>
+export type ListChatMessagesQueryError = ErrorType<unknown>
+
+
+export function useListChatMessages<TData = Awaited<ReturnType<typeof listChatMessages>>, TError = ErrorType<unknown>>(
+ params: undefined |  ListChatMessagesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatMessages>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChatMessages>>,
+          TError,
+          Awaited<ReturnType<typeof listChatMessages>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListChatMessages<TData = Awaited<ReturnType<typeof listChatMessages>>, TError = ErrorType<unknown>>(
+ params?: ListChatMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatMessages>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChatMessages>>,
+          TError,
+          Awaited<ReturnType<typeof listChatMessages>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListChatMessages<TData = Awaited<ReturnType<typeof listChatMessages>>, TError = ErrorType<unknown>>(
+ params?: ListChatMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListChatMessages<TData = Awaited<ReturnType<typeof listChatMessages>>, TError = ErrorType<unknown>>(
+ params?: ListChatMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListChatMessagesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostChatMessageUrl = () => {
+
+
+
+
+  return `/api/community/messages`
+}
+
+export const postChatMessage = async (chatMessageInput: ChatMessageInput, options?: Parameters<typeof customFetch>[1]): Promise<ChatMessage> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ChatMessage>(getPostChatMessageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(chatMessageInput)
+  }
+);}
+
+
+
+
+
+export const getPostChatMessageMutationKey = () => ['postChatMessage'] as const;
+
+export const getPostChatMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postChatMessage>>, TError,PostChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postChatMessage>>, TError,PostChatMessageMutationVariables, TContext> => {
+
+const mutationKey = getPostChatMessageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postChatMessage>>, PostChatMessageMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postChatMessage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostChatMessageMutationResult = NonNullable<Awaited<ReturnType<typeof postChatMessage>>>
+    export type PostChatMessageMutationBody = BodyType<ChatMessageInput>
+    export type PostChatMessageMutationError = ErrorType<unknown>
+    export type PostChatMessageMutationVariables = {data: BodyType<ChatMessageInput>}
+
+    export const usePostChatMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postChatMessage>>, TError,PostChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postChatMessage>>,
+        TError,
+        PostChatMessageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostChatMessageMutationOptions(options), queryClient);
+    }
+
+export const getDeleteChatMessageUrl = (id: number,) => {
+
+
+
+
+  return `/api/community/messages/${id}`
+}
+
+export const deleteChatMessage = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteChatMessageUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteChatMessageMutationKey = () => ['deleteChatMessage'] as const;
+
+export const getDeleteChatMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteChatMessage>>, TError,DeleteChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteChatMessage>>, TError,DeleteChatMessageMutationVariables, TContext> => {
+
+const mutationKey = getDeleteChatMessageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteChatMessage>>, DeleteChatMessageMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteChatMessage(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteChatMessageMutationResult = NonNullable<Awaited<ReturnType<typeof deleteChatMessage>>>
+
+    export type DeleteChatMessageMutationError = ErrorType<unknown>
+    export type DeleteChatMessageMutationVariables = {id: number}
+
+    export const useDeleteChatMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteChatMessage>>, TError,DeleteChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteChatMessage>>,
+        TError,
+        DeleteChatMessageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteChatMessageMutationOptions(options), queryClient);
+    }
+
+export const getListCampusGroupsUrl = (params?: ListCampusGroupsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/community/groups?${stringifiedParams}` : `/api/community/groups`
+}
+
+export const listCampusGroups = async (params?: ListCampusGroupsParams, options?: Parameters<typeof customFetch>[1]): Promise<CampusGroup[]> => {
+
+  return customFetch<CampusGroup[]>(getListCampusGroupsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCampusGroupsQueryKey = (params?: ListCampusGroupsParams,) => {
+    return [
+    `/api/community/groups`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListCampusGroupsQueryOptions = <TData = Awaited<ReturnType<typeof listCampusGroups>>, TError = ErrorType<unknown>>(params?: ListCampusGroupsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCampusGroups>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCampusGroupsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCampusGroups>>> = ({ signal }) => listCampusGroups(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCampusGroups>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListCampusGroupsQueryResult = NonNullable<Awaited<ReturnType<typeof listCampusGroups>>>
+export type ListCampusGroupsQueryError = ErrorType<unknown>
+
+
+export function useListCampusGroups<TData = Awaited<ReturnType<typeof listCampusGroups>>, TError = ErrorType<unknown>>(
+ params: undefined |  ListCampusGroupsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCampusGroups>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCampusGroups>>,
+          TError,
+          Awaited<ReturnType<typeof listCampusGroups>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCampusGroups<TData = Awaited<ReturnType<typeof listCampusGroups>>, TError = ErrorType<unknown>>(
+ params?: ListCampusGroupsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCampusGroups>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCampusGroups>>,
+          TError,
+          Awaited<ReturnType<typeof listCampusGroups>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCampusGroups<TData = Awaited<ReturnType<typeof listCampusGroups>>, TError = ErrorType<unknown>>(
+ params?: ListCampusGroupsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCampusGroups>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListCampusGroups<TData = Awaited<ReturnType<typeof listCampusGroups>>, TError = ErrorType<unknown>>(
+ params?: ListCampusGroupsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCampusGroups>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListCampusGroupsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitCampusGroupUrl = () => {
+
+
+
+
+  return `/api/community/groups`
+}
+
+export const submitCampusGroup = async (campusGroupInput: CampusGroupInput, options?: Parameters<typeof customFetch>[1]): Promise<CampusGroup> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CampusGroup>(getSubmitCampusGroupUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(campusGroupInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitCampusGroupMutationKey = () => ['submitCampusGroup'] as const;
+
+export const getSubmitCampusGroupMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCampusGroup>>, TError,SubmitCampusGroupMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitCampusGroup>>, TError,SubmitCampusGroupMutationVariables, TContext> => {
+
+const mutationKey = getSubmitCampusGroupMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitCampusGroup>>, SubmitCampusGroupMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitCampusGroup(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitCampusGroupMutationResult = NonNullable<Awaited<ReturnType<typeof submitCampusGroup>>>
+    export type SubmitCampusGroupMutationBody = BodyType<CampusGroupInput>
+    export type SubmitCampusGroupMutationError = ErrorType<unknown>
+    export type SubmitCampusGroupMutationVariables = {data: BodyType<CampusGroupInput>}
+
+    export const useSubmitCampusGroup = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCampusGroup>>, TError,SubmitCampusGroupMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof submitCampusGroup>>,
+        TError,
+        SubmitCampusGroupMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitCampusGroupMutationOptions(options), queryClient);
+    }
+
+export const getReviewCampusGroupUrl = (id: number,) => {
+
+
+
+
+  return `/api/community/groups/${id}/review`
+}
+
+export const reviewCampusGroup = async (id: number,
+    campusGroupDecision: CampusGroupDecision, options?: Parameters<typeof customFetch>[1]): Promise<CampusGroup> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CampusGroup>(getReviewCampusGroupUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(campusGroupDecision)
+  }
+);}
+
+
+
+
+
+export const getReviewCampusGroupMutationKey = () => ['reviewCampusGroup'] as const;
+
+export const getReviewCampusGroupMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCampusGroup>>, TError,ReviewCampusGroupMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewCampusGroup>>, TError,ReviewCampusGroupMutationVariables, TContext> => {
+
+const mutationKey = getReviewCampusGroupMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewCampusGroup>>, ReviewCampusGroupMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviewCampusGroup(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewCampusGroupMutationResult = NonNullable<Awaited<ReturnType<typeof reviewCampusGroup>>>
+    export type ReviewCampusGroupMutationBody = BodyType<CampusGroupDecision>
+    export type ReviewCampusGroupMutationError = ErrorType<unknown>
+    export type ReviewCampusGroupMutationVariables = {id: number;data: BodyType<CampusGroupDecision>}
+
+    export const useReviewCampusGroup = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCampusGroup>>, TError,ReviewCampusGroupMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewCampusGroup>>,
+        TError,
+        ReviewCampusGroupMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewCampusGroupMutationOptions(options), queryClient);
+    }
+
+export const getDeleteCampusGroupUrl = (id: number,) => {
+
+
+
+
+  return `/api/community/groups/${id}`
+}
+
+export const deleteCampusGroup = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteCampusGroupUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteCampusGroupMutationKey = () => ['deleteCampusGroup'] as const;
+
+export const getDeleteCampusGroupMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCampusGroup>>, TError,DeleteCampusGroupMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCampusGroup>>, TError,DeleteCampusGroupMutationVariables, TContext> => {
+
+const mutationKey = getDeleteCampusGroupMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCampusGroup>>, DeleteCampusGroupMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteCampusGroup(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCampusGroupMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCampusGroup>>>
+
+    export type DeleteCampusGroupMutationError = ErrorType<unknown>
+    export type DeleteCampusGroupMutationVariables = {id: number}
+
+    export const useDeleteCampusGroup = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCampusGroup>>, TError,DeleteCampusGroupMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCampusGroup>>,
+        TError,
+        DeleteCampusGroupMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteCampusGroupMutationOptions(options), queryClient);
+    }
+
+export const getGetCampusGroupLinkUrl = (id: number,) => {
+
+
+
+
+  return `/api/community/groups/${id}/link`
+}
+
+export const getCampusGroupLink = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<CampusGroupLink> => {
+
+  return customFetch<CampusGroupLink>(getGetCampusGroupLinkUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCampusGroupLinkQueryKey = (id: number,) => {
+    return [
+    `/api/community/groups/${id}/link`
+    ] as const;
+    }
+
+
+export const getGetCampusGroupLinkQueryOptions = <TData = Awaited<ReturnType<typeof getCampusGroupLink>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCampusGroupLink>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCampusGroupLinkQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCampusGroupLink>>> = ({ signal }) => getCampusGroupLink(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCampusGroupLink>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCampusGroupLinkQueryResult = NonNullable<Awaited<ReturnType<typeof getCampusGroupLink>>>
+export type GetCampusGroupLinkQueryError = ErrorType<unknown>
+
+
+export function useGetCampusGroupLink<TData = Awaited<ReturnType<typeof getCampusGroupLink>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCampusGroupLink>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCampusGroupLink>>,
+          TError,
+          Awaited<ReturnType<typeof getCampusGroupLink>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCampusGroupLink<TData = Awaited<ReturnType<typeof getCampusGroupLink>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCampusGroupLink>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCampusGroupLink>>,
+          TError,
+          Awaited<ReturnType<typeof getCampusGroupLink>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCampusGroupLink<TData = Awaited<ReturnType<typeof getCampusGroupLink>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCampusGroupLink>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetCampusGroupLink<TData = Awaited<ReturnType<typeof getCampusGroupLink>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCampusGroupLink>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCampusGroupLinkQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetTravelOptionsUrl = () => {
 

@@ -5,6 +5,104 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface ChatMessageInput {
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  body: string;
+}
+
+export type Role = typeof Role[keyof typeof Role];
+
+
+export const Role = {
+  member: 'member',
+  organiser: 'organiser',
+  faculty: 'faculty',
+  admin: 'admin',
+} as const;
+
+export interface ChatMessage {
+  id: number;
+  authorId: number;
+  authorName: string;
+  authorRole: Role;
+  body: string;
+  createdAt: string;
+}
+
+export type CampusGroupInputCategory = typeof CampusGroupInputCategory[keyof typeof CampusGroupInputCategory];
+
+
+export const CampusGroupInputCategory = {
+  club: 'club',
+  hostel: 'hostel',
+  academic: 'academic',
+  other: 'other',
+} as const;
+
+export interface CampusGroupInput {
+  /**
+     * @minLength 2
+     * @maxLength 120
+     */
+  name: string;
+  category: CampusGroupInputCategory;
+  /** @maxLength 500 */
+  description: string;
+  /** @maxLength 200 */
+  inviteUrl: string;
+}
+
+export type CampusGroupCategory = typeof CampusGroupCategory[keyof typeof CampusGroupCategory];
+
+
+export const CampusGroupCategory = {
+  club: 'club',
+  hostel: 'hostel',
+  academic: 'academic',
+  other: 'other',
+} as const;
+
+export type CampusGroupStatus = typeof CampusGroupStatus[keyof typeof CampusGroupStatus];
+
+
+export const CampusGroupStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface CampusGroup {
+  id: number;
+  name: string;
+  category: CampusGroupCategory;
+  description: string;
+  status: CampusGroupStatus;
+  submittedBy: number;
+  submittedByName: string;
+  createdAt: string;
+  /** @nullable */
+  reviewedAt: string | null;
+}
+
+export type CampusGroupDecisionDecision = typeof CampusGroupDecisionDecision[keyof typeof CampusGroupDecisionDecision];
+
+
+export const CampusGroupDecisionDecision = {
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface CampusGroupDecision {
+  decision: CampusGroupDecisionDecision;
+}
+
+export interface CampusGroupLink {
+  url: string;
+}
+
 export type TravelKind = typeof TravelKind[keyof typeof TravelKind];
 
 
@@ -450,16 +548,6 @@ export interface EventSummary {
   pendingReviewCount: number | null;
 }
 
-export type Role = typeof Role[keyof typeof Role];
-
-
-export const Role = {
-  member: 'member',
-  organiser: 'organiser',
-  faculty: 'faculty',
-  admin: 'admin',
-} as const;
-
 export interface Institution {
   id: number;
   name: string;
@@ -602,6 +690,30 @@ export interface Workspace {
 export interface HealthStatus {
   status: string;
 }
+
+export type ListChatMessagesParams = {
+/**
+ * @minimum 1
+ */
+beforeId?: number;
+};
+
+export type ListCampusGroupsParams = {
+/**
+ * @maxLength 100
+ */
+q?: string;
+scope?: ListCampusGroupsScope;
+};
+
+export type ListCampusGroupsScope = typeof ListCampusGroupsScope[keyof typeof ListCampusGroupsScope];
+
+
+export const ListCampusGroupsScope = {
+  directory: 'directory',
+  mine: 'mine',
+  review: 'review',
+} as const;
 
 export type ListEventsParams = {
 /**
