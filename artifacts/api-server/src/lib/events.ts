@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
-import { db, eventsTable, membersTable, savedEventsTable, type Member, type CampusEventRecord } from "@workspace/db";
+import { db, eventsTable, membersTable, savedEventsTable, registrationsTable, type Member, type CampusEventRecord } from "@workspace/db";
 import type { EventInput, EventReviewInput, ListEventsParams } from "@workspace/api-zod";
 import { HttpError } from "./tenant";
 
@@ -111,8 +111,22 @@ export async function reviseEvent(actor: Member, id: number, input: EventInput, 
   const current = await findEvent(actor, id);
   if (current.organiserId !== actor.id) throw new HttpError(403, "Only the event organiser can edit this submission.");
   const draft = validateEventDraft(input);
-  const [event] = await db.update(eventsTable).set({ ...draft, status: "pending", adminFeedback: null, reviewedBy: null, updatedAt: new Date(), version: sql`${eventsTable.version} + 1` })
-    .where(and(eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.organiserId, actor.id), eq(eventsTable.version, expectedVersion))).returning();
+  const event = await db.transaction(async (tx) => {
+    // Same event lock as registration: prevent changing participation mode after
+    // accepting receipts, including a registration committing during this edit.
+    const [locked] = await tx.select().from(eventsTable).where(and(
+      eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.organiserId, actor.id),
+    )).for("update");
+    if (!locked || locked.version !== expectedVersion) return undefined;
+    if (locked.participationType !== draft.participationType) {
+      const [registration] = await tx.select({ id: registrationsTable.id }).from(registrationsTable)
+        .where(and(eq(registrationsTable.eventId, id), eq(registrationsTable.institutionId, actor.institutionId))).limit(1);
+      if (registration) throw new HttpError(409, "Participation type cannot change after members register. Keep the existing type to preserve their registrations.");
+    }
+    const [updated] = await tx.update(eventsTable).set({ ...draft, status: "pending", adminFeedback: null, reviewedBy: null, updatedAt: new Date(), version: sql`${eventsTable.version} + 1` })
+      .where(and(eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.organiserId, actor.id), eq(eventsTable.version, expectedVersion))).returning();
+    return updated;
+  });
   if (!event) throw new HttpError(409, "This event has changed since you opened it. Your draft was not saved. Reload the latest version before trying again.");
   return serialize(event, actor.name, actor, current.isSaved);
 }

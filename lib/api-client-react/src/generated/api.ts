@@ -30,9 +30,14 @@ import type {
   CodeInput,
   EventEditInput,
   EventInput,
+  EventParticipants,
+  EventRegistration,
+  EventRegistrationContext,
   EventReviewInput,
   EventSaveState,
   EventSummary,
+  EventTeam,
+  EventTeamInput,
   HealthStatus,
   InstitutionInput,
   Invite,
@@ -44,6 +49,8 @@ import type {
   Member,
   MemberRoleInput,
   ModeInput,
+  RegistrationInput,
+  RegistrationReceipt,
   Workspace
 } from './api.schemas';
 
@@ -73,6 +80,457 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetEventRegistrationUrl = (id: number,) => {
+
+
+
+
+  return `/api/events/${id}/registration`
+}
+
+export const getEventRegistration = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<EventRegistrationContext> => {
+
+  return customFetch<EventRegistrationContext>(getGetEventRegistrationUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetEventRegistrationQueryKey = (id: number,) => {
+    return [
+    `/api/events/${id}/registration`
+    ] as const;
+    }
+
+
+export const getGetEventRegistrationQueryOptions = <TData = Awaited<ReturnType<typeof getEventRegistration>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventRegistration>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEventRegistrationQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEventRegistration>>> = ({ signal }) => getEventRegistration(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventRegistration>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetEventRegistrationQueryResult = NonNullable<Awaited<ReturnType<typeof getEventRegistration>>>
+export type GetEventRegistrationQueryError = ErrorType<unknown>
+
+
+export function useGetEventRegistration<TData = Awaited<ReturnType<typeof getEventRegistration>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventRegistration>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEventRegistration>>,
+          TError,
+          Awaited<ReturnType<typeof getEventRegistration>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetEventRegistration<TData = Awaited<ReturnType<typeof getEventRegistration>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventRegistration>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEventRegistration>>,
+          TError,
+          Awaited<ReturnType<typeof getEventRegistration>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetEventRegistration<TData = Awaited<ReturnType<typeof getEventRegistration>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventRegistration>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetEventRegistration<TData = Awaited<ReturnType<typeof getEventRegistration>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventRegistration>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetEventRegistrationQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRegisterForEventUrl = (id: number,) => {
+
+
+
+
+  return `/api/events/${id}/registration`
+}
+
+export const registerForEvent = async (id: number,
+    registrationInput: RegistrationInput, options?: Parameters<typeof customFetch>[1]): Promise<EventRegistration> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<EventRegistration>(getRegisterForEventUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(registrationInput)
+  }
+);}
+
+
+
+
+
+export const getRegisterForEventMutationKey = () => ['registerForEvent'] as const;
+
+export const getRegisterForEventMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerForEvent>>, TError,RegisterForEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof registerForEvent>>, TError,RegisterForEventMutationVariables, TContext> => {
+
+const mutationKey = getRegisterForEventMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof registerForEvent>>, RegisterForEventMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  registerForEvent(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RegisterForEventMutationResult = NonNullable<Awaited<ReturnType<typeof registerForEvent>>>
+    export type RegisterForEventMutationBody = BodyType<RegistrationInput>
+    export type RegisterForEventMutationError = ErrorType<unknown>
+    export type RegisterForEventMutationVariables = {id: number;data: BodyType<RegistrationInput>}
+
+    export const useRegisterForEvent = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerForEvent>>, TError,RegisterForEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof registerForEvent>>,
+        TError,
+        RegisterForEventMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRegisterForEventMutationOptions(options), queryClient);
+    }
+
+export const getCreateEventTeamUrl = (id: number,) => {
+
+
+
+
+  return `/api/events/${id}/teams`
+}
+
+export const createEventTeam = async (id: number,
+    eventTeamInput: EventTeamInput, options?: Parameters<typeof customFetch>[1]): Promise<EventTeam> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<EventTeam>(getCreateEventTeamUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(eventTeamInput)
+  }
+);}
+
+
+
+
+
+export const getCreateEventTeamMutationKey = () => ['createEventTeam'] as const;
+
+export const getCreateEventTeamMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEventTeam>>, TError,CreateEventTeamMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createEventTeam>>, TError,CreateEventTeamMutationVariables, TContext> => {
+
+const mutationKey = getCreateEventTeamMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createEventTeam>>, CreateEventTeamMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createEventTeam(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateEventTeamMutationResult = NonNullable<Awaited<ReturnType<typeof createEventTeam>>>
+    export type CreateEventTeamMutationBody = BodyType<EventTeamInput>
+    export type CreateEventTeamMutationError = ErrorType<unknown>
+    export type CreateEventTeamMutationVariables = {id: number;data: BodyType<EventTeamInput>}
+
+    export const useCreateEventTeam = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEventTeam>>, TError,CreateEventTeamMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createEventTeam>>,
+        TError,
+        CreateEventTeamMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateEventTeamMutationOptions(options), queryClient);
+    }
+
+export const getGetEventParticipantsUrl = (id: number,) => {
+
+
+
+
+  return `/api/organiser/events/${id}/registrations`
+}
+
+export const getEventParticipants = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<EventParticipants> => {
+
+  return customFetch<EventParticipants>(getGetEventParticipantsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetEventParticipantsQueryKey = (id: number,) => {
+    return [
+    `/api/organiser/events/${id}/registrations`
+    ] as const;
+    }
+
+
+export const getGetEventParticipantsQueryOptions = <TData = Awaited<ReturnType<typeof getEventParticipants>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventParticipants>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEventParticipantsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEventParticipants>>> = ({ signal }) => getEventParticipants(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventParticipants>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetEventParticipantsQueryResult = NonNullable<Awaited<ReturnType<typeof getEventParticipants>>>
+export type GetEventParticipantsQueryError = ErrorType<unknown>
+
+
+export function useGetEventParticipants<TData = Awaited<ReturnType<typeof getEventParticipants>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventParticipants>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEventParticipants>>,
+          TError,
+          Awaited<ReturnType<typeof getEventParticipants>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetEventParticipants<TData = Awaited<ReturnType<typeof getEventParticipants>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventParticipants>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEventParticipants>>,
+          TError,
+          Awaited<ReturnType<typeof getEventParticipants>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetEventParticipants<TData = Awaited<ReturnType<typeof getEventParticipants>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventParticipants>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetEventParticipants<TData = Awaited<ReturnType<typeof getEventParticipants>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventParticipants>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetEventParticipantsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListMyRegistrationsUrl = () => {
+
+
+
+
+  return `/api/my-registrations`
+}
+
+export const listMyRegistrations = async ( options?: Parameters<typeof customFetch>[1]): Promise<RegistrationReceipt[]> => {
+
+  return customFetch<RegistrationReceipt[]>(getListMyRegistrationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyRegistrationsQueryKey = () => {
+    return [
+    `/api/my-registrations`
+    ] as const;
+    }
+
+
+export const getListMyRegistrationsQueryOptions = <TData = Awaited<ReturnType<typeof listMyRegistrations>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyRegistrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyRegistrationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyRegistrations>>> = ({ signal }) => listMyRegistrations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyRegistrations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListMyRegistrationsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyRegistrations>>>
+export type ListMyRegistrationsQueryError = ErrorType<unknown>
+
+
+export function useListMyRegistrations<TData = Awaited<ReturnType<typeof listMyRegistrations>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyRegistrations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyRegistrations>>,
+          TError,
+          Awaited<ReturnType<typeof listMyRegistrations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyRegistrations<TData = Awaited<ReturnType<typeof listMyRegistrations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyRegistrations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyRegistrations>>,
+          TError,
+          Awaited<ReturnType<typeof listMyRegistrations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyRegistrations<TData = Awaited<ReturnType<typeof listMyRegistrations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyRegistrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListMyRegistrations<TData = Awaited<ReturnType<typeof listMyRegistrations>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyRegistrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListMyRegistrationsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListSavedEventsUrl = () => {
 

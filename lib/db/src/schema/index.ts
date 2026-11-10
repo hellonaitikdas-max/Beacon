@@ -22,3 +22,5 @@ export * from "./invites";
 export * from "./members";
 export * from "./events";
 export * from "./saved-events";
+export * from "./teams";
+export * from "./registrations";

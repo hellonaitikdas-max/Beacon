@@ -49,18 +49,19 @@ export function OrganiserGate() {
   );
 }
 
-export function EventRow({ e, right, testid }: { e: CampusEvent; right?: ReactNode; testid?: string }) {
+export function EventRow({ e, right, testid, href }: { e: CampusEvent; right?: ReactNode; testid?: string; href?: string }) {
   const d = dateParts(e.date);
+  const to = href ?? `/workspace/events/${e.id}`;
   return (
     <div className="grid grid-cols-[64px_1fr] md:grid-cols-[96px_1fr_auto] border-b border-[#d8d6d0] bg-white accent-bar" data-testid={testid ?? `row-event-${e.id}`}>
-      <Link href={`/workspace/events/${e.id}`} className="border-r border-[#d8d6d0] flex flex-col items-center justify-center py-4 hover:bg-[#111] hover:text-[#f6f5f0] snap" data-testid={`link-event-date-${e.id}`}>
+      <Link href={to} className="border-r border-[#d8d6d0] flex flex-col items-center justify-center py-4 hover:bg-[#111] hover:text-[#f6f5f0] snap" data-testid={`link-event-date-${e.id}`}>
         <span className="mono text-[10px] tracking-[0.1em] text-[#ff3b00]">{d.dow}</span>
         <span className="mono text-[26px] md:text-[34px] font-bold leading-none tracking-[-0.05em]">{d.day}</span>
         <span className="mono text-[10px] tracking-[0.1em]">{d.month}</span>
       </Link>
       <div className="p-4 md:px-6 min-w-0">
         <div className="flex flex-wrap items-center gap-2"><CategoryTag category={e.category} /><span className="mono text-[11px] text-[#52524e]">{e.startTime}–{e.endTime} IST</span></div>
-        <Link href={`/workspace/events/${e.id}`} className="block text-[18px] md:text-[20px] font-bold tracking-[-0.02em] leading-tight mt-2 hover:text-[#ff3b00] snap break-words" data-testid={`link-event-${e.id}`}>{e.title}</Link>
+        <Link href={to} className="block text-[18px] md:text-[20px] font-bold tracking-[-0.02em] leading-tight mt-2 hover:text-[#ff3b00] snap break-words" data-testid={`link-event-${e.id}`}>{e.title}</Link>
         <div className="text-[13.5px] text-[#52524e] mt-1 truncate">{e.venue} · by {e.organiserName}</div>
         {e.status === 'approved' && <EventSaveActions e={e} compact />}
         {right && <div className="md:hidden mt-3">{right}</div>}

@@ -5,6 +5,75 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface EventTeamInput {
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  name: string;
+  /** @maxLength 1000 */
+  description: string;
+}
+
+export type EventTeam = EventTeamInput & {
+  id: number;
+  eventId: number;
+  leaderId: number;
+};
+
+export interface RegistrationInput {
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  teamId: number | null;
+  /** @minimum 1 */
+  expectedVersion: number;
+}
+
+export interface EventRegistration {
+  id: number;
+  eventId: number;
+  memberId: number;
+  /** @nullable */
+  teamId: number | null;
+  /** @nullable */
+  teamName: string | null;
+  registeredAt: string;
+}
+
+export type EventStatus = typeof EventStatus[keyof typeof EventStatus];
+
+
+export const EventStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+  changes_requested: 'changes_requested',
+} as const;
+
+export type RegistrationReceipt = EventRegistration & {
+  eventTitle: string;
+  eventStatus: EventStatus;
+};
+
+export interface EventRegistrationContext {
+  registration: EventRegistration | null;
+  teams: EventTeam[];
+  registrationOpen: boolean;
+}
+
+export type EventParticipant = EventRegistration & {
+  name: string;
+  email: string;
+};
+
+export interface EventParticipants {
+  eventId: number;
+  total: number;
+  participants: EventParticipant[];
+}
+
 export type EventCategory = typeof EventCategory[keyof typeof EventCategory];
 
 
@@ -16,16 +85,6 @@ export const EventCategory = {
   cultural: 'cultural',
   sports: 'sports',
   other: 'other',
-} as const;
-
-export type EventStatus = typeof EventStatus[keyof typeof EventStatus];
-
-
-export const EventStatus = {
-  pending: 'pending',
-  approved: 'approved',
-  rejected: 'rejected',
-  changes_requested: 'changes_requested',
 } as const;
 
 export type EventInputParticipationType = typeof EventInputParticipationType[keyof typeof EventInputParticipationType];

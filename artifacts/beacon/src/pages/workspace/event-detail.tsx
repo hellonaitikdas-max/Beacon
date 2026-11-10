@@ -6,6 +6,7 @@ import type { EventReviewInputDecision, Member } from '@workspace/api-client-rea
 import { PageHead } from '@/components/workspace-shell';
 import { ErrorPanel } from '@/components/brand';
 import { CategoryTag, StatusTag } from '@/components/events';
+import { RegistrationPanel } from '@/components/registration-panel';
 import { EventSaveActions } from '@/components/save-actions';
 import { ReviewDialog } from '@/components/review-dialog';
 import { ReviewActions } from '@/pages/workspace/review';
@@ -69,6 +70,9 @@ export default function EventDetail({ me, id }: { me: Member; id: number }) {
             <EventSaveActions e={e} />
           </div>
         )}
+        <div className="lg:col-span-12 bg-white" data-testid="panel-registration-wrap">
+          <RegistrationPanel e={e} />
+        </div>
         {e.adminFeedback && (owner || canManage(me.role)) && (
           <div className="lg:col-span-12 bg-white" data-testid="panel-feedback">
             <div className="bg-[#0047ff] text-white mono text-[11px] tracking-[0.1em] px-5 py-2">FACULTY FEEDBACK</div>
@@ -82,9 +86,12 @@ export default function EventDetail({ me, id }: { me: Member; id: number }) {
                 : e.status === 'pending' ? 'Awaiting faculty review. You can still refine it; edits keep it pending.'
                 : 'Address the feedback and resubmit. Saving sends it back to the review queue.'}
             </p>
+            <div className="flex flex-wrap gap-2 shrink-0">
+            <Link href={`/workspace/events/${e.id}/participants`} className="btn btn-ink btn-sm" data-testid="link-participants">Participants <ArrowRight size={14} /></Link>
             {canOrganise(me.role)
               ? <Link href={`/workspace/events/${e.id}/edit`} className="btn btn-signal btn-sm shrink-0" data-testid="link-edit-event">{e.status === 'pending' ? 'Edit' : 'Revise and resubmit'} <ArrowRight size={14} /></Link>
               : <Link href="/workspace/profile" className="btn btn-line btn-sm shrink-0" data-testid="link-enable-organiser">Enable organiser mode to edit</Link>}
+            </div>
           </div>
         )}
         {canManage(me.role) && (

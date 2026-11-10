@@ -19,6 +19,8 @@ import MyEvents from '@/pages/workspace/my-events';
 import Review from '@/pages/workspace/review';
 import SavedEvents from '@/pages/workspace/saved-events';
 import EventDetail from '@/pages/workspace/event-detail';
+import MyRegistrations from '@/pages/workspace/my-registrations';
+import Participants from '@/pages/workspace/participants';
 import { EditEvent, NewEvent } from '@/pages/workspace/event-form-pages';
 import { RequireMember } from '@/components/gates';
 import { Restricted, WorkspaceShell } from '@/components/workspace-shell';
@@ -136,7 +138,7 @@ function HomeRedirect() {
   );
 }
 
-type Page = 'overview' | 'invites' | 'members' | 'profile' | 'discover' | 'my-events' | 'review' | 'new-event' | 'edit-event' | 'event' | 'saved-events';
+type Page = 'overview' | 'invites' | 'members' | 'profile' | 'discover' | 'my-events' | 'review' | 'new-event' | 'edit-event' | 'event' | 'saved-events' | 'my-registrations' | 'participants';
 
 function WorkspaceRoute({ page, adminOnly = false, id }: { page: Page; adminOnly?: boolean; id?: string }) {
   const eid = Number(id);
@@ -158,6 +160,10 @@ function WorkspaceRoute({ page, adminOnly = false, id }: { page: Page; adminOnly
             <MyEvents me={member} />
           ) : page === 'saved-events' ? (
             <SavedEvents me={member} />
+          ) : page === 'my-registrations' ? (
+            <MyRegistrations />
+          ) : page === 'participants' ? (
+            <Participants key={eid} me={member} id={eid} />
           ) : page === 'review' ? (
             <Review />
           ) : page === 'new-event' ? (
@@ -228,6 +234,8 @@ function ClerkProviderWithRoutes() {
               <Route path="/workspace/my-events">{() => <WorkspaceRoute page="my-events" />}</Route>
               <Route path="/workspace/review">{() => <WorkspaceRoute page="review" adminOnly />}</Route>
               <Route path="/workspace/events/new">{() => <WorkspaceRoute page="new-event" />}</Route>
+              <Route path="/workspace/my-registrations">{() => <WorkspaceRoute page="my-registrations" />}</Route>
+              <Route path="/workspace/events/:id/participants">{(p) => <WorkspaceRoute page="participants" id={p.id} />}</Route>
               <Route path="/workspace/events/:id/edit">{(p) => <WorkspaceRoute page="edit-event" id={p.id} />}</Route>
               <Route path="/workspace/events/:id">{(p) => <WorkspaceRoute page="event" id={p.id} />}</Route>
               <Route component={NotFoundPage} />

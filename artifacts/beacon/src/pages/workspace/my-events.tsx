@@ -64,9 +64,10 @@ export default function MyEvents({ me }: { me: Member }) {
           <div className="border-x border-t border-[#d8d6d0]">
             {list.map((e) => (
               <div key={e.id}>
-                <EventRow e={e} right={
+                <EventRow e={e} href={`/workspace/events/${e.id}/participants`} right={
                   <>
                     <StatusTag status={e.status} />
+                    <Link href={`/workspace/events/${e.id}`} className="btn btn-line btn-sm" data-testid={`link-detail-${e.id}`}>Detail</Link>
                     {organiser && <Link href={`/workspace/events/${e.id}/edit`} className="btn btn-line btn-sm" data-testid={`link-edit-${e.id}`}>{e.status === 'pending' ? 'Edit' : 'Revise'}</Link>}
                   </>
                 } />

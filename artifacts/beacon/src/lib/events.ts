@@ -7,6 +7,9 @@ import {
   getListMyEventsQueryKey,
   getListReviewEventsQueryKey,
   getListSavedEventsQueryKey,
+  getListMyRegistrationsQueryKey,
+  getGetEventRegistrationQueryKey,
+  getGetEventParticipantsQueryKey,
 } from '@workspace/api-client-react';
 import type { CampusEvent, EventCategory, EventInput, EventStatus, Role } from '@workspace/api-client-react';
 
@@ -171,5 +174,10 @@ export function invalidateEvents(qc: QueryClient, id?: number) {
   qc.invalidateQueries({ queryKey: getListReviewEventsQueryKey() });
   qc.invalidateQueries({ queryKey: getGetEventSummaryQueryKey() });
   qc.invalidateQueries({ queryKey: getListSavedEventsQueryKey() });
-  if (id != null) qc.invalidateQueries({ queryKey: getGetEventQueryKey(id) });
+  qc.invalidateQueries({ queryKey: getListMyRegistrationsQueryKey() });
+  if (id != null) {
+    qc.invalidateQueries({ queryKey: getGetEventQueryKey(id) });
+    qc.invalidateQueries({ queryKey: getGetEventRegistrationQueryKey(id) });
+    qc.invalidateQueries({ queryKey: getGetEventParticipantsQueryKey(id) });
+  }
 }

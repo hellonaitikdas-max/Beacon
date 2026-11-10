@@ -11,6 +11,66 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /events/{id}/registration:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getEventRegistration
+      responses:
+        "200":
+          description: Own registration and own eligible event-linked teams
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventRegistrationContext" }
+    post:
+      operationId: registerForEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegistrationInput" }
+      responses:
+        "201":
+          description: Individual or team leader registered; duplicate registration returns 409
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventRegistration" }
+  /events/{id}/teams:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: createEventTeam
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EventTeamInput" }
+      responses:
+        "201":
+          description: Basic event-linked team created for its authenticated leader
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventTeam" }
+  /organiser/events/{id}/registrations:
+    get:
+      operationId: getEventParticipants
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        "200":
+          description: Only this event's organiser can see participant personal information
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventParticipants" }
+  /my-registrations:
+    get:
+      operationId: listMyRegistrations
+      responses:
+        "200":
+          description: Own registration receipts including events awaiting reapproval
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/RegistrationReceipt" } }
   /saved-events:
     get:
       operationId: listSavedEvents
@@ -305,6 +365,67 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    EventTeamInput:
+      type: object
+      required: [name, description]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100 }
+        description: { type: string, maxLength: 1000 }
+    EventTeam:
+      allOf:
+        - { $ref: "#/components/schemas/EventTeamInput" }
+        - type: object
+          required: [id, eventId, leaderId]
+          properties:
+            id: { type: integer }
+            eventId: { type: integer }
+            leaderId: { type: integer }
+    RegistrationInput:
+      type: object
+      required: [teamId, expectedVersion]
+      properties:
+        teamId: { type: ["integer", "null"], minimum: 1 }
+        expectedVersion: { type: integer, minimum: 1 }
+    EventRegistration:
+      type: object
+      required: [id, eventId, memberId, teamId, teamName, registeredAt]
+      properties:
+        id: { type: integer }
+        eventId: { type: integer }
+        memberId: { type: integer }
+        teamId: { type: ["integer", "null"] }
+        teamName: { type: ["string", "null"] }
+        registeredAt: { type: string }
+    RegistrationReceipt:
+      allOf:
+        - { $ref: "#/components/schemas/EventRegistration" }
+        - type: object
+          required: [eventTitle, eventStatus]
+          properties:
+            eventTitle: { type: string }
+            eventStatus: { $ref: "#/components/schemas/EventStatus" }
+    EventRegistrationContext:
+      type: object
+      required: [registration, teams, registrationOpen]
+      properties:
+        registration: { oneOf: [{ $ref: "#/components/schemas/EventRegistration" }, { type: "null" }] }
+        teams: { type: array, items: { $ref: "#/components/schemas/EventTeam" } }
+        registrationOpen: { type: boolean }
+    EventParticipant:
+      allOf:
+        - { $ref: "#/components/schemas/EventRegistration" }
+        - type: object
+          required: [name, email]
+          properties:
+            name: { type: string }
+            email: { type: string }
+    EventParticipants:
+      type: object
+      required: [eventId, total, participants]
+      properties:
+        eventId: { type: integer }
+        total: { type: integer }
+        participants: { type: array, items: { $ref: "#/components/schemas/EventParticipant" } }
     EventCategory:
       type: string
       enum: [hackathon, competition, workshop, seminar, cultural, sports, other]
