@@ -5,6 +5,127 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface TeamPositionInput {
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  roleTitle: string;
+  /** @maxLength 500 */
+  skillsRequired: string;
+  /**
+     * @minimum 1
+     * @maximum 99
+     */
+  spotsTotal: number;
+}
+
+export type TeamPosition = TeamPositionInput & {
+  id: number;
+  spotsFilled: number;
+};
+
+export interface ExternalEventInput {
+  /**
+     * @minLength 2
+     * @maxLength 200
+     */
+  eventName: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  eventDate: string;
+  /**
+     * @minLength 8
+     * @maxLength 2000
+     */
+  externalLink: string;
+}
+
+export interface TeamDetailsInput {
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  name: string;
+  /** @maxLength 1000 */
+  description: string;
+  externalEvent: ExternalEventInput | null;
+}
+
+export type RecruitmentTeamInput = TeamDetailsInput & ({
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  eventId: number | null;
+  /** @maxItems 20 */
+  positions: TeamPositionInput[];
+});
+
+export interface TeamApplicationInput {
+  /** @minimum 1 */
+  positionId: number;
+  /** @maxLength 1000 */
+  message: string;
+}
+
+export type TeamDecisionInputDecision = typeof TeamDecisionInputDecision[keyof typeof TeamDecisionInputDecision];
+
+
+export const TeamDecisionInputDecision = {
+  accepted: 'accepted',
+  declined: 'declined',
+} as const;
+
+export interface TeamDecisionInput {
+  decision: TeamDecisionInputDecision;
+}
+
+export type TeamApplicationStatus = typeof TeamApplicationStatus[keyof typeof TeamApplicationStatus];
+
+
+export const TeamApplicationStatus = {
+  pending: 'pending',
+  accepted: 'accepted',
+  declined: 'declined',
+} as const;
+
+export interface TeamApplication {
+  id: number;
+  teamId: number;
+  teamName: string;
+  positionId: number;
+  roleTitle: string;
+  applicantId: number;
+  applicantName: string;
+  message: string;
+  status: TeamApplicationStatus;
+  createdAt: string;
+}
+
+export interface TeamRosterMember {
+  memberId: number;
+  name: string;
+  roleTitle: string;
+  /** @nullable */
+  requestId: number | null;
+}
+
+export type RecruitmentTeam = TeamDetailsInput & ({
+  id: number;
+  leaderId: number;
+  leaderName: string;
+  /** @nullable */
+  eventId: number | null;
+  /** @nullable */
+  eventTitle: string | null;
+  /** @nullable */
+  maxTeamSize: number | null;
+  recruitmentOpen: boolean;
+  positions: TeamPosition[];
+  roster: TeamRosterMember[];
+  applications: TeamApplication[];
+});
+
 export interface EventTeamInput {
   /**
      * @minLength 2

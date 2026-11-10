@@ -36,7 +36,7 @@ export async function createEventTeam(actor: Member, eventId: number, input: Eve
     const [team] = await tx.insert(teamsTable).values({ institutionId: actor.institutionId, eventId, leaderId: actor.id, name, description })
       .onConflictDoNothing({ target: [teamsTable.institutionId, teamsTable.eventId, teamsTable.leaderId] }).returning();
     if (!team) throw new HttpError(409, "You already lead a team for this event. Select your existing team.");
-    return { id: team.id, eventId: team.eventId, leaderId: team.leaderId, name: team.name, description: team.description };
+    return { id: team.id, eventId, leaderId: team.leaderId, name: team.name, description: team.description };
   });
 }
 

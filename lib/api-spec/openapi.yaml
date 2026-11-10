@@ -11,6 +11,139 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /teams:
+    get:
+      operationId: listTeams
+      responses:
+        "200":
+          description: Visible institution teams
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/RecruitmentTeam" } }
+    post:
+      operationId: createRecruitmentTeam
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RecruitmentTeamInput" }
+      responses:
+        "201":
+          description: Team created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecruitmentTeam" }
+  /teams/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      operationId: getRecruitmentTeam
+      responses:
+        "200":
+          description: Team, roles, roster and permitted requests
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecruitmentTeam" }
+    patch:
+      operationId: updateRecruitmentTeam
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TeamDetailsInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecruitmentTeam" }
+    delete:
+      operationId: deleteRecruitmentTeam
+      responses:
+        "204": { description: Unregistered team deleted }
+  /teams/{id}/positions:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: createTeamPosition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TeamPositionInput" }
+      responses:
+        "200":
+          description: Role added
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecruitmentTeam" }
+  /teams/{id}/positions/{positionId}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: positionId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    patch:
+      operationId: updateTeamPosition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TeamPositionInput" }
+      responses:
+        "200":
+          description: Role updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecruitmentTeam" }
+    delete:
+      operationId: deleteTeamPosition
+      responses:
+        "204": { description: Empty role deleted }
+  /teams/{id}/applications:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: applyToTeam
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TeamApplicationInput" }
+      responses:
+        "200":
+          description: Application submitted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecruitmentTeam" }
+  /teams/{id}/applications/{requestId}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: requestId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    patch:
+      operationId: reviewTeamApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TeamDecisionInput" }
+      responses:
+        "200":
+          description: Leader decision recorded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecruitmentTeam" }
+    delete:
+      operationId: withdrawTeamApplication
+      responses:
+        "204": { description: Applicant withdrew or leader removed member }
+  /my-team-applications:
+    get:
+      operationId: listMyTeamApplications
+      responses:
+        "200":
+          description: Own applications including decisions
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/TeamApplication" } }
   /events/{id}/registration:
     parameters:
       - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
@@ -386,6 +519,95 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    TeamPositionInput:
+      type: object
+      required: [roleTitle, skillsRequired, spotsTotal]
+      properties:
+        roleTitle: { type: string, minLength: 2, maxLength: 100 }
+        skillsRequired: { type: string, maxLength: 500 }
+        spotsTotal: { type: integer, minimum: 1, maximum: 99 }
+    TeamPosition:
+      allOf:
+        - { $ref: "#/components/schemas/TeamPositionInput" }
+        - type: object
+          required: [id, spotsFilled]
+          properties:
+            id: { type: integer }
+            spotsFilled: { type: integer }
+    ExternalEventInput:
+      type: object
+      required: [eventName, eventDate, externalLink]
+      properties:
+        eventName: { type: string, minLength: 2, maxLength: 200 }
+        eventDate: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        externalLink: { type: string, minLength: 8, maxLength: 2000 }
+    TeamDetailsInput:
+      type: object
+      required: [name, description, externalEvent]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100 }
+        description: { type: string, maxLength: 1000 }
+        externalEvent:
+          anyOf:
+            - { $ref: "#/components/schemas/ExternalEventInput" }
+            - { type: "null" }
+    RecruitmentTeamInput:
+      allOf:
+        - { $ref: "#/components/schemas/TeamDetailsInput" }
+        - type: object
+          required: [eventId, positions]
+          properties:
+            eventId: { type: ["integer", "null"], minimum: 1 }
+            positions: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/TeamPositionInput" } }
+    TeamApplicationInput:
+      type: object
+      required: [positionId, message]
+      properties:
+        positionId: { type: integer, minimum: 1 }
+        message: { type: string, maxLength: 1000 }
+    TeamDecisionInput:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [accepted, declined] }
+    TeamApplication:
+      type: object
+      required: [id, teamId, teamName, positionId, roleTitle, applicantId, applicantName, message, status, createdAt]
+      properties:
+        id: { type: integer }
+        teamId: { type: integer }
+        teamName: { type: string }
+        positionId: { type: integer }
+        roleTitle: { type: string }
+        applicantId: { type: integer }
+        applicantName: { type: string }
+        message: { type: string }
+        status: { type: string, enum: [pending, accepted, declined] }
+        createdAt: { type: string }
+    TeamRosterMember:
+      type: object
+      required: [memberId, name, roleTitle, requestId]
+      properties:
+        memberId: { type: integer }
+        name: { type: string }
+        roleTitle: { type: string }
+        requestId: { type: ["integer", "null"] }
+    RecruitmentTeam:
+      allOf:
+        - { $ref: "#/components/schemas/TeamDetailsInput" }
+        - type: object
+          required: [id, leaderId, leaderName, eventId, eventTitle, maxTeamSize, recruitmentOpen, positions, roster, applications]
+          properties:
+            id: { type: integer }
+            leaderId: { type: integer }
+            leaderName: { type: string }
+            eventId: { type: ["integer", "null"] }
+            eventTitle: { type: ["string", "null"] }
+            maxTeamSize: { type: ["integer", "null"] }
+            recruitmentOpen: { type: boolean }
+            positions: { type: array, items: { $ref: "#/components/schemas/TeamPosition" } }
+            roster: { type: array, items: { $ref: "#/components/schemas/TeamRosterMember" } }
+            applications: { type: array, items: { $ref: "#/components/schemas/TeamApplication" } }
     EventTeamInput:
       type: object
       required: [name, description]

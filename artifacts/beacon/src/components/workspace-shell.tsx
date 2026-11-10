@@ -18,6 +18,8 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
     { href: '/workspace/saved-events', label: 'Saved events', show: true },
     { href: '/workspace/my-registrations', label: 'My registrations', show: true },
     { href: '/workspace/my-events', label: 'My events', show: true },
+    { href: '/workspace/teams', label: 'Teams', show: true },
+    { href: '/workspace/external-events', label: 'External board', show: true },
     { href: '/workspace/review', label: 'Faculty review', show: manage },
     { href: '/workspace/invites', label: 'Invite codes', show: manage },
     { href: '/workspace/members', label: 'Members', show: manage },
@@ -27,6 +29,7 @@ export function WorkspaceShell({ member, institution, children }: { member: Memb
   const isActive = (href: string) =>
     loc === href ||
     (href === '/workspace/my-events' && (loc === '/workspace/events/new' || loc.endsWith('/edit') || loc.endsWith('/participants'))) ||
+    (href === '/workspace/teams' && /^\/workspace\/teams\/\d+$/.test(loc)) ||
     (href === '/workspace/discover' && /^\/workspace\/events\/\d+$/.test(loc));
 
   return (
