@@ -1,0 +1,44 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "Ld9mAxRwcrooPjGtzHTnX"
+uri = "file://generated-artifacts/beacon-brand/beacon-logo-preview.png"
+type = "image"
+title = "Beacon Tower logo"
+description = "Logo preview in Beacon’s orange and warm-white palette. Transparent PNG and outlined SVG versions are included in the asset package."
+logical_id = "26e39cb2-9b33-4979-8aaf-3196ddcb1147"
+content_hash = "sha256:4fe0ef075f8e528b839713ebe4dd818969a94a70cc79f2f952b718d655834738"
+size = 122724
+mtime_ms = 1794417405607
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/26e39cb2-9b33-4979-8aaf-3196ddcb1147/46c959e5-5531-451d-99a3-138defd6620c"
+storage_version_token = "1794417433249474"
+content_type = "image/png"
+
+[[outputs]]
+id = "u9qzvYlOgdvBC6yI8uIRe"
+uri = "file://generated-artifacts/beacon-brand/beacon-icon-1024.png"
+type = "image"
+title = "Beacon app icon"
+description = "1024 × 1024 PNG app icon featuring the geometric Beacon Tower and its light beams."
+logical_id = "2af1039e-6cf3-4c35-8550-1231e9218eb5"
+content_hash = "sha256:96b51399eeba5cefff32da530b29353ea6f21725f5c6874171b5d711fceb37d0"
+size = 66624
+mtime_ms = 1794417293976
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/2af1039e-6cf3-4c35-8550-1231e9218eb5/72820007-f983-49ee-8cd1-a0ac5c1e8104"
+storage_version_token = "1794417434550706"
+content_type = "image/png"
+
+[[outputs]]
+id = "zSko4mPU_sRbfEfgqz7EJ"
+uri = "file://generated-artifacts/beacon-brand/beacon-brand-assets.zip"
+type = "unspecified"
+title = "Download the Beacon logo and icon package"
+description = "20 files: SVG and PNG logos, light/dark and monochrome variants, square and rounded icons, favicons, color tokens, and usage notes."
+logical_id = "9aa58142-33a6-4d25-a8c6-948bfb875d06"
+content_hash = "sha256:72acb89431ab639917d4ba641bb36e025e5b7c82a26045c0e058fb328592ce40"
+size = 531507
+mtime_ms = 1794417295628
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/9aa58142-33a6-4d25-a8c6-948bfb875d06/0140a5ee-2bff-40ce-a274-7bcd17a9c7f6"
+storage_version_token = "1794417435850341"
+content_type = "application/octet-stream"
