@@ -4,7 +4,8 @@ import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, pool, institutionsTable, membersTable, eventsTable, registrationsTable, teamsTable, type Member } from "@workspace/db";
 import { createEventTeam, registerEvent, registrationContext, eventParticipants, myRegistrations } from "./registrations";
-import { reviseEvent, submitEvent, decideEvent } from "./events";
+import { decideEvent } from "./events";
+import { submitFixtureEvent as submitEvent, reviseFixtureEvent as reviseEvent, clearFixtureVenues } from "./managed-event-fixtures";
 import { HttpError } from "./tenant";
 
 const status = (code: number) => (e: unknown) => e instanceof HttpError && e.status === code;
@@ -98,6 +99,7 @@ test("Step 4 registration: leader-only enrolment, deadlines, duplicates and tena
       await db.delete(teamsTable).where(inArray(teamsTable.institutionId, ids));
       await db.delete(eventsTable).where(inArray(eventsTable.institutionId, ids));
       await db.delete(membersTable).where(inArray(membersTable.institutionId, ids));
+      await clearFixtureVenues(ids);
       await db.delete(institutionsTable).where(inArray(institutionsTable.id, ids));
     }
     await pool.end();

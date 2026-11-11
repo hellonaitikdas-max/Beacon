@@ -48,7 +48,7 @@ export async function listRecruitmentTeams(actor: Member): Promise<RecruitmentTe
        minTeamSize: team.eventId === null ? null : event?.minTeamSize ?? null,
        maxTeamSize: team.eventId === null ? 100 : event?.maxTeamSize ?? null,
        isRegistered: registered.some((r) => r.teamId === team.id),
-      externalEvent: external ? { eventName: external.eventName, eventDate: external.eventDate, externalLink: external.externalLink } : null,
+      externalEvent: external ? { eventName: external.eventName, eventDate: external.eventDate, externalLink: external.externalLink, description: external.description, location: external.location } : null,
       recruitmentOpen: recruitmentOpen &&
         accepted.length + 1 < (team.eventId === null ? 100 : event?.maxTeamSize ?? 1) &&
         roles.some((role) => role.spotsFilled < role.spotsTotal),

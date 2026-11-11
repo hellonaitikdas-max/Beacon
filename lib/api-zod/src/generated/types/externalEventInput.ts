@@ -7,6 +7,10 @@
  */
 
 export interface ExternalEventInput {
+  /** @maxLength 5000 */
+  description?: string;
+  /** @maxLength 300 */
+  location?: string;
   /**
      * @minLength 2
      * @maxLength 200

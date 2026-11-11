@@ -10,6 +10,16 @@ import type { EventInputParticipationType } from './eventInputParticipationType'
 
 export interface EventInput {
   /**
+     * @minimum 1
+     * @nullable
+     */
+  venueId?: number | null;
+  /**
+     * @maxItems 20
+     * @items.minimum 1
+     */
+  pocMemberIds?: number[];
+  /**
      * @minLength 3
      * @maxLength 180
      */

@@ -11,6 +11,8 @@ export const externalEventsTable = pgTable("external_events", {
   eventName: text("event_name").notNull(),
   eventDate: date("event_date", { mode: "string" }).notNull(),
   externalLink: text("external_link").notNull(),
+  description: text("description").notNull().default(""),
+  location: text("location").notNull().default(""),
   isExternal: boolean("is_external").notNull().default(true),
 }, (t) => [
   index("external_event_institution_idx").on(t.institutionId),

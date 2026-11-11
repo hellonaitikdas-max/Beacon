@@ -1,5 +1,5 @@
-import { and, desc, eq, ilike, lt, or } from "drizzle-orm";
-import { db, chatMessagesTable as messages, campusGroupsTable as groups, membersTable, type Member } from "@workspace/db";
+import { and, desc, eq, ilike, lt, or, sql } from "drizzle-orm";
+import { db, chatMessagesTable as messages, campusGroupsTable as groups, directorySectionsTable, membersTable, type Member } from "@workspace/db";
 import type { CampusGroupInput } from "@workspace/api-zod";
 import { HttpError } from "./tenant";
 
@@ -13,6 +13,7 @@ const messageFields = {
 };
 const groupFields = {
   id: groups.id, name: groups.name, category: groups.category, description: groups.description,
+  sectionId: groups.sectionId,
   status: groups.status, submittedBy: groups.submittedBy, submittedByName: membersTable.name,
   createdAt: groups.createdAt, reviewedAt: groups.reviewedAt,
 };
@@ -65,11 +66,19 @@ export async function listGroups(m: Member, scope: "directory" | "mine" | "revie
 export async function submitGroup(m: Member, input: CampusGroupInput) {
   const name = input.name.trim(), description = input.description.trim();
   if (name.length < 2 || name.length > 120 || description.length > 500) throw new HttpError(400, "Check the group name and description.");
-  const [row] = await db.insert(groups).values({
-    institutionId: m.institutionId, submittedBy: m.id, name, description, category: input.category,
-    inviteUrl: normalizeWhatsAppLink(input.inviteUrl), status: "pending",
-  }).returning();
-  return groupJson({ ...row!, submittedByName: m.name });
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${"directory:" + m.institutionId}))`);
+    if (input.sectionId) {
+      const [section] = await tx.select().from(directorySectionsTable).where(and(eq(directorySectionsTable.id, input.sectionId), eq(directorySectionsTable.institutionId, m.institutionId)));
+      if (!section) throw new HttpError(400, "Choose a directory section from your institution.");
+    }
+    const [row] = await tx.insert(groups).values({
+      sectionId: input.sectionId ?? null,
+      institutionId: m.institutionId, submittedBy: m.id, name, description, category: input.category,
+      inviteUrl: normalizeWhatsAppLink(input.inviteUrl), status: "pending",
+    }).returning();
+    return groupJson({ ...row!, submittedByName: m.name });
+  });
 }
 export async function reviewGroup(m: Member, id: number, decision: "approved" | "rejected") {
   moderator(m);

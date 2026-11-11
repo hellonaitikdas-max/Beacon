@@ -4,6 +4,7 @@ import { rateLimit } from "express-rate-limit";
 import { db, institutionsTable, membersTable, inviteCodesTable } from "@workspace/db";
 import { GetMeResponse, CreateInstitutionBody, CreateInstitutionResponse, JoinInstitutionBody, JoinInstitutionResponse, ValidateInviteBody, ValidateInviteResponse } from "@workspace/api-zod";
 import { requireIdentity, verifiedEmail, HttpError, memberJson, institutionJson, cleanText } from "../lib/tenant";
+import { addVenueNames } from "../lib/venues";
 
 const router: IRouter = Router();
 const codeLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false, message: { error: "Too many code attempts. Try again in 15 minutes." } });
@@ -32,6 +33,7 @@ router.get("/me", requireIdentity, async (req, res): Promise<void> => {
 router.post("/institutions", requireIdentity, onboardingLimit, async (req, res): Promise<void> => {
   const parsed = CreateInstitutionBody.safeParse(req.body);
   if (!parsed.success) throw new HttpError(400, "Check the institution name, domain and your name.");
+  if (!parsed.data.venues?.length) throw new HttpError(400, "Add at least one campus venue before creating your institution.");
   const name = cleanText(parsed.data.name, "Institution name");
   const memberName = cleanText(parsed.data.memberName, "Your name");
   const domain = parsed.data.domain.trim().toLowerCase();
@@ -42,6 +44,7 @@ router.post("/institutions", requireIdentity, onboardingLimit, async (req, res):
     const [existing] = await tx.select({ id: membersTable.id }).from(membersTable).where(eq(membersTable.authId, req.authId));
     if (existing) throw new HttpError(409, "Your account already belongs to an institution.");
     const [institution] = await tx.insert(institutionsTable).values({ name, domain, description: parsed.data.description.trim(), createdBy: req.authId }).returning();
+    await addVenueNames(tx, institution!.id, parsed.data.venues!);
     const [member] = await tx.insert(membersTable).values({ institutionId: institution!.id, authId: req.authId, name: memberName, email, role: "admin" }).returning();
     return { member: memberJson(member!), institution: institutionJson(institution!) };
   });

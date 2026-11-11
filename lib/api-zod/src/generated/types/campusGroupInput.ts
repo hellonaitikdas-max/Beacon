@@ -9,6 +9,11 @@ import type { CampusGroupInputCategory } from './campusGroupInputCategory';
 
 export interface CampusGroupInput {
   /**
+     * @minimum 1
+     * @nullable
+     */
+  sectionId?: number | null;
+  /**
      * @minLength 2
      * @maxLength 120
      */

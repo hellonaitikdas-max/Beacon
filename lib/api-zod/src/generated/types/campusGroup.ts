@@ -9,6 +9,8 @@ import type { CampusGroupCategory } from './campusGroupCategory';
 import type { CampusGroupStatus } from './campusGroupStatus';
 
 export interface CampusGroup {
+  /** @nullable */
+  sectionId?: number | null;
   id: number;
   name: string;
   category: CampusGroupCategory;

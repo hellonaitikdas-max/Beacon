@@ -7,11 +7,13 @@ import { PageHead } from '@/components/workspace-shell';
 import { ErrorPanel } from '@/components/brand';
 import { CategoryTag, StatusTag } from '@/components/events';
 import { RegistrationPanel } from '@/components/registration-panel';
+import { EventTeams } from '@/components/teams/event-teams';
+import { EventContacts } from '@/components/event-contacts';
 import { EventSaveActions } from '@/components/save-actions';
 import { ReviewDialog } from '@/components/review-dialog';
 import { ReviewActions } from '@/pages/workspace/review';
 import { canManage, errMessage, errStatus } from '@/lib/beacon';
-import { canOrganise, dateParts, fmtEventDate, fmtTimestampIST, useTitle } from '@/lib/events';
+import { canOrganise, participationText, dateParts, fmtEventDate, fmtTimestampIST, useTitle } from '@/lib/events';
 
 export default function EventDetail({ me, id }: { me: Member; id: number }) {
   const valid = Number.isInteger(id) && id > 0;
@@ -54,7 +56,7 @@ export default function EventDetail({ me, id }: { me: Member; id: number }) {
             ['DATE', fmtEventDate(e.date)],
             ['VENUE', e.venue],
             ['REGISTER BY', fmtTimestampIST(e.registrationDeadline)],
-            ['PARTICIPATION', e.participationType === 'team' ? `Team, ${e.minTeamSize}–${e.maxTeamSize} including leader` : 'Individual'],
+            ['PARTICIPATION', participationText(e)],
             ['ORGANISER', e.organiserName],
             ['LAST UPDATED', fmtTimestampIST(e.updatedAt)],
           ].map(([k, v]) => (
@@ -64,6 +66,7 @@ export default function EventDetail({ me, id }: { me: Member; id: number }) {
             <div className="eyebrow">Description</div>
             <p className="text-[15.5px] leading-[1.6] mt-3 whitespace-pre-wrap break-words" data-testid="text-event-description">{e.description}</p>
           </div>
+          <EventContacts e={e} />
         </dl>
         {e.status === 'approved' && (
           <div className="lg:col-span-12 bg-white px-5 pb-5 pt-1" data-testid="panel-save-actions">
@@ -101,6 +104,7 @@ export default function EventDetail({ me, id }: { me: Member; id: number }) {
           </div>
         )}
       </div>
+      {e.participationType === 'team' && <EventTeams e={e} me={me} />}
       <ReviewDialog event={decision ? e : null} decision={decision} onClose={() => setDecision(null)} />
     </>
   );

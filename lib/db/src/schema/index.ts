@@ -32,3 +32,7 @@ export * from "./travel-team-links";
 export * from "./chat-messages";
 export * from "./campus-groups";
 export * from "./notifications";
+export * from "./venues";
+export * from "./directory-sections";
+export * from "./event-contacts";
+export * from "./sample-records";

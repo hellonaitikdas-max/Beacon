@@ -5,10 +5,12 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { EventContact } from './eventContact';
 import type { EventInput } from './eventInput';
 import type { EventStatus } from './eventStatus';
 
 export type CampusEvent = EventInput & ({
+  contacts?: EventContact[];
   id: number;
   institutionId: number;
   organiserId: number;

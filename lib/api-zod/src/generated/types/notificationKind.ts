@@ -13,4 +13,7 @@ export const NotificationKind = {
   event_status: 'event_status',
   team_join_request: 'team_join_request',
   team_application_accepted: 'team_application_accepted',
+  external_team_created: 'external_team_created',
+  poc_invitation: 'poc_invitation',
+  poc_response: 'poc_response',
 } as const;

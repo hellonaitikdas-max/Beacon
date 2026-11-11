@@ -5,6 +5,202 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface VenueBatchInput {
+  /**
+     * @minItems 1
+     * @maxItems 1000
+     * @items.minLength 2
+     * @items.maxLength 120
+     */
+  names: string[];
+}
+
+export interface VenueEditInput {
+  /**
+     * @minLength 2
+     * @maxLength 120
+     */
+  name: string;
+  active: boolean;
+}
+
+export type Venue = VenueEditInput & {
+  id: number;
+};
+
+export interface VenueConflict {
+  eventId: number;
+  eventTitle: string;
+  otherEventId: number;
+  otherEventTitle: string;
+  venue: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+}
+
+export interface DirectorySectionInput {
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  name: string;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  parentId: number | null;
+}
+
+export type DirectorySection = DirectorySectionInput & {
+  id: number;
+};
+
+export interface ExternalEventInput {
+  /** @maxLength 5000 */
+  description?: string;
+  /** @maxLength 300 */
+  location?: string;
+  /**
+     * @minLength 2
+     * @maxLength 200
+     */
+  eventName: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  eventDate: string;
+  /**
+     * @minLength 8
+     * @maxLength 2000
+     */
+  externalLink: string;
+}
+
+export interface TeamDetailsInput {
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  name: string;
+  /** @maxLength 1000 */
+  description: string;
+  externalEvent: ExternalEventInput | null;
+}
+
+export interface TeamPositionInput {
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  roleTitle: string;
+  /** @maxLength 500 */
+  skillsRequired: string;
+  /**
+     * @minimum 1
+     * @maximum 99
+     */
+  spotsTotal: number;
+}
+
+export type TeamPosition = TeamPositionInput & {
+  id: number;
+  spotsFilled: number;
+};
+
+export interface TeamRosterMember {
+  memberId: number;
+  name: string;
+  roleTitle: string;
+  /** @nullable */
+  requestId: number | null;
+}
+
+export type TeamApplicationStatus = typeof TeamApplicationStatus[keyof typeof TeamApplicationStatus];
+
+
+export const TeamApplicationStatus = {
+  pending: 'pending',
+  accepted: 'accepted',
+  declined: 'declined',
+} as const;
+
+export interface TeamApplication {
+  id: number;
+  teamId: number;
+  teamName: string;
+  positionId: number;
+  roleTitle: string;
+  applicantId: number;
+  applicantName: string;
+  message: string;
+  status: TeamApplicationStatus;
+  createdAt: string;
+}
+
+export type RecruitmentTeam = TeamDetailsInput & ({
+  id: number;
+  leaderId: number;
+  leaderName: string;
+  /** @nullable */
+  eventId: number | null;
+  /** @nullable */
+  eventTitle: string | null;
+  /** @nullable */
+  minTeamSize: number | null;
+  /** @nullable */
+  maxTeamSize: number | null;
+  /** Whether the team leader has an event receipt for this team */
+  isRegistered: boolean;
+  recruitmentOpen: boolean;
+  positions: TeamPosition[];
+  roster: TeamRosterMember[];
+  applications: TeamApplication[];
+});
+
+export type ExternalBoardEvent = ExternalEventInput & {
+  key: string;
+  hasConflictingDetails: boolean;
+  teams: RecruitmentTeam[];
+};
+
+export interface ContactMember {
+  id: number;
+  name: string;
+}
+
+export type EventContactStatus = typeof EventContactStatus[keyof typeof EventContactStatus];
+
+
+export const EventContactStatus = {
+  pending: 'pending',
+  accepted: 'accepted',
+  declined: 'declined',
+} as const;
+
+export interface EventContact {
+  id: number;
+  memberId: number;
+  name: string;
+  status: EventContactStatus;
+}
+
+export type ContactDecisionInputDecision = typeof ContactDecisionInputDecision[keyof typeof ContactDecisionInputDecision];
+
+
+export const ContactDecisionInputDecision = {
+  accepted: 'accepted',
+  declined: 'declined',
+} as const;
+
+export interface ContactDecisionInput {
+  decision: ContactDecisionInputDecision;
+}
+
+export interface SampleStatus {
+  available: boolean;
+  installed: boolean;
+  message: string;
+}
+
 export interface NotificationReadInput {
   isRead: boolean;
 }
@@ -16,11 +212,30 @@ export const NotificationKind = {
   event_status: 'event_status',
   team_join_request: 'team_join_request',
   team_application_accepted: 'team_application_accepted',
+  external_team_created: 'external_team_created',
+  poc_invitation: 'poc_invitation',
+  poc_response: 'poc_response',
+} as const;
+
+/**
+ * @nullable
+ */
+export type NotificationInvitationStatus = typeof NotificationInvitationStatus[keyof typeof NotificationInvitationStatus] | null;
+
+
+export const NotificationInvitationStatus = {
+  pending: 'pending',
+  accepted: 'accepted',
+  declined: 'declined',
 } as const;
 
 export interface Notification {
   id: number;
   kind: NotificationKind;
+  /** @nullable */
+  invitationId?: number | null;
+  /** @nullable */
+  invitationStatus?: NotificationInvitationStatus;
   title: string;
   body: string;
   href: string;
@@ -97,6 +312,11 @@ export const CampusGroupInputCategory = {
 
 export interface CampusGroupInput {
   /**
+     * @minimum 1
+     * @nullable
+     */
+  sectionId?: number | null;
+  /**
      * @minLength 2
      * @maxLength 120
      */
@@ -128,6 +348,8 @@ export const CampusGroupStatus = {
 } as const;
 
 export interface CampusGroup {
+  /** @nullable */
+  sectionId?: number | null;
   id: number;
   name: string;
   category: CampusGroupCategory;
@@ -279,52 +501,6 @@ export interface TravelRoute {
   updatedAt: string;
 }
 
-export interface TeamPositionInput {
-  /**
-     * @minLength 2
-     * @maxLength 100
-     */
-  roleTitle: string;
-  /** @maxLength 500 */
-  skillsRequired: string;
-  /**
-     * @minimum 1
-     * @maximum 99
-     */
-  spotsTotal: number;
-}
-
-export type TeamPosition = TeamPositionInput & {
-  id: number;
-  spotsFilled: number;
-};
-
-export interface ExternalEventInput {
-  /**
-     * @minLength 2
-     * @maxLength 200
-     */
-  eventName: string;
-  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
-  eventDate: string;
-  /**
-     * @minLength 8
-     * @maxLength 2000
-     */
-  externalLink: string;
-}
-
-export interface TeamDetailsInput {
-  /**
-     * @minLength 2
-     * @maxLength 100
-     */
-  name: string;
-  /** @maxLength 1000 */
-  description: string;
-  externalEvent: ExternalEventInput | null;
-}
-
 export type RecruitmentTeamInput = TeamDetailsInput & ({
   /**
      * @minimum 1
@@ -353,56 +529,6 @@ export const TeamDecisionInputDecision = {
 export interface TeamDecisionInput {
   decision: TeamDecisionInputDecision;
 }
-
-export type TeamApplicationStatus = typeof TeamApplicationStatus[keyof typeof TeamApplicationStatus];
-
-
-export const TeamApplicationStatus = {
-  pending: 'pending',
-  accepted: 'accepted',
-  declined: 'declined',
-} as const;
-
-export interface TeamApplication {
-  id: number;
-  teamId: number;
-  teamName: string;
-  positionId: number;
-  roleTitle: string;
-  applicantId: number;
-  applicantName: string;
-  message: string;
-  status: TeamApplicationStatus;
-  createdAt: string;
-}
-
-export interface TeamRosterMember {
-  memberId: number;
-  name: string;
-  roleTitle: string;
-  /** @nullable */
-  requestId: number | null;
-}
-
-export type RecruitmentTeam = TeamDetailsInput & ({
-  id: number;
-  leaderId: number;
-  leaderName: string;
-  /** @nullable */
-  eventId: number | null;
-  /** @nullable */
-  eventTitle: string | null;
-  /** @nullable */
-  minTeamSize: number | null;
-  /** @nullable */
-  maxTeamSize: number | null;
-  /** Whether the team leader has an event receipt for this team */
-  isRegistered: boolean;
-  recruitmentOpen: boolean;
-  positions: TeamPosition[];
-  roster: TeamRosterMember[];
-  applications: TeamApplication[];
-});
 
 export interface EventTeamInput {
   /**
@@ -446,6 +572,15 @@ export interface EventRegistration {
   registeredAt: string;
 }
 
+export type RegistrationReceiptParticipationType = typeof RegistrationReceiptParticipationType[keyof typeof RegistrationReceiptParticipationType];
+
+
+export const RegistrationReceiptParticipationType = {
+  individual: 'individual',
+  team: 'team',
+  volunteer: 'volunteer',
+} as const;
+
 export type EventStatus = typeof EventStatus[keyof typeof EventStatus];
 
 
@@ -457,6 +592,7 @@ export const EventStatus = {
 } as const;
 
 export type RegistrationReceipt = EventRegistration & {
+  participationType?: RegistrationReceiptParticipationType;
   eventTitle: string;
   eventStatus: EventStatus;
 };
@@ -501,9 +637,20 @@ export type EventInputParticipationType = typeof EventInputParticipationType[key
 export const EventInputParticipationType = {
   individual: 'individual',
   team: 'team',
+  volunteer: 'volunteer',
 } as const;
 
 export interface EventInput {
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  venueId?: number | null;
+  /**
+     * @maxItems 20
+     * @items.minimum 1
+     */
+  pocMemberIds?: number[];
   /**
      * @minLength 3
      * @maxLength 180
@@ -568,6 +715,7 @@ export interface EventReviewInput {
 }
 
 export type CampusEvent = EventInput & ({
+  contacts?: EventContact[];
   id: number;
   institutionId: number;
   organiserId: number;
@@ -625,6 +773,13 @@ export interface Account {
 }
 
 export interface InstitutionInput {
+  /**
+     * @minItems 1
+     * @maxItems 1000
+     * @items.minLength 2
+     * @items.maxLength 120
+     */
+  venues?: string[];
   /**
      * @minLength 2
      * @maxLength 150
@@ -743,6 +898,13 @@ export interface Workspace {
 export interface HealthStatus {
   status: string;
 }
+
+export type ListContactCandidatesParams = {
+/**
+ * @maxLength 100
+ */
+q?: string;
+};
 
 export type ListChatMessagesParams = {
 /**

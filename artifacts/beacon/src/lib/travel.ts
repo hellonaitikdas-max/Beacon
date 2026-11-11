@@ -7,7 +7,8 @@ import type { Member, TravelKind, TravelRoute, TravelRouteInput } from '@workspa
 export const KIND_LABEL: Record<TravelKind, string> = { ride_needed: 'Ride needed', ride_offered: 'Ride offered' };
 export const SEAT_LABEL: Record<TravelKind, string> = { ride_needed: 'seats sought', ride_offered: 'seats available' };
 
-export function travelAllowed(me: Member) { return me.joinedViaCode; }
+/** Admins (including founding admins without invite provenance) may always use Travel. */
+export function travelAllowed(me: Member) { return me.role === 'admin' || me.joinedViaCode; }
 
 export function nowISTStamp() {
   const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());

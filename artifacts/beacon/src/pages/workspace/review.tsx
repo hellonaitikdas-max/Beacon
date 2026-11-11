@@ -81,7 +81,7 @@ export default function Review() {
                 <EventRow e={e} right={<ReviewActions e={e} onPick={(d) => setTarget({ e, d })} />} />
                 <div className="border-b border-[#d8d6d0] bg-[#f6f5f0] px-5 md:pl-[120px] py-2.5 mono text-[11px] text-[#52524e] flex flex-wrap gap-x-5 gap-y-1">
                   <span>DEADLINE {fmtTimestampIST(e.registrationDeadline)}</span>
-                  <span>{e.participationType === 'team' ? `TEAM / ${e.minTeamSize}–${e.maxTeamSize} INCL. LEADER` : 'INDIVIDUAL'}</span>
+                  <span>{e.participationType === 'team' ? `TEAM / ${e.minTeamSize}–${e.maxTeamSize} INCL. LEADER` : e.participationType === 'volunteer' ? 'VOLUNTEER' : 'INDIVIDUAL'}</span>
                   <span>UPDATED {fmtTimestampIST(e.updatedAt)}</span>
                   {e.adminFeedback && <span className="text-[#111] normal-case font-sans text-[13px] w-full">Last note: {e.adminFeedback}</span>}
                 </div>

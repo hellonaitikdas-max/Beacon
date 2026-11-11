@@ -7,7 +7,8 @@ import {
   teamJoinRequestsTable, type Member,
 } from "@workspace/db";
 import { CreateEventBody, GetEventResponse, GetEventRegistrationResponse } from "@workspace/api-zod";
-import { validateEventDraft, submitEvent, decideEvent, reviseEvent, findEvent } from "./events";
+import { validateEventDraft, decideEvent, findEvent } from "./events";
+import { submitFixtureEvent as submitEvent, reviseFixtureEvent as reviseEvent, clearFixtureVenues } from "./managed-event-fixtures";
 import { createRecruitmentTeam, lockTeam } from "./teams";
 import { applyToTeam, reviewTeamApplication, withdrawTeamApplication } from "./team-applications";
 import { recruitmentTeam } from "./team-reads";
@@ -186,6 +187,7 @@ test("Minimum team size: accepted roster, preserved receipts and concurrent chan
       await db.delete(teamsTable).where(inArray(teamsTable.institutionId, campuses));
       await db.delete(eventsTable).where(inArray(eventsTable.institutionId, campuses));
       await db.delete(membersTable).where(inArray(membersTable.institutionId, campuses));
+      await clearFixtureVenues(campuses);
       await db.delete(institutionsTable).where(inArray(institutionsTable.id, campuses));
     }
     await pool.end();

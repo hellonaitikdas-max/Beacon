@@ -1,5 +1,5 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
-import { db, notificationsTable, type Member } from "@workspace/db";
+import { db, notificationsTable, eventContactsTable, type Member } from "@workspace/db";
 import { HttpError } from "./tenant";
 
 export type NotificationInput = Pick<
@@ -22,7 +22,11 @@ export async function listNotifications(actor: Member) {
     eq(notificationsTable.institutionId, actor.institutionId),
     eq(notificationsTable.recipientId, actor.id),
   )).orderBy(desc(notificationsTable.createdAt), desc(notificationsTable.id));
-  return rows.map(serialize);
+  const invitations = await db.select().from(eventContactsTable).where(and(eq(eventContactsTable.institutionId, actor.institutionId), eq(eventContactsTable.memberId, actor.id)));
+  return rows.map((r) => {
+    const invite = r.kind === "poc_invitation" ? invitations.find((c) => r.sourceKey === `poc:${c.id}`) : undefined;
+    return { ...serialize(r), invitationId: invite?.id ?? null, invitationStatus: invite?.status ?? null };
+  });
 }
 
 export async function setNotificationRead(actor: Member, id: number, isRead: boolean) {

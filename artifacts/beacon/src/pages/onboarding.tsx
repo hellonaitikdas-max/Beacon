@@ -16,6 +16,7 @@ import {
 import type { Account, InviteValidation } from '@workspace/api-client-react';
 import { Wordmark } from '@/components/brand';
 import { RequireAccount } from '@/components/gates';
+import { VenueGenerator } from '@/components/venues/venue-generator';
 import { clearIntent, errMessage, readIntent } from '@/lib/beacon';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -98,13 +99,14 @@ function JoinForm({ defaultName, defaultCode }: { defaultName: string; defaultCo
 
 function CreateForm({ defaultName }: { defaultName: string }) {
   const [v, setV] = useState({ name: '', domain: '', description: '', memberName: defaultName });
+  const [venues, setVenues] = useState<string[]>([]);
   const create = useCreateInstitution();
   const finish = useFinish();
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV({ ...v, [k]: e.target.value });
-  const valid = v.name.trim().length >= 2 && v.domain.trim().length >= 3 && v.memberName.trim().length >= 2 && v.description.length <= 1000;
+  const valid = v.name.trim().length >= 2 && v.domain.trim().length >= 3 && v.memberName.trim().length >= 2 && v.description.length <= 1000 && venues.length >= 1;
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); create.mutate({ data: { name: v.name.trim(), domain: v.domain.trim().toLowerCase(), description: v.description.trim(), memberName: v.memberName.trim() } }, { onSuccess: finish }); }}
+    <form onSubmit={(e) => { e.preventDefault(); create.mutate({ data: { name: v.name.trim(), domain: v.domain.trim().toLowerCase(), description: v.description.trim(), memberName: v.memberName.trim(), venues } }, { onSuccess: finish }); }}
       className="space-y-6 snap-in">
       <Field label="Institution name" hint="2–150">
         <input className="field" value={v.name} maxLength={150} onChange={set('name')} placeholder="Newton School of Technology" data-testid="input-inst-name" />
@@ -118,6 +120,14 @@ function CreateForm({ defaultName }: { defaultName: string }) {
       <Field label="Your name (founding admin)" hint="2–100">
         <input className="field" value={v.memberName} maxLength={100} onChange={set('memberName')} placeholder="Dr. Kavya Iyer" data-testid="input-inst-member-name" />
       </Field>
+      <div>
+        <span className="flex justify-between items-baseline mb-2">
+          <span className="eyebrow">Campus venues</span>
+          <span className={`mono text-[10.5px] ${venues.length ? 'text-[#008a4b]' : 'text-[#d9232e]'}`} data-testid="text-onboarding-venue-count">{venues.length ? `${venues.length} QUEUED` : 'AT LEAST 1 REQUIRED'}</span>
+        </span>
+        <p className="text-[13px] text-[#52524e] mb-3">Events must be booked into these spaces, which prevents double-booking. You can add, rename or retire venues later.</p>
+        <VenueGenerator value={venues} onChange={setVenues} compact />
+      </div>
       {create.isError && <ErrorLine e={create.error} />}
       <button type="submit" className="btn btn-signal w-full" disabled={!valid || create.isPending} data-testid="button-create-submit">
         <span>{create.isPending ? 'Provisioning space' : 'Provision institution space'}</span>
@@ -162,7 +172,7 @@ function OnboardingInner() {
           <ol className="mt-10 border-t border-[#111] mono text-[12px]">
             {(mode === 'join'
               ? ['Verify the code', 'Confirm your name', 'Arrive in workspace']
-              : ['Name the institution', 'Set the domain', 'Issue invite codes']
+              : ['Name the institution', 'Set the domain', 'Set up venues', 'Issue invite codes']
             ).map((s, i) => (
               <li key={s} className="flex gap-4 py-3 border-b border-[#d8d6d0]"><span className="text-[#ff3b00]">{`0${i + 1}`}</span>{s.toUpperCase()}</li>
             ))}

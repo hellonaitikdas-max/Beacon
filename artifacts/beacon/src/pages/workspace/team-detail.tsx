@@ -1,3 +1,4 @@
+import { travelAllowed } from '@/lib/travel';
 import { useState } from 'react';
 import { Link } from 'wouter';
 import { ArrowLeft, UserMinus } from 'lucide-react';
@@ -54,8 +55,8 @@ export default function TeamDetail({ me, id }: { me: Member; id: number }) {
     <>
       <div className="border-b border-[#d8d6d0] grid-guides">
         <div className="relative z-10 px-5 md:px-10 pt-8 pb-8">
-          <Link href={ext ? '/workspace/external-events' : '/workspace/teams'} className="inline-flex items-center gap-2 mono text-[11px] tracking-[0.08em] hover:text-[#ff3b00] snap" data-testid="link-back">
-            <ArrowLeft size={13} /> {ext ? 'EXTERNAL BOARD' : 'TEAMS'}
+          <Link href={ext ? '/workspace/external-events' : t.eventId ? `/workspace/events/${t.eventId}#event-teams` : '/workspace/teams'} className="inline-flex items-center gap-2 mono text-[11px] tracking-[0.08em] hover:text-[#ff3b00] snap" data-testid="link-back">
+            <ArrowLeft size={13} /> {ext ? 'EXTERNAL BOARD' : t.eventId ? 'EVENT TEAMS' : 'MY TEAMS'}
           </Link>
           {ext && <div className="mt-5"><ExternalBadge large /></div>}
           <div className="flex flex-wrap items-center gap-2 mt-5"><RecruitTag open={t.recruitmentOpen} />{isLeader && <span className="mono text-[10px] tracking-[0.08em] px-2 py-1 border border-[#111]">YOU LEAD</span>}</div>
@@ -112,7 +113,7 @@ export default function TeamDetail({ me, id }: { me: Member; id: number }) {
                   : t.recruitmentOpen ? 'Recruitment is open. Other members can use Join team to apply for an open role.'
                     : 'Recruitment is closed by event approval, deadline or the team-size limit. Existing members remain.'}</p>
               {t.eventId && <Link href={`/workspace/events/${t.eventId}`} className="btn btn-line btn-sm mt-4" data-testid="link-register-event">Event registration</Link>}
-              {isLeader && me.joinedViaCode && <Link href="/workspace/travel" className="btn btn-line btn-sm mt-4 ml-2" data-testid="link-team-travel">Coordinate travel</Link>}
+              {isLeader && travelAllowed(me) && <Link href="/workspace/travel" className="btn btn-line btn-sm mt-4 ml-2" data-testid="link-team-travel">Coordinate travel</Link>}
             </div>
           ) : <ApplyPanel team={t} meId={me.id} />}
         </aside>

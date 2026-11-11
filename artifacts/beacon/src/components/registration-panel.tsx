@@ -3,7 +3,7 @@ import { Link } from 'wouter';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, Lock } from 'lucide-react';
 import {
-  useGetEventRegistration, getGetEventRegistrationQueryKey, useRegisterForEvent, useCreateEventTeam,
+  useGetEventRegistration, getGetEventRegistrationQueryKey, useRegisterForEvent, useCreateEventTeam, useWithdrawVolunteerRegistration,
   getListMyRegistrationsQueryKey, getGetEventParticipantsQueryKey,
 } from '@workspace/api-client-react';
 import type { CampusEvent } from '@workspace/api-client-react';
@@ -39,6 +39,9 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
   });
   const register = useRegisterForEvent();
   const createTeam = useCreateEventTeam();
+  const withdraw = useWithdrawVolunteerRegistration();
+  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const [withdrawErr, setWithdrawErr] = useState<string | null>(null);
   const submitting = useRef(false);
   const creating = useRef(false);
   const [teamId, setTeamId] = useState<number | null>(null);
@@ -51,6 +54,7 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
   const left = deadline - now;
   const locallyClosed = !(left > 0);
   const isTeam = e.participationType === 'team';
+  const isVolunteer = e.participationType === 'volunteer';
 
   const teams = data?.teams ?? [];
   const selectedTeam = teams.find((t) => t.id === teamId);
@@ -61,7 +65,7 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
 
   const head = (
     <div className="bg-[#111] text-[#f6f5f0] px-5 h-10 flex items-center justify-between mono text-[11px] tracking-[0.1em]">
-      <span>REGISTRATION / {isTeam ? 'TEAM' : 'INDIVIDUAL'}</span>
+      <span>{isVolunteer ? 'VOLUNTEER SIGN-UP' : `REGISTRATION / ${isTeam ? 'TEAM' : 'INDIVIDUAL'}`}</span>
       <span className={locallyClosed ? 'text-[#9a9890]' : 'text-[#ff3b00]'} data-testid="text-deadline-countdown">
         {locallyClosed ? 'DEADLINE PASSED' : `CLOSES IN ${countdown(left)}`}
       </span>
@@ -72,6 +76,21 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
   if (error || !data) return <div data-testid="panel-registration">{head}<div className="p-5"><ErrorPanel message={errMessage(error, 'Could not load registration.')} onRetry={() => refetch()} /></div></div>;
 
   const reg = data.registration;
+  const afterChange = () => {
+    qc.invalidateQueries({ queryKey: key });
+    qc.invalidateQueries({ queryKey: getListMyRegistrationsQueryKey() });
+    qc.invalidateQueries({ queryKey: getGetEventParticipantsQueryKey(e.id) });
+  };
+  const doWithdraw = () => {
+    setWithdrawErr(null);
+    withdraw.mutate({ id: e.id }, {
+      onSuccess: () => {
+        qc.setQueryData(key, (old: typeof data) => old ? { ...old, registration: null } : old);
+        afterChange(); setConfirmWithdraw(false);
+      },
+      onError: (err) => { setWithdrawErr(errMessage(err, 'Could not withdraw.')); afterChange(); },
+    });
+  };
   if (reg) {
     return (
       <div data-testid="panel-registration">
@@ -81,13 +100,26 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
           <dl className="mono text-[12px] p-5 grid grid-cols-[130px_1fr] gap-y-2" data-testid="panel-receipt">
             <dt className="text-[#52524e]">RECEIPT</dt><dd className="font-semibold" data-testid="text-receipt-id">#{String(reg.id).padStart(6, '0')}</dd>
             <dt className="text-[#52524e]">REGISTERED</dt><dd className="font-semibold">{fmtTimestampIST(reg.registeredAt)}</dd>
+            <dt className="text-[#52524e]">TYPE</dt><dd className="font-semibold" data-testid="text-receipt-type">{isVolunteer ? 'VOLUNTEER' : reg.teamName ? 'TEAM LEADER' : 'INDIVIDUAL'}</dd>
             {reg.teamName && <><dt className="text-[#52524e]">TEAM</dt><dd className="font-semibold font-sans text-[14px] break-words" data-testid="text-receipt-team">{reg.teamName} (you, as leader)</dd></>}
           </dl>
         </div>
         <div className="px-5 py-3 text-[13.5px] text-[#52524e] flex flex-wrap items-center justify-between gap-3">
-          <span>{reg.teamName ? 'Only you, the team leader, are enrolled. Teammates are not registered by this receipt.' : 'You are enrolled for this event.'}</span>
+          <span>{isVolunteer ? 'You are signed up as a volunteer. The organiser will see you on the volunteer list.' : reg.teamName ? 'Only you, the team leader, are enrolled. Teammates are not registered by this receipt.' : 'You are enrolled for this event.'}</span>
           <Link href="/workspace/my-registrations" className="mono text-[11px] tracking-[0.08em] hover:text-[#ff3b00] inline-flex items-center gap-1" data-testid="link-my-registrations">MY REGISTRATIONS <ArrowRight size={12} /></Link>
         </div>
+        {isVolunteer && (
+          <div className="px-5 pb-4 flex flex-wrap items-center gap-2" data-testid="panel-volunteer-withdraw">
+            {confirmWithdraw ? (
+              <>
+                <span className="mono text-[11px] tracking-[0.08em] text-[#d9232e]">WITHDRAW YOUR VOLUNTEER SIGN-UP?</span>
+                <button className="btn btn-danger btn-sm" onClick={doWithdraw} disabled={withdraw.isPending} data-testid="button-confirm-withdraw">{withdraw.isPending ? 'Withdrawing' : 'Withdraw'}</button>
+                <button className="btn btn-line btn-sm" onClick={() => setConfirmWithdraw(false)} disabled={withdraw.isPending} data-testid="button-cancel-withdraw">Keep</button>
+              </>
+            ) : <button className="btn btn-line btn-sm" onClick={() => setConfirmWithdraw(true)} data-testid="button-withdraw-volunteer">Withdraw sign-up</button>}
+            {withdrawErr && <span className="text-[13px] text-[#d9232e] w-full" role="alert" data-testid="text-withdraw-error">{withdrawErr}</span>}
+          </div>
+        )}
         {reg.teamId != null && (() => {
           const registeredTeam = teams.find((t) => t.id === reg.teamId);
           return registeredTeam ? <div className="px-5 pb-4"><TeamSizeNotice memberCount={registeredTeam.memberCount} minimum={e.minTeamSize} maximum={e.maxTeamSize} isRegistered teamId={reg.teamId} /></div> : null;
@@ -108,12 +140,6 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
       </div>
     );
   }
-
-  const afterChange = () => {
-    qc.invalidateQueries({ queryKey: key });
-    qc.invalidateQueries({ queryKey: getListMyRegistrationsQueryKey() });
-    qc.invalidateQueries({ queryKey: getGetEventParticipantsQueryKey(e.id) });
-  };
 
   const doRegister = () => {
     if (submitting.current || !canRegister || (isTeam && (!selectedTeam || teamIssue))) return;
@@ -162,8 +188,8 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
               <p className="mt-2">Required roster: <strong>{e.minTeamSize}–{e.maxTeamSize} members including leader</strong>. You can create a team now and recruit before registering.</p>
             </div>
             <div className="text-[14px] space-y-2" data-testid="text-team-join-guidance">
-              <p>This selector only lists teams you lead. To join someone else's team, go to Teams, open their team and choose Join team.</p>
-              <Link href="/workspace/teams" className="btn btn-line btn-sm" data-testid="link-find-team">Find a team to join <ArrowRight size={13} /></Link>
+              <p>This selector only lists teams you lead. To join someone else's team, pick one under Teams for this event below and choose Join team.</p>
+              <button type="button" className="btn btn-line btn-sm" onClick={() => { const s = document.getElementById('event-teams'); s?.scrollIntoView({ behavior: 'smooth', block: 'start' }); s?.focus({ preventScroll: true }); }} data-testid="link-find-team">Find a team to join <ArrowRight size={13} /></button>
               {teamId != null && <Link href={`/workspace/teams/${teamId}`} className="btn btn-line btn-sm ml-2" data-testid="link-manage-selected-team">Manage selected team</Link>}
             </div>
             {teams.length > 0 ? (
@@ -194,11 +220,12 @@ export function RegistrationPanel({ e }: { e: CampusEvent }) {
             {selectedTeam && <TeamSizeNotice memberCount={selectedTeam.memberCount} minimum={e.minTeamSize} maximum={e.maxTeamSize} teamId={selectedTeam.id} />}
           </>
         )}
+        {isVolunteer && <div className="border-l-4 border-[#0047ff] bg-[#f6f5f0] px-4 py-3 text-[14px]" data-testid="text-volunteer-info">Volunteering is an individual sign-up. No team is needed, and you can withdraw your sign-up later.</div>}
         {regErr && <p className="text-[14px] text-[#d9232e] border-l-4 border-[#d9232e] bg-[#fbeeee] px-4 py-3" role="alert" data-testid="text-register-error">{regErr}</p>}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span className="mono text-[11px] text-[#52524e]">DEADLINE {fmtTimestampIST(e.registrationDeadline)} / SERVER DECIDES</span>
           <button className="btn btn-signal" onClick={doRegister} disabled={register.isPending || (isTeam && (!selectedTeam || !!teamIssue))} data-testid="button-register">
-            {register.isPending ? 'Registering' : isTeam ? 'Register as team leader' : 'Register'} <ArrowRight size={14} />
+            {register.isPending ? (isVolunteer ? 'Signing up' : 'Registering') : isTeam ? 'Register as team leader' : isVolunteer ? 'Sign up to volunteer' : 'Register'} <ArrowRight size={14} />
           </button>
         </div>
       </div>

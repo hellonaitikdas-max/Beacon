@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { institutionsTable } from "./institutions";
 import { membersTable } from "./members";
+import { venuesTable } from "./venues";
 
 export const eventsTable = pgTable("events", {
   id: serial("id").primaryKey(),
@@ -15,8 +16,9 @@ export const eventsTable = pgTable("events", {
   startTime: text("start_time").notNull(),
   endTime: text("end_time").notNull(),
   venue: text("venue").notNull(),
+  venueId: integer("venue_id"),
   registrationDeadline: timestamp("registration_deadline", { withTimezone: true }).notNull(),
-  participationType: text("participation_type", { enum: ["individual", "team"] }).notNull(),
+  participationType: text("participation_type", { enum: ["individual", "team", "volunteer"] }).notNull(),
   minTeamSize: integer("min_team_size"),
   maxTeamSize: integer("max_team_size"),
   status: text("status", { enum: ["pending", "approved", "rejected", "changes_requested"] }).notNull().default("pending"),
@@ -29,12 +31,13 @@ export const eventsTable = pgTable("events", {
   unique("event_id_institution_unique").on(t.id, t.institutionId),
   index("event_tenant_status_date_idx").on(t.institutionId, t.status, t.date),
   index("event_tenant_organiser_idx").on(t.institutionId, t.organiserId),
+  foreignKey({ name: "event_venue_tenant_fk", columns: [t.venueId, t.institutionId], foreignColumns: [venuesTable.id, venuesTable.institutionId] }),
   foreignKey({ columns: [t.organiserId, t.institutionId], foreignColumns: [membersTable.id, membersTable.institutionId], name: "event_organiser_tenant_fk" }),
   foreignKey({ columns: [t.reviewedBy, t.institutionId], foreignColumns: [membersTable.id, membersTable.institutionId], name: "event_reviewer_tenant_fk" }),
   check("event_status_valid", sql`${t.status} IN ('pending','approved','rejected','changes_requested')`),
   check("event_category_valid", sql`${t.category} IN ('hackathon','competition','workshop','seminar','cultural','sports','other')`),
-  check("event_team_size_valid", sql`(${t.participationType} = 'individual' AND ${t.maxTeamSize} IS NULL) OR (${t.participationType} = 'team' AND ${t.maxTeamSize} IS NOT NULL AND ${t.maxTeamSize} BETWEEN 2 AND 100)`),
-  check("event_min_team_size_valid", sql`(${t.participationType} = 'individual' AND ${t.minTeamSize} IS NULL) OR (${t.participationType} = 'team' AND ${t.minTeamSize} IS NOT NULL AND ${t.minTeamSize} BETWEEN 1 AND ${t.maxTeamSize})`),
+  check("event_team_size_valid", sql`(${t.participationType} IN ('individual','volunteer') AND ${t.maxTeamSize} IS NULL) OR (${t.participationType} = 'team' AND ${t.maxTeamSize} IS NOT NULL AND ${t.maxTeamSize} BETWEEN 2 AND 100)`),
+  check("event_min_team_size_valid", sql`(${t.participationType} IN ('individual','volunteer') AND ${t.minTeamSize} IS NULL) OR (${t.participationType} = 'team' AND ${t.minTeamSize} IS NOT NULL AND ${t.minTeamSize} BETWEEN 1 AND ${t.maxTeamSize})`),
   check("event_time_valid", sql`${t.startTime} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' AND ${t.endTime} ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' AND ${t.endTime} > ${t.startTime}`),
   check("event_version_valid", sql`${t.version} > 0`),
   check("event_feedback_required", sql`${t.status} NOT IN ('rejected','changes_requested') OR (${t.adminFeedback} IS NOT NULL AND length(trim(${t.adminFeedback})) > 0)`),

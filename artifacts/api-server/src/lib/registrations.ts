@@ -117,10 +117,19 @@ export async function myRegistrations(actor: Member) {
     id: registrationsTable.id, eventId: registrationsTable.eventId, memberId: registrationsTable.memberId,
     teamId: registrationsTable.teamId, teamName: teamsTable.name, registeredAt: registrationsTable.registeredAt,
     eventTitle: eventsTable.title, eventStatus: eventsTable.status,
+    participationType: eventsTable.participationType,
   }).from(registrationsTable)
     .innerJoin(eventsTable, and(eq(eventsTable.id, registrationsTable.eventId), eq(eventsTable.institutionId, registrationsTable.institutionId)))
     .leftJoin(teamsTable, and(eq(teamsTable.id, registrationsTable.teamId), eq(teamsTable.institutionId, registrationsTable.institutionId)))
     .where(and(eq(registrationsTable.institutionId, actor.institutionId), eq(registrationsTable.memberId, actor.id)))
     .orderBy(desc(registrationsTable.registeredAt), desc(registrationsTable.id));
   return rows.map((r) => ({ ...r, registeredAt: r.registeredAt.toISOString() }));
+}
+
+export async function withdrawVolunteer(actor: Member, eventId: number) {
+  await db.transaction(async (tx) => {
+    const [event] = await tx.select().from(eventsTable).where(and(eq(eventsTable.id, eventId), eq(eventsTable.institutionId, actor.institutionId))).for("share");
+    if (!event || event.participationType !== "volunteer") throw new HttpError(400, "Only volunteer sign-ups support withdrawal here.");
+    await tx.delete(registrationsTable).where(and(eq(registrationsTable.institutionId, actor.institutionId), eq(registrationsTable.eventId, eventId), eq(registrationsTable.memberId, actor.id)));
+  });
 }

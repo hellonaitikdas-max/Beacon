@@ -11,8 +11,10 @@ import {
   getGetEventRegistrationQueryKey,
   getGetEventParticipantsQueryKey,
   getListTeamsQueryKey,
+  getListVenueConflictsQueryKey,
+  getListExternalBoardQueryKey,
 } from '@workspace/api-client-react';
-import type { CampusEvent, EventCategory, EventInput, EventStatus, Role } from '@workspace/api-client-react';
+import type { CampusEvent, ContactMember, EventCategory, EventInput, EventInputParticipationType, EventStatus, Role } from '@workspace/api-client-react';
 
 export const TZ = 'Asia/Kolkata';
 
@@ -39,6 +41,18 @@ export const STATUS_STYLE: Record<EventStatus, string> = {
   rejected: 'bg-[#d9232e] text-white',
   changes_requested: 'bg-[#0047ff] text-white',
 };
+
+export type ParticipationType = EventInputParticipationType;
+export const PARTICIPATION_TYPES: ParticipationType[] = ['individual', 'team', 'volunteer'];
+export const PARTICIPATION_LABEL: Record<ParticipationType, string> = { individual: 'Individual', team: 'Team', volunteer: 'Volunteer' };
+
+/** Human description of how people take part, e.g. for detail rows and review cards. */
+export function participationText(e: Pick<CampusEvent, 'participationType' | 'minTeamSize' | 'maxTeamSize'>, upper = false) {
+  const t = e.participationType === 'team'
+    ? `Team, ${e.minTeamSize}–${e.maxTeamSize} including leader`
+    : e.participationType === 'volunteer' ? 'Volunteer sign-up (individual)' : 'Individual';
+  return upper ? t.toUpperCase() : t;
+}
 
 export function canOrganise(role: Role | undefined | null) {
   return role === 'organiser' || role === 'faculty' || role === 'admin';
@@ -109,14 +123,16 @@ export type EventFormState = {
   endTime: string;
   venue: string;
   deadline: string;
-  participationType: 'individual' | 'team';
+  participationType: ParticipationType;
   minTeamSize: string;
   maxTeamSize: string;
+  venueId: number | null;
+  pocs: ContactMember[];
 };
 
 export const EMPTY_FORM: EventFormState = {
   title: '', description: '', category: '', date: '', startTime: '', endTime: '', venue: '', deadline: '',
-  participationType: 'individual', minTeamSize: '', maxTeamSize: '',
+  participationType: 'individual', minTeamSize: '', maxTeamSize: '', venueId: null, pocs: [],
 };
 
 export function eventToForm(e: CampusEvent): EventFormState {
@@ -124,6 +140,8 @@ export function eventToForm(e: CampusEvent): EventFormState {
     title: e.title, description: e.description, category: e.category, date: e.date, startTime: e.startTime,
     endTime: e.endTime, venue: e.venue, deadline: isoToLocalIST(e.registrationDeadline),
     participationType: e.participationType, minTeamSize: e.minTeamSize == null ? '' : String(e.minTeamSize), maxTeamSize: e.maxTeamSize == null ? '' : String(e.maxTeamSize),
+    venueId: e.venueId ?? null,
+    pocs: (e.contacts ?? []).filter((c) => c.status !== 'declined').map((c) => ({ id: c.memberId, name: c.name })),
   };
 }
 
@@ -137,7 +155,8 @@ export function validateEvent(f: EventFormState): { errors: FormErrors; input: E
   if (title.length < 3 || title.length > 180) e.title = 'Title must be 3 to 180 characters.';
   if (description.length < 10 || description.length > 10000) e.description = 'Description must be 10 to 10,000 characters.';
   if (!f.category) e.category = 'Pick a category.';
-  if (venue.length < 2 || venue.length > 300) e.venue = 'Venue must be 2 to 300 characters.';
+  if (f.venueId == null) e.venue = 'Pick an active campus venue from the list.';
+  else if (venue.length < 2 || venue.length > 300) e.venue = 'Venue must be 2 to 300 characters.';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date)) e.date = 'Pick the event date.';
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(f.startTime)) e.startTime = 'Set a start time.';
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(f.endTime)) e.endTime = 'Set an end time.';
@@ -170,6 +189,7 @@ export function validateEvent(f: EventFormState): { errors: FormErrors; input: E
     input: {
       title, description, category: f.category as EventCategory, date: f.date, startTime: f.startTime, endTime: f.endTime,
       venue, registrationDeadline: localISTToIso(f.deadline.slice(0, 16)), participationType: f.participationType, minTeamSize, maxTeamSize,
+      venueId: f.venueId, pocMemberIds: f.pocs.map((c) => c.id),
     },
   };
 }
@@ -183,6 +203,8 @@ export function invalidateEvents(qc: QueryClient, id?: number) {
   qc.invalidateQueries({ queryKey: getGetEventSummaryQueryKey() });
   qc.invalidateQueries({ queryKey: getListSavedEventsQueryKey() });
   qc.invalidateQueries({ queryKey: getListMyRegistrationsQueryKey() });
+  qc.invalidateQueries({ queryKey: getListVenueConflictsQueryKey() });
+  qc.invalidateQueries({ queryKey: getListExternalBoardQueryKey() });
   if (id != null) {
     qc.invalidateQueries({ queryKey: getGetEventQueryKey(id) });
     qc.invalidateQueries({ queryKey: getGetEventRegistrationQueryKey(id) });

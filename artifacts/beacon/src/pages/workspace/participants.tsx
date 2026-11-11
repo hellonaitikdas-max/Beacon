@@ -63,10 +63,10 @@ export default function Participants({ me, id }: { me: Member; id: number }) {
         <div className="bg-[#111] text-[#f6f5f0] p-6">
           <div className="mono text-[11px] tracking-[0.1em] text-[#ff3b00]">TOTAL ENROLLED</div>
           <div className="mono text-[88px] font-bold leading-[0.9] tracking-[-0.06em] mt-3" data-testid="text-participant-total">{data ? pad(data.total) : '--'}</div>
-          <div className="mono text-[11px] text-[#b9b7af] mt-3">{e.participationType === 'team' ? 'TEAM LEADERS ONLY' : 'INDIVIDUALS'} / REFRESH 15S</div>
+          <div className="mono text-[11px] text-[#b9b7af] mt-3">{e.participationType === 'team' ? 'TEAM LEADERS ONLY' : e.participationType === 'volunteer' ? 'VOLUNTEERS' : 'INDIVIDUALS'} / REFRESH 15S</div>
         </div>
         <div className="bg-white p-6 flex flex-col justify-between gap-4">
-          <p className="text-[14.5px] text-[#3a3a37] max-w-[60ch]">Private to you as organiser. {e.participationType === 'team' ? 'Each row is a team leader; teammates are not enrolled.' : ''} Export refetches the list first, then downloads that fresh copy.</p>
+          <p className="text-[14.5px] text-[#3a3a37] max-w-[60ch]">Private to you as organiser. {e.participationType === 'team' ? 'Each row is a team leader; teammates are not enrolled.' : e.participationType === 'volunteer' ? 'Each row is a volunteer sign-up; volunteers may withdraw their sign-up later.' : ''} Export refetches the list first, then downloads that fresh copy.</p>
           <div className="flex flex-wrap items-center gap-3">
             <button className="btn btn-signal btn-sm" onClick={doExport} disabled={blocked} data-testid="button-export-csv"><Download size={13} /> {exporting ? 'Preparing' : 'Download CSV'}</button>
             {exportErr && <span className="text-[13px] text-[#d9232e]" role="alert" data-testid="text-export-error">{exportErr}</span>}

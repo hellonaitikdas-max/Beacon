@@ -10,6 +10,10 @@ import { useToast } from '@/hooks/use-toast';
 import { errMessage, errStatus } from '@/lib/beacon';
 import { canOrganise, eventToForm, invalidateEvents, useTitle } from '@/lib/events';
 
+function isVersionConflict(msg: string) {
+  return /version|changed since|modified|reviewed or edited|stale|out of date/i.test(msg) && !/venue|booked|overlap/i.test(msg);
+}
+
 function ServerError({ msg }: { msg: string }) {
   return <p className="border-l-4 border-[#d9232e] bg-[#fbeeee] px-4 py-3 text-[14px] text-[#8e1219]" role="alert" data-testid="text-server-error">{msg}</p>;
 }
@@ -28,7 +32,7 @@ export function NewEvent({ me }: { me: Member }) {
         <p className="text-[14px] text-[#52524e] max-w-[36ch]">Goes straight to the faculty review queue. Members see it only after approval.</p>
       </PageHead>
       <div className="px-5 md:px-10 py-8 max-w-5xl">
-        <EventForm submitLabel="Submit for review" pending={create.isPending} serverError={err ? <ServerError msg={err} /> : undefined}
+        <EventForm submitLabel="Submit for review" manage={me.role === 'admin'} pending={create.isPending} serverError={err ? <ServerError msg={err} /> : undefined}
           onCancel={() => nav('/workspace/my-events')}
           onSubmit={(data) => {
             setErr(null);
@@ -38,7 +42,7 @@ export function NewEvent({ me }: { me: Member }) {
                 toast({ title: 'Submitted for review', description: ev.title });
                 nav(`/workspace/events/${ev.id}`);
               },
-              onError: (x) => setErr(errMessage(x, 'Could not submit the event.')),
+              onError: (x) => setErr(errMessage(x, 'Could not submit the event. Your draft is kept.')),
             });
           }} />
       </div>
@@ -131,8 +135,11 @@ function EditInner({ snap, reload }: { snap: CampusEvent; reload: () => Promise<
                 nav(`/workspace/events/${ev.id}`);
               },
               onError: (x) => {
-                if (errStatus(x) === 409) setConflict(true);
-                else setErr(errMessage(x, 'Could not save changes.'));
+                const msg = errMessage(x, 'Could not save changes. Your draft is kept.');
+                // 409 covers both stale versions and venue double-booking; only the
+                // former should offer a reload. Venue conflicts show the server text.
+                if (errStatus(x) === 409 && isVersionConflict(msg)) setConflict(true);
+                else setErr(msg);
               },
             });
           }} />

@@ -4,10 +4,12 @@ import { AlertTriangle, ArrowRight, Lock } from 'lucide-react';
 import { EventSaveActions } from '@/components/save-actions';
 import type { CampusEvent, EventStatus } from '@workspace/api-client-react';
 import {
-  CATEGORIES, CATEGORY_LABEL, EMPTY_FORM, STATUS_LABEL, STATUS_STYLE, dateParts, todayIST, validateEvent,
+  CATEGORIES, CATEGORY_LABEL, EMPTY_FORM, PARTICIPATION_LABEL, PARTICIPATION_TYPES, STATUS_LABEL, STATUS_STYLE, dateParts, todayIST, validateEvent,
   type EventFormState, type FormErrors,
 } from '@/lib/events';
 import type { EventInput } from '@workspace/api-client-react';
+import { VenuePicker } from '@/components/venues/venue-picker';
+import { PocPicker } from '@/components/poc-picker';
 
 export function StatusTag({ status }: { status: EventStatus }) {
   return (
@@ -95,9 +97,9 @@ function Field({ id, label, error, hint, children, className = '' }: { id: strin
 }
 
 export function EventForm({
-  initial = EMPTY_FORM, submitLabel, pending, serverError, approvedWarning = false, onSubmit, onCancel,
+  initial = EMPTY_FORM, submitLabel, pending, serverError, approvedWarning = false, onSubmit, onCancel, manage = false,
 }: {
-  initial?: EventFormState; submitLabel: string; pending: boolean; serverError?: ReactNode; approvedWarning?: boolean;
+  initial?: EventFormState; submitLabel: string; pending: boolean; serverError?: ReactNode; approvedWarning?: boolean; manage?: boolean;
   onSubmit: (input: EventInput) => void; onCancel: () => void;
 }) {
   const [f, setF] = useState<EventFormState>(initial);
@@ -143,7 +145,8 @@ export function EventForm({
           </select>
         </Field>
         <Field id="ev-venue" label="Venue" error={errors.venue} className="md:col-span-4">
-          <input id="ev-venue" className="field" maxLength={300} value={f.venue} onChange={(e) => set('venue', e.target.value)} {...a('venue')} data-testid="input-venue" />
+          <VenuePicker venueId={f.venueId} venueName={f.venue} invalid={!!errors.venue} manage={manage}
+            onChange={(id, name) => { setF((p) => ({ ...p, venueId: id, venue: name })); setErrors((p) => { const n = { ...p }; delete n.venue; return n; }); }} />
         </Field>
         <Field id="ev-date" label="Date (IST)" error={errors.date} className="md:col-span-2">
           <input id="ev-date" type="date" min={today} className="field mono" value={f.date} onChange={(e) => set('date', e.target.value)} {...a('date')} data-testid="input-date" />
@@ -159,14 +162,15 @@ export function EventForm({
         </Field>
         <fieldset className="md:col-span-3">
           <legend className="eyebrow mb-2">Participation</legend>
-          <div className="grid grid-cols-2 border border-[#d8d6d0]">
-            {(['individual', 'team'] as const).map((p) => (
+          <div className="grid grid-cols-3 border border-[#d8d6d0]">
+            {PARTICIPATION_TYPES.map((p) => (
               <button type="button" key={p} aria-pressed={f.participationType === p}
-                onClick={() => setF((s) => ({ ...s, participationType: p, minTeamSize: p === 'individual' ? '' : s.minTeamSize || '2', maxTeamSize: p === 'individual' ? '' : s.maxTeamSize || '4' }))}
-                className={`h-12 mono text-[11px] tracking-[0.1em] uppercase snap ${p === 'team' ? 'border-l border-[#d8d6d0]' : ''} ${f.participationType === p ? 'bg-[#111] text-white' : 'bg-white hover:bg-[#f6f5f0]'}`}
-                data-testid={`toggle-participation-${p}`}>{p}</button>
+                onClick={() => setF((s) => ({ ...s, participationType: p, minTeamSize: p !== 'team' ? '' : s.minTeamSize || '2', maxTeamSize: p !== 'team' ? '' : s.maxTeamSize || '4' }))}
+                className={`h-12 mono text-[11px] tracking-[0.1em] uppercase snap ${p !== 'individual' ? 'border-l border-[#d8d6d0]' : ''} ${f.participationType === p ? 'bg-[#111] text-white' : 'bg-white hover:bg-[#f6f5f0]'}`}
+                data-testid={`toggle-participation-${p}`}>{PARTICIPATION_LABEL[p]}</button>
             ))}
           </div>
+          {f.participationType === 'volunteer' && <p className="mono text-[11px] text-[#52524e] mt-1.5">Volunteers sign up individually and may withdraw their sign-up. No team sizes.</p>}
         </fieldset>
         {f.participationType === 'team' && (
           <>
@@ -178,6 +182,9 @@ export function EventForm({
           </Field>
           </>
         )}
+        <Field id="ev-pocs" label="Points of contact (optional)" hint="Each person is invited through notifications. Only accepted contacts are shown publicly; it grants no organiser rights." className="md:col-span-6">
+          <PocPicker value={f.pocs} onChange={(v) => setF((p) => ({ ...p, pocs: v }))} />
+        </Field>
         <Field id="ev-description" label="Description" error={errors.description} hint={`${f.description.trim().length} / 10000`} className="md:col-span-6">
           <textarea id="ev-description" rows={7} className="field" maxLength={10000} value={f.description} onChange={(e) => set('description', e.target.value)} {...a('description')} data-testid="input-description" />
         </Field>

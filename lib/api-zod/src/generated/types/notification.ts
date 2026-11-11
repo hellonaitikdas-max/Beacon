@@ -5,11 +5,16 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { NotificationInvitationStatus } from './notificationInvitationStatus';
 import type { NotificationKind } from './notificationKind';
 
 export interface Notification {
   id: number;
   kind: NotificationKind;
+  /** @nullable */
+  invitationId?: number | null;
+  /** @nullable */
+  invitationStatus?: NotificationInvitationStatus;
   title: string;
   body: string;
   href: string;

@@ -7,8 +7,10 @@
  */
 import type { EventRegistration } from './eventRegistration';
 import type { EventStatus } from './eventStatus';
+import type { RegistrationReceiptParticipationType } from './registrationReceiptParticipationType';
 
 export type RegistrationReceipt = EventRegistration & {
+  participationType?: RegistrationReceiptParticipationType;
   eventTitle: string;
   eventStatus: EventStatus;
 };

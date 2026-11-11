@@ -9,7 +9,7 @@
   },
   "scripts": {
     "migrate:dev": "node ./scripts/migrate-dev.mjs",
-    "test:migrations": "node --test ./scripts/migrate-dev.test.mjs",
+    "test:migrations": "node --test ./scripts/migrate-dev.test.mjs ./scripts/campus-upgrade-migration.test.mjs",
     "push": "drizzle-kit push --config ./drizzle.config.ts",
     "push-force": "drizzle-kit push --force --config ./drizzle.config.ts"
   },

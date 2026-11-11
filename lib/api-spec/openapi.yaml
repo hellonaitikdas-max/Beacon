@@ -11,6 +11,163 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /venues:
+    get:
+      operationId: listVenues
+      responses:
+        "200":
+          description: Institution venues, including retired venues for history
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Venue" } }
+    post:
+      operationId: addVenues
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VenueBatchInput" }
+      responses:
+        "200":
+          description: Admin added venues
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Venue" } }
+  /venues/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    patch:
+      operationId: updateVenue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VenueEditInput" }
+      responses:
+        "200":
+          description: Admin renamed or retired a venue; historical names preserved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Venue" }
+  /venue-conflicts:
+    get:
+      operationId: listVenueConflicts
+      responses:
+        "200":
+          description: Existing conflicting bookings, visible to faculty and admins
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/VenueConflict" } }
+  /directory-sections:
+    get:
+      operationId: listDirectorySections
+      responses:
+        "200":
+          description: Institution folder tree as parent-linked sections
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/DirectorySection" } }
+    post:
+      operationId: createDirectorySection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DirectorySectionInput" }
+      responses:
+        "201":
+          description: Faculty or admin created a section
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DirectorySection" }
+  /directory-sections/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    patch:
+      operationId: updateDirectorySection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DirectorySectionInput" }
+      responses:
+        "200":
+          description: Section renamed or moved; cycles forbidden
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DirectorySection" }
+    delete:
+      operationId: deleteDirectorySection
+      responses:
+        "204": { description: Empty section removed; nonempty sections return 409 }
+  /external-board:
+    get:
+      operationId: listExternalBoard
+      responses:
+        "200":
+          description: External events grouped by official URL within this institution
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ExternalBoardEvent" } }
+  /event-contacts/members:
+    get:
+      operationId: listContactCandidates
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+      responses:
+        "200":
+          description: Searchable same-campus names only, no email or auth identifiers
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ContactMember" } }
+  /event-contacts/{id}/response:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      operationId: respondContactInvitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ContactDecisionInput" }
+      responses:
+        "200":
+          description: Own invitation answered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventContact" }
+  /events/{id}/registration/withdraw:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: withdrawVolunteerRegistration
+      responses:
+        "204": { description: Own volunteer sign-up withdrawn; other registration types unchanged }
+  /development/samples:
+    get:
+      operationId: getSampleStatus
+      responses:
+        "200":
+          description: Admin-only sample controls; unavailable outside development
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SampleStatus" }
+    post:
+      operationId: createSamples
+      responses:
+        "200":
+          description: Repeatable development samples for current institution
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SampleStatus" }
+    delete:
+      operationId: removeSamples
+      responses:
+        "200":
+          description: Only sample records removed; modified or real records preserved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SampleStatus" }
   /notifications:
     get:
       operationId: listNotifications
@@ -758,6 +915,84 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    VenueBatchInput:
+      type: object
+      required: [names]
+      properties:
+        names: { type: array, minItems: 1, maxItems: 1000, items: { type: string, minLength: 2, maxLength: 120 } }
+    VenueEditInput:
+      type: object
+      required: [name, active]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+        active: { type: boolean }
+    Venue:
+      allOf:
+        - { $ref: "#/components/schemas/VenueEditInput" }
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer }
+    VenueConflict:
+      type: object
+      required: [eventId, eventTitle, otherEventId, otherEventTitle, venue, date, startTime, endTime]
+      properties:
+        eventId: { type: integer }
+        eventTitle: { type: string }
+        otherEventId: { type: integer }
+        otherEventTitle: { type: string }
+        venue: { type: string }
+        date: { type: string }
+        startTime: { type: string }
+        endTime: { type: string }
+    DirectorySectionInput:
+      type: object
+      required: [name, parentId]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100 }
+        parentId: { type: ["integer", "null"], minimum: 1 }
+    DirectorySection:
+      allOf:
+        - { $ref: "#/components/schemas/DirectorySectionInput" }
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer }
+    ExternalBoardEvent:
+      allOf:
+        - { $ref: "#/components/schemas/ExternalEventInput" }
+        - type: object
+          required: [key, teams, hasConflictingDetails]
+          properties:
+            key: { type: string }
+            hasConflictingDetails: { type: boolean }
+            teams: { type: array, items: { $ref: "#/components/schemas/RecruitmentTeam" } }
+    ContactMember:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    EventContact:
+      type: object
+      required: [id, memberId, name, status]
+      properties:
+        id: { type: integer }
+        memberId: { type: integer }
+        name: { type: string }
+        status: { type: string, enum: [pending, accepted, declined] }
+    ContactDecisionInput:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [accepted, declined] }
+    SampleStatus:
+      type: object
+      required: [available, installed, message]
+      properties:
+        available: { type: boolean }
+        installed: { type: boolean }
+        message: { type: string }
     NotificationReadInput:
       type: object
       required: [isRead]
@@ -768,7 +1003,9 @@ components:
       required: [id, kind, title, body, href, isRead, readAt, createdAt]
       properties:
         id: { type: integer }
-        kind: { type: string, enum: [event_status, team_join_request, team_application_accepted] }
+        kind: { type: string, enum: [event_status, team_join_request, team_application_accepted, external_team_created, poc_invitation, poc_response] }
+        invitationId: { type: ["integer", "null"] }
+        invitationStatus: { type: ["string", "null"], enum: [pending, accepted, declined, null] }
         title: { type: string }
         body: { type: string }
         href: { type: string }
@@ -814,6 +1051,7 @@ components:
       type: object
       required: [name, category, description, inviteUrl]
       properties:
+        sectionId: { type: ["integer", "null"], minimum: 1 }
         name: { type: string, minLength: 2, maxLength: 120 }
         category: { type: string, enum: [club, hostel, academic, other] }
         description: { type: string, maxLength: 500 }
@@ -822,6 +1060,7 @@ components:
       type: object
       required: [id, name, category, description, status, submittedBy, submittedByName, createdAt, reviewedAt]
       properties:
+        sectionId: { type: ["integer", "null"] }
         id: { type: integer }
         name: { type: string }
         category: { type: string, enum: [club, hostel, academic, other] }
@@ -956,6 +1195,8 @@ components:
       type: object
       required: [eventName, eventDate, externalLink]
       properties:
+        description: { type: string, maxLength: 5000 }
+        location: { type: string, maxLength: 300 }
         eventName: { type: string, minLength: 2, maxLength: 200 }
         eventDate: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
         externalLink: { type: string, minLength: 8, maxLength: 2000 }
@@ -1066,6 +1307,7 @@ components:
         - type: object
           required: [eventTitle, eventStatus]
           properties:
+            participationType: { type: string, enum: [individual, team, volunteer] }
             eventTitle: { type: string }
             eventStatus: { $ref: "#/components/schemas/EventStatus" }
     EventRegistrationContext:
@@ -1105,6 +1347,8 @@ components:
       type: object
       required: [title, description, category, date, startTime, endTime, venue, registrationDeadline, participationType, minTeamSize, maxTeamSize]
       properties:
+        venueId: { type: ["integer", "null"], minimum: 1 }
+        pocMemberIds: { type: array, maxItems: 20, uniqueItems: true, items: { type: integer, minimum: 1 } }
         title: { type: string, minLength: 3, maxLength: 180 }
         description: { type: string, minLength: 10, maxLength: 10000 }
         category: { $ref: "#/components/schemas/EventCategory" }
@@ -1113,7 +1357,7 @@ components:
         endTime: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
         venue: { type: string, minLength: 2, maxLength: 300 }
         registrationDeadline: { type: string, format: date-time }
-        participationType: { type: string, enum: [individual, team] }
+        participationType: { type: string, enum: [individual, team, volunteer] }
         minTeamSize: { type: ["integer", "null"], minimum: 1, maximum: 100 }
         maxTeamSize: { type: ["integer", "null"], minimum: 2, maximum: 100 }
     EventEditInput:
@@ -1136,6 +1380,7 @@ components:
         - type: object
           required: [id, institutionId, organiserId, organiserName, status, adminFeedback, version, createdAt, updatedAt, isSaved]
           properties:
+            contacts: { type: array, items: { $ref: "#/components/schemas/EventContact" } }
             id: { type: integer }
             institutionId: { type: integer }
             organiserId: { type: integer }
@@ -1206,6 +1451,7 @@ components:
       type: object
       required: [name, domain, description, memberName]
       properties:
+        venues: { type: array, minItems: 1, maxItems: 1000, items: { type: string, minLength: 2, maxLength: 120 } }
         name: { type: string, minLength: 2, maxLength: 150 }
         domain: { type: string, minLength: 3, maxLength: 200 }
         description: { type: string, maxLength: 1000 }

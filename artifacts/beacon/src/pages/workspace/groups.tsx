@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Check, ExternalLink, Link2, Plus, Search, Trash2, X } from 'lucide-react';
 import {
-  useListCampusGroups, useSubmitCampusGroup, useReviewCampusGroup, useDeleteCampusGroup,
+  useListCampusGroups, useListDirectorySections, getListDirectorySectionsQueryKey, useSubmitCampusGroup, useReviewCampusGroup, useDeleteCampusGroup,
   getListCampusGroupsQueryKey, getCampusGroupLink, CampusGroupInputCategory,
 } from '@workspace/api-client-react';
 import type { CampusGroup, CampusGroupInputCategory as Category, ListCampusGroupsScope, Member } from '@workspace/api-client-react';
@@ -10,6 +10,7 @@ import { PageHead } from '@/components/workspace-shell';
 import { ErrorPanel, SkeletonRows } from '@/components/brand';
 import { EmptyBlock } from '@/components/events';
 import { ConfirmAction, RefreshStatus } from '@/components/community/confirm';
+import { DirectoryTree, buildTree, flatten, pathOf, subtreeIds, type SectionNode } from '@/components/community/directory-tree';
 import { canManage, errMessage } from '@/lib/beacon';
 import { useTitle } from '@/lib/events';
 
@@ -75,7 +76,8 @@ function GroupLink({ group }: { group: CampusGroup }) {
   );
 }
 
-function GroupRow({ g, me, scope }: { g: CampusGroup; me: Member; scope: ListCampusGroupsScope }) {
+function GroupRow({ g, me, scope, byId }: { g: CampusGroup; me: Member; scope: ListCampusGroupsScope; byId: Map<number, SectionNode> }) {
+  const path = pathOf(g.sectionId, byId);
   const qc = useQueryClient();
   const manage = canManage(me.role);
   const review = useReviewCampusGroup();
@@ -100,6 +102,7 @@ function GroupRow({ g, me, scope }: { g: CampusGroup; me: Member; scope: ListCam
           {scope !== 'directory' && <span className={`mono text-[10.5px] tracking-[0.08em] px-2 py-0.5 uppercase ${STATUS_STYLE[g.status]}`} data-testid={`status-group-${g.id}`}>{g.status}</span>}
           {g.status === 'approved' && scope === 'directory' && <span className="mono text-[10.5px] tracking-[0.08em] text-[#008a4b] flex items-center gap-1"><Check size={11} /> VERIFIED</span>}
         </div>
+        {path.length > 0 && <div className="mono text-[10.5px] tracking-[0.06em] text-[#52524e] mt-2 break-words" data-testid={`text-group-path-${g.id}`}>{path.map((s) => s.name.toUpperCase()).join(' / ')}</div>}
         <h3 className="text-[20px] font-bold tracking-[-0.02em] mt-2 break-words" data-testid={`text-group-name-${g.id}`}>{g.name}</h3>
         {g.description && <p className="text-[14px] text-[#3a3a37] mt-1 whitespace-pre-wrap break-words">{g.description}</p>}
         <div className="mono text-[10.5px] text-[#52524e] mt-2">SUBMITTED BY {g.submittedByName.toUpperCase()}{own && ' (YOU)'} / {new Date(g.createdAt).toLocaleDateString()}</div>
@@ -121,7 +124,8 @@ function GroupRow({ g, me, scope }: { g: CampusGroup; me: Member; scope: ListCam
   );
 }
 
-function SubmitForm({ onDone, onSubmitted }: { onDone: () => void; onSubmitted: () => void }) {
+function SubmitForm({ onDone, onSubmitted, folders, defaultSection }: { onDone: () => void; onSubmitted: () => void; folders: SectionNode[]; defaultSection: number | null }) {
+  const [sectionId, setSectionId] = useState<number | null>(defaultSection);
   const qc = useQueryClient();
   const submit = useSubmitCampusGroup();
   const [name, setName] = useState('');
@@ -141,7 +145,7 @@ function SubmitForm({ onDone, onSubmitted }: { onDone: () => void; onSubmitted: 
     e.preventDefault(); setTouched(true);
     if (!valid) return;
     setError(null);
-    submit.mutate({ data: { name: n, category, description: d, inviteUrl: u } }, {
+    submit.mutate({ data: { name: n, category, description: d, inviteUrl: u, sectionId } }, {
       onSuccess: () => { qc.invalidateQueries({ queryKey: getListCampusGroupsQueryKey() }); setName(''); setDescription(''); setInviteUrl(''); setTouched(false); onSubmitted(); },
       onError: (err) => setError(errMessage(err, 'Submission failed.')),
     });
@@ -159,6 +163,13 @@ function SubmitForm({ onDone, onSubmitted }: { onDone: () => void; onSubmitted: 
           <label htmlFor="g-cat" className="eyebrow">Category</label>
           <select id="g-cat" className="field mt-2" value={category} onChange={(e) => setCategory(e.target.value as Category)} data-testid="select-group-category">
             {CATS.map((c) => <option key={c} value={c}>{CAT_LABEL[c]}</option>)}
+          </select>
+        </div>
+        <div className="md:col-span-2">
+          <label htmlFor="g-section" className="eyebrow">Folder</label>
+          <select id="g-section" className="field mt-2" value={sectionId ?? ''} onChange={(e) => setSectionId(e.target.value ? Number(e.target.value) : null)} data-testid="select-group-section">
+            <option value="">Unfiled (top level)</option>
+            {folders.map((f) => <option key={f.id} value={f.id}>{`${'\u2014 '.repeat(f.depth)}${f.name}`}</option>)}
           </select>
         </div>
         <div className="md:col-span-2">
@@ -197,7 +208,28 @@ export default function Groups({ me }: { me: Member }) {
     { id: 'mine', label: 'My submissions' },
     ...(manage ? [{ id: 'review' as const, label: 'Pending review' }] : []),
   ];
-  const groups = list.data ?? [];
+  const sectionsQ = useListDirectorySections({ query: { queryKey: getListDirectorySectionsQueryKey(), refetchInterval: 30000 } });
+  const { roots, byId } = useMemo(() => buildTree(sectionsQ.data ?? []), [sectionsQ.data]);
+  const folders = useMemo(() => flatten(roots), [roots]);
+  const [folder, setFolder] = useState<number | null | 'unfiled'>(null);
+  const all = list.data ?? [];
+  const selectedNode = typeof folder === 'number' ? byId.get(folder) : undefined;
+  useEffect(() => { if (typeof folder === 'number' && sectionsQ.data && !byId.has(folder)) setFolder(null); }, [folder, byId, sectionsQ.data]);
+  const counts = useMemo(() => {
+    const m = new Map<number, number>();
+    for (const g of all) for (const s of pathOf(g.sectionId, byId)) m.set(s.id, (m.get(s.id) ?? 0) + 1);
+    return m;
+  }, [all, byId]);
+  const unfiledCount = all.filter((g) => g.sectionId == null || !byId.has(g.sectionId)).length;
+  const groups = useMemo(() => {
+    if (folder === null) return all;
+    if (folder === 'unfiled') return all.filter((g) => g.sectionId == null || !byId.has(g.sectionId));
+    const node = byId.get(folder);
+    if (!node) return all;
+    const ids = subtreeIds(node);
+    return all.filter((g) => g.sectionId != null && ids.has(g.sectionId));
+  }, [all, folder, byId]);
+  const crumbs = selectedNode ? pathOf(selectedNode.id, byId) : [];
 
   return (
     <>
@@ -210,7 +242,7 @@ export default function Groups({ me }: { me: Member }) {
       <div className="border-b border-[#d8d6d0] px-5 md:px-10 py-3 bg-white">
         <p className="text-[13px] text-[#52524e]">Any campus member can submit a WhatsApp group. Every submission starts pending until faculty or an admin approves it. Access is checked each time you request or open a link. Campus verification does not guarantee an external invite is still active.</p>
       </div>
-      {creating && <SubmitForm onDone={() => { setCreating(false); }} onSubmitted={() => {
+      {creating && <SubmitForm folders={folders} defaultSection={typeof folder === 'number' ? folder : null} onDone={() => { setCreating(false); }} onSubmitted={() => {
         setCreating(false); setSearch(''); setQ(''); setScope('mine');
         setNotice('Group submitted. It is pending Faculty/Admin verification.');
       }} />}
@@ -227,9 +259,20 @@ export default function Groups({ me }: { me: Member }) {
           <input className="field field-search" type="search" value={search} maxLength={100} onChange={(e) => setSearch(e.target.value)} placeholder="Search groups" aria-label="Search groups" data-testid="input-search-groups" />
         </div>
       </div>
+      <div className="grid md:grid-cols-12">
+        <div className="md:col-span-4 lg:col-span-3 p-5 md:border-r border-b md:border-b-0 border-[#d8d6d0]">
+          {sectionsQ.isLoading ? <div className="h-48 skeleton-bar" /> : sectionsQ.error ? <ErrorPanel message={errMessage(sectionsQ.error, 'Folders could not be loaded.')} onRetry={() => sectionsQ.refetch()} />
+            : <DirectoryTree roots={roots} selected={folder} onSelect={setFolder} manage={manage} counts={counts} total={all.length} unfiled={unfiledCount} />}
+        </div>
+        <div className="md:col-span-8 lg:col-span-9 min-w-0">
+          <div className="px-5 md:px-6 py-3 border-b border-[#d8d6d0] mono text-[11px] tracking-[0.06em] flex flex-wrap items-center gap-1" data-testid="text-folder-breadcrumb">
+            <button className="hover:text-[#ff3b00] underline-offset-4 hover:underline" onClick={() => setFolder(null)}>ALL GROUPS</button>
+            {folder === 'unfiled' && <span>/ UNFILED</span>}
+            {crumbs.map((c) => <span key={c.id} className="inline-flex items-center gap-1">/ <button className="hover:text-[#ff3b00] underline-offset-4 hover:underline" onClick={() => setFolder(c.id)}>{c.name.toUpperCase()}</button></span>)}
+          </div>
       {list.isLoading ? <SkeletonRows rows={4} />
         : list.error && !list.data ? <div className="p-5 md:p-10"><ErrorPanel message={errMessage(list.error, 'Groups could not be loaded.')} onRetry={() => list.refetch()} /></div>
-        : groups.length === 0 ? (
+        : groups.length === 0 && folder === null ? (
           <div className="p-5 md:p-10">
             <EmptyBlock code={`GROUPS / ${scope.toUpperCase()} / 00`}
               title={q ? 'No matches.' : scope === 'review' ? 'Queue is clear.' : scope === 'mine' ? 'Nothing submitted yet.' : 'No verified groups yet.'}
@@ -237,11 +280,15 @@ export default function Groups({ me }: { me: Member }) {
               {!q && scope !== 'review' && <button className="btn btn-ink btn-sm" onClick={() => setCreating(true)} data-testid="button-empty-submit-group">Submit a group</button>}
             </EmptyBlock>
           </div>
+        ) : groups.length === 0 ? (
+          <p className="px-5 md:px-6 py-8 text-[14px] text-[#52524e]" data-testid="text-folder-empty">No {scope === 'directory' ? 'approved ' : ''}groups in this folder{q ? ` match "${q}"` : ''}. {scope !== 'review' && <button className="underline font-semibold" onClick={() => setCreating(true)}>Submit one here</button>}</p>
         ) : (
           <ul className="border-t border-[#d8d6d0]" data-testid={`list-groups-${scope}`}>
-            {groups.map((g) => <GroupRow key={g.id} g={g} me={me} scope={scope} />)}
+            {groups.map((g) => <GroupRow key={g.id} g={g} me={me} scope={scope} byId={byId} />)}
           </ul>
         )}
+        </div>
+      </div>
     </>
   );
 }

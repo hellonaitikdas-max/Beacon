@@ -7,7 +7,8 @@ import {
   teamJoinRequestsTable, teamPositionsTable, externalEventsTable, type Member,
 } from "@workspace/db";
 import { CreateRecruitmentTeamBody, GetRecruitmentTeamResponse } from "@workspace/api-zod";
-import { submitEvent, decideEvent, reviseEvent } from "./events";
+import { decideEvent } from "./events";
+import { submitFixtureEvent as submitEvent, reviseFixtureEvent as reviseEvent, clearFixtureVenues } from "./managed-event-fixtures";
 import { createEventTeam, registerEvent, myRegistrations } from "./registrations";
 import { createRecruitmentTeam, saveTeamPosition, updateRecruitmentTeam, deleteRecruitmentTeam, deleteTeamPosition } from "./teams";
 import { listRecruitmentTeams, recruitmentTeam, myTeamApplications } from "./team-reads";
@@ -115,7 +116,7 @@ test("Step 5: tenant-private recruitment, roles, atomic decisions and external l
       roleId = team.positions[0]!.id;
     });
     const extInput = { name: "Outside team", description: "Competing outside campus", eventId: null,
-      externalEvent: { eventName: "Outside hackathon", eventDate: date, externalLink: "https://example.org/hackathon" },
+      externalEvent: { eventName: "Outside hackathon", eventDate: date, externalLink: "https://example.org/hackathon", description: "An external hackathon fixture.", location: "Convention centre" },
       positions: [{ roleTitle: "Designer", skillsRequired: "Figma", spotsTotal: 1 }] };
     let external = await createRecruitmentTeam(first, extInput);
     await t.test("ordinary member leaders post immediately visible external listings without faculty approval", async () => {
@@ -168,6 +169,7 @@ test("Step 5: tenant-private recruitment, roles, atomic decisions and external l
       await db.delete(teamsTable).where(inArray(teamsTable.institutionId, campusIds));
       await db.delete(eventsTable).where(inArray(eventsTable.institutionId, campusIds));
       await db.delete(membersTable).where(inArray(membersTable.institutionId, campusIds));
+      await clearFixtureVenues(campusIds);
       await db.delete(institutionsTable).where(inArray(institutionsTable.id, campusIds));
     }
     await pool.end();

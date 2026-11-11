@@ -8,6 +8,7 @@ import {
   getListNotificationsQueryKey,
   useSetNotificationRead,
   useMarkAllNotificationsRead,
+  useRespondContactInvitation,
 } from '@workspace/api-client-react';
 import type { Notification } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
@@ -17,6 +18,9 @@ const KIND_LABEL: Record<Notification['kind'], string> = {
   event_status: 'EVENT STATUS',
   team_join_request: 'JOIN REQUEST',
   team_application_accepted: 'ACCEPTED',
+  external_team_created: 'EXTERNAL EVENT',
+  poc_invitation: 'CONTACT INVITE',
+  poc_response: 'CONTACT REPLY',
 };
 
 const PAGE = 12;
@@ -33,6 +37,8 @@ export function NotificationBell() {
   });
   const setRead = useSetNotificationRead();
   const markAll = useMarkAllNotificationsRead();
+  const respond = useRespondContactInvitation();
+  const [respondingId, setRespondingId] = useState<number | null>(null);
   const [pendingIds, setPendingIds] = useState<number[]>([]);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -63,6 +69,25 @@ export function NotificationBell() {
       fail(errMessage(e, 'Could not update notification.'));
     } finally {
       setPendingIds((p) => p.filter((x) => x !== id));
+    }
+  };
+
+  const answer = async (n: Notification, decision: 'accepted' | 'declined') => {
+    if (n.invitationId == null || respondingId != null) return;
+    setActionError(null);
+    setRespondingId(n.id);
+    try {
+      await respond.mutateAsync({ id: n.invitationId, data: { decision } });
+      qc.setQueryData<Notification[]>(key, (old) => old?.map((o) => (o.id === n.id ? { ...o, invitationStatus: decision, isRead: true } : o)));
+      qc.invalidateQueries({ queryKey: key });
+      // Event detail pages show accepted contacts; refresh any cached event.
+      qc.invalidateQueries({ predicate: (q) => typeof q.queryKey[0] === 'string' && (q.queryKey[0] as string).startsWith('/api/events') });
+      toast({ title: decision === 'accepted' ? 'You are now a point of contact' : 'Invitation declined', description: decision === 'accepted' ? 'Your name appears on the event. This grants no organiser rights.' : undefined });
+    } catch (e) {
+      fail(errMessage(e, 'Could not respond to the invitation.'));
+      qc.invalidateQueries({ queryKey: key });
+    } finally {
+      setRespondingId(null);
     }
   };
 
@@ -123,7 +148,7 @@ export function NotificationBell() {
               <div className="p-6" data-testid="text-notif-empty">
                 <div className="mono text-[11px] text-[#ff3b00] tracking-[0.1em]">NO SIGNALS</div>
                 <p className="text-[15px] font-bold tracking-tight mt-2">Nothing yet.</p>
-                <p className="text-[13px] text-[#52524e] mt-1">Event review decisions and team requests will appear here.</p>
+                <p className="text-[13px] text-[#52524e] mt-1">Event review decisions, team requests and contact invitations will appear here.</p>
               </div>
             )}
             {visible.map((n) => {
@@ -140,6 +165,24 @@ export function NotificationBell() {
                     <div className={`text-[14px] mt-1 leading-snug ${n.isRead ? 'font-medium' : 'font-bold'}`}>{n.title}</div>
                     <div className="text-[13px] text-[#3a3a37] mt-0.5 line-clamp-2">{n.body}</div>
                   </Link>
+                  {n.kind === 'poc_invitation' && n.invitationId != null && (
+                    <div className="px-4 pt-1 flex flex-wrap items-center gap-2" data-testid={`panel-invitation-${n.id}`}>
+                      {n.invitationStatus === 'pending' ? (
+                        <>
+                          <button type="button" onClick={() => answer(n, 'accepted')} disabled={respondingId != null}
+                            className="mono text-[10px] tracking-[0.08em] px-3 h-7 bg-[#008a4b] text-white border border-[#008a4b] hover:bg-[#111] hover:border-[#111] snap disabled:opacity-40" data-testid={`button-accept-invitation-${n.id}`}>
+                            {respondingId === n.id ? 'SAVING' : 'ACCEPT'}
+                          </button>
+                          <button type="button" onClick={() => answer(n, 'declined')} disabled={respondingId != null}
+                            className="mono text-[10px] tracking-[0.08em] px-3 h-7 border border-[#d9232e] text-[#d9232e] hover:bg-[#d9232e] hover:text-white snap disabled:opacity-40" data-testid={`button-decline-invitation-${n.id}`}>
+                            DECLINE
+                          </button>
+                        </>
+                      ) : n.invitationStatus ? (
+                        <span className={`mono text-[10px] tracking-[0.08em] px-2 h-6 inline-flex items-center uppercase ${n.invitationStatus === 'accepted' ? 'bg-[#008a4b] text-white' : 'bg-[#111] text-[#f6f5f0]'}`} data-testid={`status-invitation-${n.id}`}>{n.invitationStatus}</span>
+                      ) : null}
+                    </div>
+                  )}
                   <div className="px-4 pb-3 pt-1">
                     <button type="button" onClick={() => apply(n.id, !n.isRead)} disabled={busy}
                       aria-label={n.isRead ? `Mark "${n.title}" as unread` : `Mark "${n.title}" as read`}

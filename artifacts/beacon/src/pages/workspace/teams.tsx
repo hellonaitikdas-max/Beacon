@@ -22,7 +22,7 @@ export function TeamList({ teams, meId, index, label, empty }: { teams: Recruitm
 }
 
 export default function Teams({ me }: { me: Member }) {
-  useTitle('Teams');
+  useTitle('My teams');
   const [creating, setCreating] = useState(false);
   const q = useListTeams({ query: { queryKey: getListTeamsQueryKey(), refetchInterval: 15000 } });
   const internal = useMemo(() => (q.data ?? []).filter((t) => !t.externalEvent), [q.data]);
@@ -31,12 +31,13 @@ export default function Teams({ me }: { me: Member }) {
 
   return (
     <>
-      <PageHead index="05" eyebrow="Team formation matrix" title="Teams">
+      <PageHead index="05" eyebrow="Teams live inside each team event" title="My teams">
         <div className="flex flex-wrap gap-3">
-          <Link href="/workspace/external-events" className="btn btn-line btn-sm" data-testid="link-external-board">External board <ArrowRight size={14} /></Link>
+          <Link href="/workspace/discover" className="btn btn-line btn-sm" data-testid="link-discover-events">Browse team events <ArrowRight size={14} /></Link>
           <button className="btn btn-signal btn-sm" onClick={() => setCreating((v) => !v)} data-testid="button-toggle-create-team"><Plus size={14} /> New team</button>
         </div>
       </PageHead>
+      <p className="px-5 md:px-10 py-3 border-b border-[#d8d6d0] bg-white text-[13.5px] text-[#52524e]">Open a team event to see all of its teams, recruit, and register. This page gathers the campus teams you lead or belong to.</p>
       {creating && <CreateTeamForm kind="internal" onClose={() => setCreating(false)} />}
       {q.isLoading ? <SkeletonRows rows={4} /> : q.error ? <div className="p-5 md:p-10"><ErrorPanel message={errMessage(q.error)} onRetry={() => q.refetch()} /></div>
         : internal.length === 0 ? (

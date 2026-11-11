@@ -13,10 +13,10 @@ export function TravelGate() {
   return (
     <div className="px-5 md:px-10 py-14">
       <div className="max-w-xl border border-[#111] bg-white" data-testid="panel-travel-restricted">
-        <div className="bg-[#e5a000] mono text-[11px] tracking-[0.1em] px-4 py-2 flex items-center gap-2"><Lock size={12} /> RESTRICTED / CODE-ADMITTED MEMBERS</div>
+        <div className="bg-[#e5a000] mono text-[11px] tracking-[0.1em] px-4 py-2 flex items-center gap-2"><Lock size={12} /> RESTRICTED / CODE-ADMITTED MEMBERS + ADMINS</div>
         <div className="p-6">
-          <p className="text-[20px] font-bold tracking-tight">Travel is open to members admitted with a join code.</p>
-          <p className="text-[15px] text-[#3a3a37] mt-2">Your membership was created without an invite code (for example, as a founding admin), so the travel board stays closed to you. This keeps trip details inside the verified campus roster. Your role does not change this.</p>
+          <p className="text-[20px] font-bold tracking-tight">Travel is open to code-admitted members and admins.</p>
+          <p className="text-[15px] text-[#3a3a37] mt-2">Your membership was created without an invite code and you are not an admin, so the travel board stays closed to you. This keeps trip details inside the verified campus roster.</p>
           <Link href="/workspace" className="btn btn-line btn-sm mt-5" data-testid="link-travel-back-overview">Back to overview</Link>
         </div>
       </div>

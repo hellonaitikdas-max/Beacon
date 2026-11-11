@@ -7,7 +7,8 @@ import {
   savedEventsTable, teamsTable, notificationsTable, externalEventsTable, type Member,
 } from "@workspace/db";
 import type { EventInput } from "@workspace/api-zod";
-import { submitEvent, decideEvent, reviseEvent, findEvent } from "./events";
+import { decideEvent, findEvent } from "./events";
+import { submitFixtureEvent as submitEvent, reviseFixtureEvent as reviseEvent, clearFixtureVenues } from "./managed-event-fixtures";
 import { setEventSaved } from "./saved-events";
 import { registerEvent } from "./registrations";
 import { createRecruitmentTeam } from "./teams";
@@ -152,12 +153,12 @@ test("Step 8: durable private alerts and genuine eligible local opportunities", 
       const foreignEvent = await approved("Foreign React workshop", {}, foreign, foreign);
       const external = await createRecruitmentTeam(leader, {
         name: "Outside builders", description: "", eventId: null,
-        externalEvent: { eventName: "External hackathon", eventDate: day, externalLink: "https://example.invalid/hackathon" },
+        externalEvent: { eventName: "External hackathon", eventDate: day, externalLink: "https://example.invalid/hackathon", description: "An external hackathon fixture.", location: "Convention centre" },
         positions: [{ roleTitle: "React developer", skillsRequired: "TypeScript", spotsTotal: 1 }],
       });
       const foreignExternal = await createRecruitmentTeam(foreign, {
         name: "Foreign builders", description: "", eventId: null,
-        externalEvent: { eventName: "Foreign hackathon", eventDate: day, externalLink: "https://example.invalid/foreign" },
+        externalEvent: { eventName: "Foreign hackathon", eventDate: day, externalLink: "https://example.invalid/foreign", description: "Another campus fixture.", location: "Other centre" },
         positions: [{ roleTitle: "React developer", skillsRequired: "", spotsTotal: 1 }],
       });
       const freshTeam = await createRecruitmentTeam(organiser, {
@@ -203,7 +204,7 @@ test("Step 8: durable private alerts and genuine eligible local opportunities", 
       await setEventSaved(other, source.id, true);
       const external = await createRecruitmentTeam(leader, {
         name: "Category match team", description: "", eventId: null,
-        externalEvent: { eventName: "Campus-linked Hackathon", eventDate: day, externalLink: "https://example.invalid/category-hackathon" },
+        externalEvent: { eventName: "Campus-linked Hackathon", eventDate: day, externalLink: "https://example.invalid/category-hackathon", description: "An external hackathon fixture.", location: "Convention centre" },
         positions: [{ roleTitle: "Team contributor", skillsRequired: "", spotsTotal: 1 }],
       });
       const href = `/workspace/teams/${external.id}`;
@@ -221,6 +222,7 @@ test("Step 8: durable private alerts and genuine eligible local opportunities", 
       await db.delete(teamsTable).where(inArray(teamsTable.institutionId, tenants));
       await db.delete(eventsTable).where(inArray(eventsTable.institutionId, tenants));
       await db.delete(membersTable).where(inArray(membersTable.institutionId, tenants));
+      await clearFixtureVenues(tenants);
       await db.delete(institutionsTable).where(inArray(institutionsTable.id, tenants));
     }
     await pool.end();

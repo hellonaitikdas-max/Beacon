@@ -5,7 +5,7 @@ import { useDeleteRecruitmentTeam, useUpdateRecruitmentTeam } from '@workspace/a
 import type { RecruitmentTeam } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
 import { errMessage } from '@/lib/beacon';
-import { invalidateTeams, validateDetails, validateExternal, type ExternalDraft } from '@/lib/teams';
+import { externalInput, invalidateExternalBoard, invalidateTeams, validateDetails, validateExternal, type ExternalDraft } from '@/lib/teams';
 import { FormError } from '@/components/teams/team-bits';
 
 export function TeamSettings({ team, onDone }: { team: RecruitmentTeam; onDone: () => void }) {
@@ -16,7 +16,7 @@ export function TeamSettings({ team, onDone }: { team: RecruitmentTeam; onDone: 
   const del = useDeleteRecruitmentTeam();
   const [name, setName] = useState(team.name);
   const [description, setDescription] = useState(team.description);
-  const [ext, setExt] = useState<ExternalDraft | null>(team.externalEvent ? { ...team.externalEvent } : null);
+  const [ext, setExt] = useState<ExternalDraft | null>(team.externalEvent ? { ...team.externalEvent, description: team.externalEvent.description ?? '', location: team.externalEvent.location ?? '' } : null);
   const [error, setError] = useState<string | null>(null);
 
   const save = () => {
@@ -24,15 +24,15 @@ export function TeamSettings({ team, onDone }: { team: RecruitmentTeam; onDone: 
     const d = validateDetails(name, description);
     if (d) return setError(d);
     if (ext) { const x = validateExternal(ext); if (x) return setError(x); }
-    update.mutate({ id: team.id, data: { name: name.trim(), description: description.trim(), externalEvent: ext ? { eventName: ext.eventName.trim(), eventDate: ext.eventDate, externalLink: ext.externalLink.trim() } : null } }, {
-      onSuccess: () => { invalidateTeams(qc, team.id, team.eventId); toast({ title: 'Team updated' }); onDone(); },
+    update.mutate({ id: team.id, data: { name: name.trim(), description: description.trim(), externalEvent: ext ? externalInput(ext) : null } }, {
+      onSuccess: () => { invalidateTeams(qc, team.id, team.eventId); invalidateExternalBoard(qc); toast({ title: 'Team updated' }); onDone(); },
       onError: (e) => setError(errMessage(e, 'Could not save. Your edits are kept.')),
     });
   };
   const remove = () => {
     if (!window.confirm(`Delete ${team.name}? Members and requests are removed. This cannot be undone.`)) return;
     del.mutate({ id: team.id }, {
-      onSuccess: () => { invalidateTeams(qc, undefined, team.eventId); qc.removeQueries({ queryKey: [`/api/teams/${team.id}`] }); toast({ title: 'Team deleted' }); setLocation(team.externalEvent ? '/workspace/external-events' : '/workspace/teams'); },
+      onSuccess: () => { invalidateTeams(qc, undefined, team.eventId); qc.removeQueries({ queryKey: [`/api/teams/${team.id}`] }); toast({ title: 'Team deleted' }); setLocation(team.externalEvent ? '/workspace/external-events' : team.eventId ? `/workspace/events/${team.eventId}` : '/workspace/teams'); },
       onError: (e) => setError(errMessage(e, 'Could not delete. A team registered for its event cannot be deleted.')),
     });
   };
@@ -52,7 +52,11 @@ export function TeamSettings({ team, onDone }: { team: RecruitmentTeam; onDone: 
             <input id="ts-xd" type="date" className="field mono text-[13px]" value={ext.eventDate} onChange={(e) => setExt({ ...ext, eventDate: e.target.value })} data-testid="input-edit-external-date" /></div>
           <div className="md:col-span-4"><label htmlFor="ts-xl" className="eyebrow block mb-2">Official link</label>
             <input id="ts-xl" className="field mono text-[13px]" maxLength={2000} value={ext.externalLink} onChange={(e) => setExt({ ...ext, externalLink: e.target.value })} data-testid="input-edit-external-link" /></div>
-          <p className="md:col-span-12 text-[13px] text-[#52524e]">Changing the official link or event date removes this team's links to old travel routes. The trips and other teams' links remain.</p>
+          <div className="md:col-span-8"><label htmlFor="ts-xloc" className="eyebrow block mb-2">Location / destination</label>
+            <input id="ts-xloc" className="field" maxLength={300} value={ext.location} onChange={(e) => setExt({ ...ext, location: e.target.value })} data-testid="input-edit-external-location" /></div>
+          <div className="md:col-span-12"><label htmlFor="ts-xdesc" className="eyebrow block mb-2">Event description</label>
+            <textarea id="ts-xdesc" className="field" rows={3} maxLength={5000} value={ext.description} onChange={(e) => setExt({ ...ext, description: e.target.value })} data-testid="input-edit-external-description" /></div>
+          <p className="md:col-span-12 text-[13px] text-[#52524e]">Teams sharing an official link are grouped as one event; the details must match that edition or the server will ask you to resolve the mismatch. Changing the official link or event date removes this team's links to old travel routes. The trips and other teams' links remain.</p>
         </>}
         <div className="md:col-span-12"><FormError msg={error} /></div>
         <div className="md:col-span-12 flex flex-wrap gap-3">

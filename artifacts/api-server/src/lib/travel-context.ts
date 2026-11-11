@@ -7,14 +7,15 @@ import type { TeamTx } from "./teams";
 import { externalTravelKey } from "./travel-utils";
 import { validCalendarDate } from "./events";
 
-/** Admission provenance, not today's invite activity or the member's role. */
+/** Admins are explicitly exempt; other roles require original invite admission. */
 export async function assertTravelAccess(actor: Member) {
+  if (actor.role === "admin") return;
   const [admission] = await db.select({ id: membersTable.id }).from(membersTable)
     .innerJoin(inviteCodesTable, and(
       eq(inviteCodesTable.id, membersTable.joinedViaCodeId),
       eq(inviteCodesTable.institutionId, membersTable.institutionId),
     )).where(and(eq(membersTable.id, actor.id), eq(membersTable.institutionId, actor.institutionId)));
-  if (!admission) throw new HttpError(403, "Travel is restricted to members admitted through an institutional invite code. Founding administrators do not receive an automatic exemption.");
+  if (!admission) throw new HttpError(403, "Travel requires institutional invite admission or an administrator role.");
 }
 
 export const routeEventKey = (route: TravelRouteRecord) => route.eventId === null ? route.externalEventKey : `internal:${route.eventId}`;

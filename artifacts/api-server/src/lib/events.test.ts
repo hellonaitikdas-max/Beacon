@@ -4,7 +4,8 @@ import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, pool, institutionsTable, membersTable, eventsTable, savedEventsTable, type Member } from "@workspace/db";
 import type { EventInput } from "@workspace/api-zod";
-import { discoverEvents, savedEvents, ownEvents, reviewQueue, findEvent, submitEvent, reviseEvent, decideEvent, eventSummary, validateEventDraft, validCalendarDate } from "./events";
+import { discoverEvents, savedEvents, ownEvents, reviewQueue, findEvent, decideEvent, eventSummary, validateEventDraft, validCalendarDate } from "./events";
+import { submitFixtureEvent as submitEvent, reviseFixtureEvent as reviseEvent, clearFixtureVenues } from "./managed-event-fixtures";
 import { setEventSaved } from "./saved-events";
 import { HttpError } from "./tenant";
 
@@ -177,6 +178,7 @@ test("Beacon events: lifecycle, tenant isolation and persistent bookmarks", asyn
     if (tenantIds.length) {
       await db.delete(eventsTable).where(inArray(eventsTable.institutionId, tenantIds));
       await db.delete(membersTable).where(inArray(membersTable.institutionId, tenantIds));
+      await clearFixtureVenues(tenantIds);
       await db.delete(institutionsTable).where(inArray(institutionsTable.id, tenantIds));
     }
     await pool.end();

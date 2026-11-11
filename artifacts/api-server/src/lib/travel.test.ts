@@ -12,7 +12,8 @@ import { getTravelRoute, listTravelRoutes } from "./travel-reads";
 import { travelOptions } from "./travel-context";
 import { externalTravelKey, normalizeDestination, validateTravelDraft } from "./travel-utils";
 import { createRecruitmentTeam, updateRecruitmentTeam, deleteRecruitmentTeam } from "./teams";
-import { submitEvent, decideEvent, reviseEvent } from "./events";
+import { decideEvent } from "./events";
+import { submitFixtureEvent as submitEvent, reviseFixtureEvent as reviseEvent, clearFixtureVenues } from "./managed-event-fixtures";
 import { registerEvent, myRegistrations } from "./registrations";
 import { HttpError } from "./tenant";
 
@@ -55,12 +56,14 @@ test("Verified travel: code admission, tenant privacy, route matching, ownership
     });
     let route = await createTravelRoute(owner, trip);
 
-    await t.test("founding admins have no bypass on any read or write; invite revocation does not undo valid admission", async () => {
+    await t.test("founding admins can use travel but cannot manage another member's route; invite revocation preserves admission", async () => {
+      await travelOptions(founder);
+      assert.equal((await getTravelRoute(founder, route.id)).id, route.id);
+      const ownRoute = await createTravelRoute(founder, trip);
+      await deleteTravelRoute(founder, ownRoute.id, ownRoute.version);
       const denied = [
-        () => travelOptions(founder), () => listTravelRoutes(founder), () => getTravelRoute(founder, route.id),
-        () => createTravelRoute(founder, trip), () => updateTravelRoute(founder, route.id, trip, route.version),
-        () => deleteTravelRoute(founder, route.id, route.version), () => setTravelTeam(founder, route.id, 1, true),
-        () => setTravelTeam(founder, route.id, 1, false),
+        () => updateTravelRoute(founder, route.id, trip, route.version),
+        () => deleteTravelRoute(founder, route.id, route.version),
       ];
       for (const call of denied) await assert.rejects(call(), status(403));
       await db.update(inviteCodesTable).set({ isActive: false, usedCount: 10 }).where(eq(inviteCodesTable.id, codes[0]!.id));
@@ -180,7 +183,7 @@ test("Verified travel: code admission, tenant privacy, route matching, ownership
     });
     await t.test("external teams share canonical URL/date identity and changing one team's event safely unlinks only that team", async () => {
       const externalInput = { name: "External travel team", description: "", eventId: null,
-        externalEvent: { eventName: "Outside conference", eventDate: date, externalLink: "https://example.org/conference/?b=2&a=1#first" },
+        externalEvent: { eventName: "Outside conference", eventDate: date, externalLink: "https://example.org/conference/?b=2&a=1#first", description: "An outside conference fixture.", location: "Conference centre" },
         positions: [{ roleTitle: "Developer", skillsRequired: "", spotsTotal: 1 }] };
       const first = await createRecruitmentTeam(owner, externalInput);
       const second = await createRecruitmentTeam(leader2, { ...externalInput,
@@ -192,7 +195,9 @@ test("Verified travel: code admission, tenant privacy, route matching, ownership
       await setTravelTeam(owner, external.id, first.id, true);
       external = await setTravelTeam(leader2, external.id, second.id, true);
       assert.equal(external.linkedTeams.length, 2);
-      await updateRecruitmentTeam(owner, first.id, { ...externalInput, externalEvent: { ...externalInput.externalEvent, eventDate: nextDate } });
+      await updateRecruitmentTeam(owner, first.id, { ...externalInput, externalEvent: {
+        ...externalInput.externalEvent, eventDate: nextDate, externalLink: "https://example.org/conference/next-edition",
+      } });
       external = await getTravelRoute(peer, external.id);
       assert.deepEqual(external.linkedTeams.map((team) => team.id), [second.id]);
       assert.equal(external.event?.key, key);
@@ -229,6 +234,7 @@ test("Verified travel: code admission, tenant privacy, route matching, ownership
       await db.delete(eventsTable).where(inArray(eventsTable.institutionId, campuses));
       await db.delete(membersTable).where(inArray(membersTable.institutionId, campuses));
       await db.delete(inviteCodesTable).where(inArray(inviteCodesTable.institutionId, campuses));
+      await clearFixtureVenues(campuses);
       await db.delete(institutionsTable).where(inArray(institutionsTable.id, campuses));
     }
     await pool.end();

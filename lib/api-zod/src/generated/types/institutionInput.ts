@@ -8,6 +8,13 @@
 
 export interface InstitutionInput {
   /**
+     * @minItems 1
+     * @maxItems 1000
+     * @items.minLength 2
+     * @items.maxLength 120
+     */
+  venues?: string[];
+  /**
      * @minLength 2
      * @maxLength 150
      */

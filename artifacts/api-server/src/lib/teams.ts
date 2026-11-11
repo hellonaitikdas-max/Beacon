@@ -7,6 +7,7 @@ import type { RecruitmentTeamInput, TeamDetailsInput, TeamPositionInput } from "
 import { HttpError } from "./tenant";
 import { campusToday, recruitmentTeam } from "./team-reads";
 import { externalTravelKey } from "./travel-utils";
+import { lockExternalBoard, checkExternalDetails, notifyExternalTeams } from "./external-board";
 
 export type TeamTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -51,7 +52,8 @@ function details(input: TeamDetailsInput) {
   let url: URL;
   try { url = new URL(ext.externalLink); } catch { throw new HttpError(400, "Enter an official http or https event link."); }
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) throw new HttpError(400, "Enter an official http or https event link without credentials.");
-  return { name, description, externalEvent: { eventName, eventDate: ext.eventDate, externalLink: url.href } };
+  return { name, description, externalEvent: { eventName, eventDate: ext.eventDate, externalLink: url.href,
+    description: (ext.description ?? "").trim(), location: (ext.location ?? "").trim() } };
 }
 
 function positionData(input: TeamPositionInput) {
@@ -63,9 +65,16 @@ function positionData(input: TeamPositionInput) {
 export async function createRecruitmentTeam(actor: Member, input: RecruitmentTeamInput) {
   const value = details(input);
   if ((input.eventId === null) !== Boolean(value.externalEvent)) throw new HttpError(400, "Choose either an internal event or external event details, not both.");
+  if (value.externalEvent && (value.externalEvent.description.length < 10 || value.externalEvent.location.length < 2)) {
+    throw new HttpError(400, "Add the external event description (at least 10 characters) and location or destination before creating its team.");
+  }
   if (value.externalEvent && input.positions.length === 0) throw new HttpError(400, "An external listing needs at least one open role.");
   const positions = input.positions.map(positionData);
   const id = await db.transaction(async (tx) => {
+    if (value.externalEvent) {
+      await lockExternalBoard(tx, actor.institutionId);
+      await checkExternalDetails(tx, actor.institutionId, value.externalEvent);
+    }
     let capacity = 100;
     if (input.eventId !== null) {
       const [event] = await tx.select().from(eventsTable).where(and(
@@ -89,6 +98,7 @@ export async function createRecruitmentTeam(actor: Member, input: RecruitmentTea
     if (positions.length) await tx.insert(teamPositionsTable).values(positions.map((p) => ({
       ...p, institutionId: actor.institutionId, teamId: team.id,
     })));
+    if (value.externalEvent) await notifyExternalTeams(tx, actor, team.id, value.externalEvent);
     return team.id;
   });
   return recruitmentTeam(actor, id);
@@ -97,6 +107,10 @@ export async function createRecruitmentTeam(actor: Member, input: RecruitmentTea
 export async function updateRecruitmentTeam(actor: Member, id: number, input: TeamDetailsInput) {
   const value = details(input);
   await db.transaction(async (tx) => {
+    if (value.externalEvent) {
+      await lockExternalBoard(tx, actor.institutionId);
+      await checkExternalDetails(tx, actor.institutionId, value.externalEvent, id);
+    }
     const team = await lockTeam(tx, actor, id, true);
     if ((team.eventId === null) !== Boolean(value.externalEvent)) throw new HttpError(400, "A team's internal or external event type cannot be changed.");
     await tx.update(teamsTable).set({ name: value.name, description: value.description }).where(and(eq(teamsTable.id, id), eq(teamsTable.institutionId, actor.institutionId)));

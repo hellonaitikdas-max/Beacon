@@ -40,7 +40,7 @@ export default function MyRegistrations() {
                     {live
                       ? <Link href={`/workspace/events/${r.eventId}`} className="text-[18px] font-bold tracking-[-0.02em] hover:text-[#ff3b00] snap break-words" data-testid={`link-registration-event-${r.id}`}>{r.eventTitle}</Link>
                       : <span className="text-[18px] font-bold tracking-[-0.02em] break-words">{r.eventTitle}</span>}
-                    <div className="mono text-[11px] text-[#52524e] mt-1">REGISTERED {fmtTimestampIST(r.registeredAt)}{r.teamName ? ` / TEAM ${r.teamName.toUpperCase()} (LEADER ONLY)` : ' / INDIVIDUAL'}</div>
+                    <div className="mono text-[11px] text-[#52524e] mt-1">REGISTERED {fmtTimestampIST(r.registeredAt)}{r.participationType === 'volunteer' ? ' / VOLUNTEER' : r.teamName ? ` / TEAM ${r.teamName.toUpperCase()} (LEADER ONLY)` : ' / INDIVIDUAL'}</div>
                     {!live && <p className="text-[13.5px] text-[#3a3a37] mt-2">This event is no longer approved, so its page is hidden. Your receipt is kept.</p>}
                   </div>
                   <div className="px-5 pb-4 md:py-4 flex items-center gap-2 md:border-l border-[#d8d6d0]">

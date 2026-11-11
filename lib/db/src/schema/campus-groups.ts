@@ -3,9 +3,11 @@ import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { institutionsTable } from "./institutions";
 import { membersTable } from "./members";
+import { directorySectionsTable } from "./directory-sections";
 
 export const campusGroupsTable = pgTable("campus_groups", {
   id: serial("id").primaryKey(),
+  sectionId: integer("section_id"),
   institutionId: integer("institution_id").notNull().references(() => institutionsTable.id),
   submittedBy: integer("submitted_by").notNull(),
   name: text("name").notNull(),
@@ -17,6 +19,7 @@ export const campusGroupsTable = pgTable("campus_groups", {
   reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
+  foreignKey({ name: "group_section_tenant_fk", columns: [t.sectionId, t.institutionId], foreignColumns: [directorySectionsTable.id, directorySectionsTable.institutionId] }),
   index("campus_groups_tenant_status_idx").on(t.institutionId, t.status),
   foreignKey({ name: "campus_group_submitter_tenant_fk", columns: [t.submittedBy, t.institutionId], foreignColumns: [membersTable.id, membersTable.institutionId] }),
   foreignKey({ name: "campus_group_reviewer_tenant_fk", columns: [t.reviewedBy, t.institutionId], foreignColumns: [membersTable.id, membersTable.institutionId] }),

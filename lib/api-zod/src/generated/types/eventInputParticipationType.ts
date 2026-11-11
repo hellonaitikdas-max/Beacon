@@ -12,4 +12,5 @@ export type EventInputParticipationType = typeof EventInputParticipationType[key
 export const EventInputParticipationType = {
   individual: 'individual',
   team: 'team',
+  volunteer: 'volunteer',
 } as const;

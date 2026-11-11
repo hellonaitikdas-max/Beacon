@@ -1,8 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query';
 import {
-  getGetEventRegistrationQueryKey, getGetRecruitmentTeamQueryKey, getListMyTeamApplicationsQueryKey, getListTeamsQueryKey,
+  getGetEventRegistrationQueryKey, getGetRecruitmentTeamQueryKey, getListMyTeamApplicationsQueryKey, getListTeamsQueryKey, getListExternalBoardQueryKey,
 } from '@workspace/api-client-react';
-import type { TeamPositionInput } from '@workspace/api-client-react';
+import type { ExternalEventInput, TeamPositionInput } from '@workspace/api-client-react';
 
 export const EXTERNAL_LABEL = 'EXTERNAL — NOT FACULTY APPROVED';
 
@@ -17,6 +17,7 @@ export function teamSizeIssue(size: number, minimum: number | null, maximum: num
 
 export function invalidateTeams(qc: QueryClient, teamId?: number, eventId?: number | null) {
   qc.invalidateQueries({ queryKey: getListTeamsQueryKey() });
+  qc.invalidateQueries({ queryKey: getListExternalBoardQueryKey() });
   qc.invalidateQueries({ queryKey: getListMyTeamApplicationsQueryKey() });
   if (teamId) qc.invalidateQueries({ queryKey: getGetRecruitmentTeamQueryKey(teamId) });
   if (eventId) qc.invalidateQueries({ queryKey: getGetEventRegistrationQueryKey(eventId) });
@@ -42,7 +43,17 @@ export function validatePosition(p: PositionDraft): { error: string | null; inpu
   return { error: null, input: { roleTitle, skillsRequired, spotsTotal: n } };
 }
 
-export type ExternalDraft = { eventName: string; eventDate: string; externalLink: string };
+export type ExternalDraft = { eventName: string; eventDate: string; externalLink: string; description: string; location: string };
+export const EMPTY_EXTERNAL: ExternalDraft = { eventName: '', eventDate: '', externalLink: '', description: '', location: '' };
+
+export function externalInput(x: ExternalDraft): ExternalEventInput {
+  return { eventName: x.eventName.trim(), eventDate: x.eventDate, externalLink: x.externalLink.trim(), description: x.description.trim(), location: x.location.trim() };
+}
+
+export function invalidateExternalBoard(qc: QueryClient) {
+  qc.invalidateQueries({ queryKey: getListExternalBoardQueryKey() });
+  qc.invalidateQueries({ queryKey: getListTeamsQueryKey() });
+}
 
 export function validateExternal(x: ExternalDraft): string | null {
   const n = x.eventName.trim();
@@ -50,6 +61,10 @@ export function validateExternal(x: ExternalDraft): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(x.eventDate)) return 'Set the external event date.';
   const l = x.externalLink.trim();
   if (l.length < 8 || l.length > 2000 || !safeHref(l)) return 'Official link must be a full http(s) URL.';
+  const d = x.description.trim();
+  if (d.length < 10 || d.length > 5000) return 'Describe the external event in 10 to 5000 characters.';
+  const loc = x.location.trim();
+  if (loc.length < 2 || loc.length > 300) return 'Location or destination must be 2 to 300 characters.';
   return null;
 }
 
