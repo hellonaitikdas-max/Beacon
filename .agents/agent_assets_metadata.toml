@@ -42,3 +42,17 @@ mtime_ms = 1794417295628
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/9aa58142-33a6-4d25-a8c6-948bfb875d06/0140a5ee-2bff-40ce-a274-7bcd17a9c7f6"
 storage_version_token = "1794417435850341"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "gfQaie7WyrhbV0-6_jdBh"
+uri = "file://generated-artifacts/beacon-signal-b-review/beacon-signal-b-review-sheet.png"
+type = "image"
+title = "Beacon — Signal B concept"
+description = "Review-only alternative: a bold B monogram with a diagonal signal cut, shown as a logo, app icon, and in light/dark treatments. The website has not been changed."
+logical_id = "ad805917-59f1-4d5d-ae2a-b2cb4a790562"
+content_hash = "sha256:8a0b134812316a0eba566ed122fdae4fb714f5611c82654ff85182a513afd61e"
+size = 401233
+mtime_ms = 1794418276496
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/ad805917-59f1-4d5d-ae2a-b2cb4a790562/7d357dfa-186b-4a2f-a966-c3d14ab73450"
+storage_version_token = "1794418320851216"
+content_type = "image/png"

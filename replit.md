@@ -5,7 +5,7 @@ Beacon is a private institutional community and opportunity platform, replacing 
 ## Product source of truth and scope
 
 - The uploaded PRD `attached_assets/beacon_prd_1794330302231.txt` defines the ordered build roadmap and exact visual requirements.
-- The user selected **Beacon Tower** as the app's logo/icon direction: a geometric beacon tower with outward light beams, retaining Beacon's orange, black and warm-white identity. Keep the app mark, auth logo and favicons consistent with that approved identity.
+- The installed **Beacon Tower** identity uses a geometric tower with outward light beams and Beacon's orange, black and warm-white palette. **Logo revisions must be shown in chat first and explicitly approved before changing the website, auth logo or favicons.** The user requested this review gate when exploring a different logo; a proposed concept is not approval to implement it.
 - `attached_assets/Beacon_Project_Overview_v3_1794330377539.pdf` describes the broader product vision.
 - Build **only the step explicitly requested**. Steps 1–8 are now in scope, including in-app notifications and personalized local opportunity matching. The user explicitly approved **local matching**, not AI-provider usage. Do not enable AI, email, push or WhatsApp messaging without separate approval.
 - Do not scaffold UI, routes or tables for future steps. Marketing explanations on the landing page do not imply later modules are implemented.
