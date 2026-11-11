@@ -56,3 +56,17 @@ mtime_ms = 1794418276496
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/ad805917-59f1-4d5d-ae2a-b2cb4a790562/7d357dfa-186b-4a2f-a966-c3d14ab73450"
 storage_version_token = "1794418320851216"
 content_type = "image/png"
+
+[[outputs]]
+id = "A_U4ehxmV6BOkb8CHsIsD"
+uri = "file://generated-artifacts/beacon-gather-review/beacon-gather-review-sheet.png"
+type = "image"
+title = "Beacon — Gather logo concept"
+description = "A different direction: three connected ribbons forming a shared centre. Includes the Beacon wordmark, app icon, monochrome and light/dark previews. Review only; the website is unchanged."
+logical_id = "66aba242-84f3-4324-835d-89ea138d8702"
+content_hash = "sha256:b58ba6849a753161485fcce4ed5f8520d3835fe1a225c4c0793a62092158b088"
+size = 554756
+mtime_ms = 1794418517483
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/66aba242-84f3-4324-835d-89ea138d8702/8eac518b-f355-431e-bd0c-7275356bea0b"
+storage_version_token = "1794418562562934"
+content_type = "image/png"
