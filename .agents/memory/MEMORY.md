@@ -3,3 +3,4 @@
 - [Editing snapshots](editing-snapshots.md) — refresh on editor entry before freezing a draft; cached detail data can hide newer faculty feedback.
 - [GitHub upload access](github-upload-access.md) — an attached connector can lack usable credentials; an existing CLI sign-in may be an alternative after account confirmation.
 - [OpenAPI deletion parameters](openapi-delete-parameters.md) — path and query parameters can collide in generated type exports; keep optimistic deletion versions in a dedicated body.
+- [Participation policy](participation-policy.md) — Volunteer is a separate participation type; admins may use Travel without invite admission.
