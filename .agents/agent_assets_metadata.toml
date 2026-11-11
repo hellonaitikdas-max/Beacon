@@ -154,3 +154,45 @@ mtime_ms = 1794419484815
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/07c35085-6a96-4ade-8bb4-7d8ddc6c168b/a05f51da-bb58-45f1-aa06-f193fa3568f5"
 storage_version_token = "1794419529214518"
 content_type = "image/png"
+
+[[outputs]]
+id = "R1ynmTHksVyX8tW6edF3T"
+uri = "file://generated-artifacts/beacon-campus-refinement/review-sheet.png"
+type = "image"
+title = "Beacon — campus-focused icon refinement"
+description = "A subtle update to the original icon: a round member-like dot and gently softened bar corners, with the original layout and colors preserved. Preview only; website unchanged."
+logical_id = "f7c73772-b2c2-43be-bf13-6bcd5e184f22"
+content_hash = "sha256:8c39364e624ced5110964e3337eca30539861998ea3e8a43d41fd993aac2bda0"
+size = 437997
+mtime_ms = 1794419787475
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/f7c73772-b2c2-43be-bf13-6bcd5e184f22/e8287c20-c79f-4c03-b38d-91e27f9967f9"
+storage_version_token = "1794419800634578"
+content_type = "image/png"
+
+[[outputs]]
+id = "aXmkzTeFIWe_BYaQzxveq"
+uri = "file://generated-artifacts/beacon-campus-refinement/refined-icon.svg"
+type = "image"
+title = "Campus refinement — SVG icon"
+description = "Scalable vector of the proposed campus-community refinement."
+logical_id = "b572ce23-61c5-4384-b080-d32009bba360"
+content_hash = "sha256:697b55fb1823711f020d01dcb08041fba22b60afdaa6c33a22d397b822d01d29"
+size = 502
+mtime_ms = 1794419655151
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/b572ce23-61c5-4384-b080-d32009bba360/be6cc2e0-5ada-4952-9cc0-26dbbe51fcd5"
+storage_version_token = "1794419801940646"
+content_type = "image/svg+xml"
+
+[[outputs]]
+id = "HYiY3l32XbuhJ7bZ11HK2"
+uri = "file://generated-artifacts/beacon-campus-refinement/refined-icon-1024.png"
+type = "image"
+title = "Campus refinement — 1024px PNG"
+description = "High-resolution app-icon export of the proposed refinement."
+logical_id = "372fc218-ef9d-42ed-87d0-1659420580e8"
+content_hash = "sha256:a8992512df5aed8a799122d6126e51a80347f909662f5e5624ae334807d56705"
+size = 12763
+mtime_ms = 1794419787771
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/372fc218-ef9d-42ed-87d0-1659420580e8/235b378b-0f93-40f9-ba29-290f9a08166b"
+storage_version_token = "1794419803217635"
+content_type = "image/png"
