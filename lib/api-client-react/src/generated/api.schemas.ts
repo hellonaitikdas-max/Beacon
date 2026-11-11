@@ -900,25 +900,19 @@ export interface HealthStatus {
 }
 
 export type ListContactCandidatesParams = {
-/**
- * @maxLength 100
- */
-q?: string;
+  /** @maxLength 100 */
+  q?: string;
 };
 
 export type ListChatMessagesParams = {
-/**
- * @minimum 1
- */
-beforeId?: number;
+  /** @minimum 1 */
+  beforeId?: number;
 };
 
 export type ListCampusGroupsParams = {
-/**
- * @maxLength 100
- */
-q?: string;
-scope?: ListCampusGroupsScope;
+  /** @maxLength 100 */
+  q?: string;
+  scope?: ListCampusGroupsScope;
 };
 
 export type ListCampusGroupsScope = typeof ListCampusGroupsScope[keyof typeof ListCampusGroupsScope];
@@ -931,23 +925,17 @@ export const ListCampusGroupsScope = {
 } as const;
 
 export type ListEventsParams = {
-/**
- * @maxLength 200
- */
-q?: string;
-category?: EventCategory;
-/**
- * @pattern ^\d{4}-\d{2}-\d{2}$
- */
-from?: string;
-/**
- * @pattern ^\d{4}-\d{2}-\d{2}$
- */
-to?: string;
+  /** @maxLength 200 */
+  q?: string;
+  category?: EventCategory;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  from?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  to?: string;
 };
 
 export type ListReviewEventsParams = {
-status?: ListReviewEventsStatus;
+  status?: ListReviewEventsStatus;
 };
 
 export type ListReviewEventsStatus = typeof ListReviewEventsStatus[keyof typeof ListReviewEventsStatus];

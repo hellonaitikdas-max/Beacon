@@ -10,10 +10,10 @@ const router: IRouter = Router();
 router.use(["/teams", "/my-team-applications"], requireIdentity, requireMembership);
 
 // Safe-parse all boundary inputs, including nested role/request identifiers.
-function parse<T>(validator: { safeParse: (input: unknown) => { success: boolean; data?: T } }, input: unknown): T {
+function parse<T>(validator: { safeParse: (input: unknown) => { success: true; data: T } | { success: false } }, input: unknown): T {
   const result = validator.safeParse(input);
   if (!result.success) throw new HttpError(400, "Check the submitted fields and identifiers.");
-  return result.data as T;
+  return result.data;
 }
 
 router.get("/teams", async (req, res): Promise<void> => {

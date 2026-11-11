@@ -7,8 +7,6 @@
  */
 
 export type ListChatMessagesParams = {
-/**
- * @minimum 1
- */
-beforeId?: number;
+  /** @minimum 1 */
+  beforeId?: number;
 };

@@ -8,9 +8,7 @@
 import type { ListCampusGroupsScope } from './listCampusGroupsScope';
 
 export type ListCampusGroupsParams = {
-/**
- * @maxLength 100
- */
-q?: string;
-scope?: ListCampusGroupsScope;
+  /** @maxLength 100 */
+  q?: string;
+  scope?: ListCampusGroupsScope;
 };

@@ -11,10 +11,10 @@ const limitWrites = rateLimit({
   standardHeaders: "draft-7", legacyHeaders: false,
   message: { error: "Too many community posts. Try again in a minute." },
 });
-function parse<T>(validator: { safeParse: (input: unknown) => { success: boolean; data?: T } }, input: unknown): T {
+function parse<T>(validator: { safeParse: (input: unknown) => { success: true; data: T } | { success: false } }, input: unknown): T {
   const result = validator.safeParse(input);
   if (!result.success) throw new HttpError(400, "Check the community fields and identifiers.");
-  return result.data as T;
+  return result.data;
 }
 router.get("/community/messages", async (req, res): Promise<void> => {
   const { beforeId } = parse(schema.ListChatMessagesQueryParams, req.query);

@@ -8,5 +8,5 @@
 import type { ListReviewEventsStatus } from './listReviewEventsStatus';
 
 export type ListReviewEventsParams = {
-status?: ListReviewEventsStatus;
+  status?: ListReviewEventsStatus;
 };

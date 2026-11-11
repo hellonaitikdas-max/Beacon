@@ -195,7 +195,6 @@ export function useListVenues<TData = Awaited<ReturnType<typeof listVenues>>, TE
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVenues>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListVenues<TData = Awaited<ReturnType<typeof listVenues>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVenues>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -455,7 +454,6 @@ export function useListVenueConflicts<TData = Awaited<ReturnType<typeof listVenu
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVenueConflicts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListVenueConflicts<TData = Awaited<ReturnType<typeof listVenueConflicts>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listVenueConflicts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -550,7 +548,6 @@ export function useListDirectorySections<TData = Awaited<ReturnType<typeof listD
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDirectorySections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListDirectorySections<TData = Awaited<ReturnType<typeof listDirectorySections>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDirectorySections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -878,7 +875,6 @@ export function useListExternalBoard<TData = Awaited<ReturnType<typeof listExter
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExternalBoard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListExternalBoard<TData = Awaited<ReturnType<typeof listExternalBoard>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExternalBoard>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -980,7 +976,6 @@ export function useListContactCandidates<TData = Awaited<ReturnType<typeof listC
  params?: ListContactCandidatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listContactCandidates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListContactCandidates<TData = Awaited<ReturnType<typeof listContactCandidates>>, TError = ErrorType<unknown>>(
  params?: ListContactCandidatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listContactCandidates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -1226,7 +1221,6 @@ export function useGetSampleStatus<TData = Awaited<ReturnType<typeof getSampleSt
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSampleStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useGetSampleStatus<TData = Awaited<ReturnType<typeof getSampleStatus>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSampleStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -1457,7 +1451,6 @@ export function useListNotifications<TData = Awaited<ReturnType<typeof listNotif
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListNotifications<TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -1703,7 +1696,6 @@ export function useListPersonalizedOpportunities<TData = Awaited<ReturnType<type
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonalizedOpportunities>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListPersonalizedOpportunities<TData = Awaited<ReturnType<typeof listPersonalizedOpportunities>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonalizedOpportunities>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -1798,7 +1790,6 @@ export function useGetMySkills<TData = Awaited<ReturnType<typeof getMySkills>>, 
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMySkills>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useGetMySkills<TData = Awaited<ReturnType<typeof getMySkills>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMySkills>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -1982,7 +1973,6 @@ export function useListChatMessages<TData = Awaited<ReturnType<typeof listChatMe
  params?: ListChatMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListChatMessages<TData = Awaited<ReturnType<typeof listChatMessages>>, TError = ErrorType<unknown>>(
  params?: ListChatMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -2234,7 +2224,6 @@ export function useListCampusGroups<TData = Awaited<ReturnType<typeof listCampus
  params?: ListCampusGroupsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCampusGroups>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListCampusGroups<TData = Awaited<ReturnType<typeof listCampusGroups>>, TError = ErrorType<unknown>>(
  params?: ListCampusGroupsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCampusGroups>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -2562,7 +2551,6 @@ export function useGetCampusGroupLink<TData = Awaited<ReturnType<typeof getCampu
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCampusGroupLink>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useGetCampusGroupLink<TData = Awaited<ReturnType<typeof getCampusGroupLink>>, TError = ErrorType<unknown>>(
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCampusGroupLink>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -2657,7 +2645,6 @@ export function useGetTravelOptions<TData = Awaited<ReturnType<typeof getTravelO
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useGetTravelOptions<TData = Awaited<ReturnType<typeof getTravelOptions>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelOptions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -2752,7 +2739,6 @@ export function useListTravelRoutes<TData = Awaited<ReturnType<typeof listTravel
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTravelRoutes>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListTravelRoutes<TData = Awaited<ReturnType<typeof listTravelRoutes>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTravelRoutes>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -2929,7 +2915,6 @@ export function useGetTravelRoute<TData = Awaited<ReturnType<typeof getTravelRou
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelRoute>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useGetTravelRoute<TData = Awaited<ReturnType<typeof getTravelRoute>>, TError = ErrorType<unknown>>(
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTravelRoute>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -3330,7 +3315,6 @@ export function useListTeams<TData = Awaited<ReturnType<typeof listTeams>>, TErr
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeams>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListTeams<TData = Awaited<ReturnType<typeof listTeams>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTeams>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -3507,7 +3491,6 @@ export function useGetRecruitmentTeam<TData = Awaited<ReturnType<typeof getRecru
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecruitmentTeam>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useGetRecruitmentTeam<TData = Awaited<ReturnType<typeof getRecruitmentTeam>>, TError = ErrorType<unknown>>(
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecruitmentTeam>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -4229,7 +4212,6 @@ export function useListMyTeamApplications<TData = Awaited<ReturnType<typeof list
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTeamApplications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListMyTeamApplications<TData = Awaited<ReturnType<typeof listMyTeamApplications>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyTeamApplications>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -4324,7 +4306,6 @@ export function useGetEventRegistration<TData = Awaited<ReturnType<typeof getEve
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventRegistration>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useGetEventRegistration<TData = Awaited<ReturnType<typeof getEventRegistration>>, TError = ErrorType<unknown>>(
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventRegistration>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -4585,7 +4566,6 @@ export function useGetEventParticipants<TData = Awaited<ReturnType<typeof getEve
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventParticipants>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useGetEventParticipants<TData = Awaited<ReturnType<typeof getEventParticipants>>, TError = ErrorType<unknown>>(
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventParticipants>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -4680,7 +4660,6 @@ export function useListMyRegistrations<TData = Awaited<ReturnType<typeof listMyR
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyRegistrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListMyRegistrations<TData = Awaited<ReturnType<typeof listMyRegistrations>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyRegistrations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -4775,7 +4754,6 @@ export function useListSavedEvents<TData = Awaited<ReturnType<typeof listSavedEv
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSavedEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListSavedEvents<TData = Awaited<ReturnType<typeof listSavedEvents>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSavedEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -5013,7 +4991,6 @@ export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TE
  params?: ListEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TError = ErrorType<unknown>>(
  params?: ListEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -5190,7 +5167,6 @@ export function useListMyEvents<TData = Awaited<ReturnType<typeof listMyEvents>>
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListMyEvents<TData = Awaited<ReturnType<typeof listMyEvents>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -5292,7 +5268,6 @@ export function useListReviewEvents<TData = Awaited<ReturnType<typeof listReview
  params?: ListReviewEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReviewEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListReviewEvents<TData = Awaited<ReturnType<typeof listReviewEvents>>, TError = ErrorType<unknown>>(
  params?: ListReviewEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReviewEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -5387,7 +5362,6 @@ export function useGetEventSummary<TData = Awaited<ReturnType<typeof getEventSum
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useGetEventSummary<TData = Awaited<ReturnType<typeof getEventSummary>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -5482,7 +5456,6 @@ export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError = ErrorType<unknown>>(
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -5659,7 +5632,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ReviewEventMutationError = ErrorType<EventOperationError>
     export type ReviewEventMutationVariables = {id: number;data: BodyType<EventReviewInput>}
 
-    export const useReviewEvent = <TError = ErrorType<EventOperationError>,
+    /** Faculty/admin may approve a pending event immediately. Rejection and change requests require non-blank feedback. Identity, institution and reviewer are server-owned; stale decisions return 409. */
+export const useReviewEvent = <TError = ErrorType<EventOperationError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewEvent>>, TError,ReviewEventMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof reviewEvent>>,
@@ -5746,7 +5720,6 @@ export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = Err
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -6087,7 +6060,6 @@ export function useGetWorkspace<TData = Awaited<ReturnType<typeof getWorkspace>>
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspace>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useGetWorkspace<TData = Awaited<ReturnType<typeof getWorkspace>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkspace>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -6182,7 +6154,6 @@ export function useListInvites<TData = Awaited<ReturnType<typeof listInvites>>, 
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listInvites>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListInvites<TData = Awaited<ReturnType<typeof listInvites>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listInvites>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -6427,7 +6398,6 @@ export function useListMembers<TData = Awaited<ReturnType<typeof listMembers>>, 
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
 export function useListMembers<TData = Awaited<ReturnType<typeof listMembers>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMembers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
@@ -6667,6 +6637,10 @@ export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healt
 export type HealthCheckQueryError = ErrorType<unknown>
 
 
+/**
+ * Returns server health status
+ * @summary Health check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -6677,6 +6651,10 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns server health status
+ * @summary Health check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -6687,14 +6665,18 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Returns server health status
+ * @summary Health check
+ */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
+ * Returns server health status
  * @summary Health check
  */
-
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient

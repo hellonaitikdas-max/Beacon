@@ -7,10 +7,10 @@ import { createTravelRoute, updateTravelRoute, deleteTravelRoute, setTravelTeam 
 
 const router: IRouter = Router();
 router.use("/travel", requireIdentity, requireMembership);
-function parse<T>(validator: { safeParse: (input: unknown) => { success: boolean; data?: T } }, input: unknown): T {
+function parse<T>(validator: { safeParse: (input: unknown) => { success: true; data: T } | { success: false } }, input: unknown): T {
   const result = validator.safeParse(input);
   if (!result.success) throw new HttpError(400, "Check the travel fields and identifiers.");
-  return result.data as T;
+  return result.data;
 }
 router.get("/travel/options", async (req, res) => {
   res.json(schema.GetTravelOptionsResponse.parse(await travelOptions(req.member)));

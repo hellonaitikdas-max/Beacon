@@ -8,17 +8,11 @@
 import type { EventCategory } from './eventCategory';
 
 export type ListEventsParams = {
-/**
- * @maxLength 200
- */
-q?: string;
-category?: EventCategory;
-/**
- * @pattern ^\d{4}-\d{2}-\d{2}$
- */
-from?: string;
-/**
- * @pattern ^\d{4}-\d{2}-\d{2}$
- */
-to?: string;
+  /** @maxLength 200 */
+  q?: string;
+  category?: EventCategory;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  from?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  to?: string;
 };
