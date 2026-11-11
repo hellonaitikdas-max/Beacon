@@ -5,19 +5,15 @@ import { ROLE_COLOR, ROLE_LABEL } from '@/lib/beacon';
 
 export function Mark({ size = 28 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 80 80" aria-hidden="true" focusable="false" shapeRendering="geometricPrecision" style={{ flexShrink: 0, display: 'block' }}>
-      <rect width="80" height="80" fill="#FF3B00" />
-      <g fill="#fff">
-        <path d="m33.42 21.24-22.91-6.77v16.54l22.91-6.77v-3z" />
-        <path d="m46.55 21.24v3l22.94 6.77v-16.54l-22.94 6.77z" />
-        <path fillRule="evenodd" d="m45.35 31.74h-10.67l-4.27 30.09h-2.62v3.970h24.39v-3.97h-2.58l-4.25-30.09zm-3.91 11.970h-2.86v-7.25h2.86v7.25z" />
-        <path d="m47.26 27.59h-14.5v2.97h14.5v-2.97z" />
-        <path d="m36.47 20.27h-1.79v6.05h1.79v-6.05z" />
-        <path d="m42.23 20.27h-4.36v6.05h4.36v-6.05z" />
-        <path d="m45.37 20.27h-1.76v6.05h1.76v-6.05z" />
-        <path d="m40.01 13.68-6.59 4.79v0.33h13.14v-0.33l-6.550-4.79z" />
-      </g>
-    </svg>
+    <img
+      src={`${import.meta.env.BASE_URL}brand/icon-192.png?v=final-2026-11-12`}
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      style={{ flexShrink: 0, display: 'block', objectFit: 'contain' }}
+    />
   );
 }
 
