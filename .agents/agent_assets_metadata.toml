@@ -70,3 +70,45 @@ mtime_ms = 1794418517483
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/66aba242-84f3-4324-835d-89ea138d8702/8eac518b-f355-431e-bd0c-7275356bea0b"
 storage_version_token = "1794418562562934"
 content_type = "image/png"
+
+[[outputs]]
+id = "Ibcc-uZxiux9twMwv_0Rb"
+uri = "file://generated-artifacts/beacon-open-signal-review/review-sheet.png"
+type = "image"
+title = "Beacon — Open Signal identity"
+description = "Logo and matching app-icon proposal, with light/dark versions, monochrome symbol and small-size previews. Not applied to the website."
+logical_id = "8978bd9d-5a12-4eee-a1ca-ca76c08e5818"
+content_hash = "sha256:fd70455433f0bf370764964791f2c6a43cf5e89245461f09cd4dbf4442ccfe95"
+size = 440583
+mtime_ms = 1794418961311
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/8978bd9d-5a12-4eee-a1ca-ca76c08e5818/ce7e343e-4b75-40ae-98fc-c3be1edfa7d5"
+storage_version_token = "1794419045072222"
+content_type = "image/png"
+
+[[outputs]]
+id = "biecF8-mtQrTfoie-X86A"
+uri = "file://generated-artifacts/beacon-open-signal-review/proposed-logo.svg"
+type = "image"
+title = "Proposed Beacon logo — SVG"
+description = "Scalable vector logo with outlined lettering and a transparent background."
+logical_id = "493862c2-82eb-4341-b5f6-3739eb6af2b6"
+content_hash = "sha256:73728b210b1998f5ac9177c613a4d8b84924e26e57e937183e5c32e18f37d8bf"
+size = 12632
+mtime_ms = 1794418959237
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/493862c2-82eb-4341-b5f6-3739eb6af2b6/55db32ac-5a00-4789-873b-ac0d108bd708"
+storage_version_token = "1794419046385965"
+content_type = "image/svg+xml"
+
+[[outputs]]
+id = "PIibnXDarkwfsFVXaIapK"
+uri = "file://generated-artifacts/beacon-open-signal-review/proposed-icon-1024.png"
+type = "image"
+title = "Proposed Beacon app icon — PNG"
+description = "1024 × 1024 rounded-square app icon in Beacon orange."
+logical_id = "922d2a39-bf71-4921-89e1-3aad1a0a9573"
+content_hash = "sha256:46ca61ec40695e98066cb5c6841af8b88550717f1fd71f24fecdd5303fdafe84"
+size = 129450
+mtime_ms = 1794418960299
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/922d2a39-bf71-4921-89e1-3aad1a0a9573/dabe83ae-c9ce-4a89-8157-b3aeeafab5e8"
+storage_version_token = "1794419047661837"
+content_type = "image/png"
