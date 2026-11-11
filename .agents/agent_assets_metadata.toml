@@ -112,3 +112,45 @@ mtime_ms = 1794418960299
 storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/922d2a39-bf71-4921-89e1-3aad1a0a9573/dabe83ae-c9ce-4a89-8157-b3aeeafab5e8"
 storage_version_token = "1794419047661837"
 content_type = "image/png"
+
+[[outputs]]
+id = "b6DAXhvMJYMfx8-oQHPRS"
+uri = "file://generated-artifacts/beacon-original-refinement/review-sheet.png"
+type = "image"
+title = "Original Beacon icon — before and after"
+description = "A restrained refinement of the original block-based mark: equal spacing, aligned edges and centered margins. Includes light/dark and small-size previews. Website unchanged."
+logical_id = "15ac3011-2b10-449c-81ae-2c40f6b73475"
+content_hash = "sha256:fd6ad3428862093df58b61d8982f656530d5d0adc552872dd3d8d78982f607b0"
+size = 111523
+mtime_ms = 1794419484671
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/15ac3011-2b10-449c-81ae-2c40f6b73475/2c61c3a2-7175-4c1c-a278-0dc0891036d9"
+storage_version_token = "1794419526578707"
+content_type = "image/png"
+
+[[outputs]]
+id = "tZWrTDnK3iZ1lRvHQXtVD"
+uri = "file://generated-artifacts/beacon-original-refinement/refined-icon.svg"
+type = "image"
+title = "Refined original icon — SVG"
+description = "Scalable vector preserving the original bars, dark square and Beacon orange."
+logical_id = "5d7b8a3f-cd69-4969-b3d0-10619d9ef44b"
+content_hash = "sha256:07415bd807ebf936c069641537578da28687aaa1f9dc9135eab571b4c714e22e"
+size = 492
+mtime_ms = 1794419408859
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/5d7b8a3f-cd69-4969-b3d0-10619d9ef44b/adaf604d-c96a-4bb5-8790-2ed596a13eb6"
+storage_version_token = "1794419527916744"
+content_type = "image/svg+xml"
+
+[[outputs]]
+id = "xdIPrIvsXnDZBn13nG-3W"
+uri = "file://generated-artifacts/beacon-original-refinement/refined-icon-1024.png"
+type = "image"
+title = "Refined original icon — 1024px PNG"
+description = "High-resolution PNG of the proposed original-icon refinement."
+logical_id = "07c35085-6a96-4ade-8bb4-7d8ddc6c168b"
+content_hash = "sha256:879f8c6746c753c7b2e941b4e93860c6dd0ebf952b7a290f26ba6bc265005792"
+size = 2075
+mtime_ms = 1794419484815
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:ea46700b-3289-45c7-987b-c770458defd2/07c35085-6a96-4ade-8bb4-7d8ddc6c168b/a05f51da-bb58-45f1-aa06-f193fa3568f5"
+storage_version_token = "1794419529214518"
+content_type = "image/png"
