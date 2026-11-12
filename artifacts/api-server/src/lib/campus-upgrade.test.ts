@@ -60,6 +60,16 @@ test("Campus upgrade: bookings, invitations, volunteers, folders, external teams
       assert.equal(secondRoom.venue, b.name);
       await assert.rejects(reviseEvent(org, secondRoom.id, { ...draft, pocMemberIds: [] }, secondRoom.version), status(409));
       assert.equal((await findEvent(org, secondRoom.id)).version, secondRoom.version);
+      await assert.rejects(submitEvent(org, { ...draft, category: "other", customCategory: " ", pocMemberIds: [] }), status(400));
+      const online = await submitEvent(org, { ...draft, title: "Online workshop", category: "other", customCategory: "  Student showcase  ",
+        venueId: null, venue: "Online", pocMemberIds: [] });
+      const otherOnline = await submitEvent(org, { ...draft, title: "Another online event", category: "other", customCategory: "Film screening",
+        venueId: null, venue: "Online", pocMemberIds: [] });
+      assert.equal(online.venueId, null);
+      assert.equal(online.venue, "Online");
+      assert.equal(online.customCategory, "Student showcase");
+      assert.equal((await findEvent(org, online.id)).customCategory, "Student showcase");
+      assert.equal((await venueConflicts(admin)).some((c) => [online.id, otherOnline.id].includes(c.eventId) || [online.id, otherOnline.id].includes(c.otherEventId)), false);
       await editVenue(admin, b.id, { name: "A102 renamed", active: false });
       assert.equal((await findEvent(org, secondRoom.id)).venue, "A102");
       await assert.rejects(submitEvent(org, { ...draft, venueId: b.id, startTime: "13:00", endTime: "14:00" }), status(400));

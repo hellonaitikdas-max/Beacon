@@ -15,6 +15,8 @@ export type CampusEvent = EventInput & ({
   institutionId: number;
   organiserId: number;
   organiserName: string;
+  /** @nullable */
+  customCategory: string | null;
   status: EventStatus;
   /** @nullable */
   adminFeedback: string | null;

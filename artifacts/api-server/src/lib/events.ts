@@ -23,7 +23,11 @@ export function validateEventDraft(input: EventInput, now = Date.now()) {
   const title = input.title.trim();
   const description = input.description.trim();
   const venue = input.venue.trim();
+  const customCategory = input.category === "other" ? input.customCategory?.trim() ?? "" : null;
   if (title.length < 3 || description.length < 10 || venue.length < 2) throw new HttpError(400, "Enter a title of at least 3 characters, a description of at least 10, and a venue of at least 2.");
+  if (input.category === "other" && (customCategory!.length < 2 || customCategory!.length > 80)) {
+    throw new HttpError(400, "Enter a category name between 2 and 80 characters.");
+  }
   if (!validCalendarDate(input.date)) throw new HttpError(400, "Choose a real calendar date.");
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(input.startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(input.endTime) || input.endTime <= input.startTime) throw new HttpError(400, "End time must be after start time on the same day.");
   const start = Date.parse(`${input.date}T${input.startTime}:00+05:30`);
@@ -35,7 +39,7 @@ export function validateEventDraft(input: EventInput, now = Date.now()) {
   if (input.participationType !== "team" && (input.minTeamSize !== null || input.maxTeamSize !== null)) throw new HttpError(400, "Individual and volunteer events must not specify a team size.");
   // Whitelist columns: edit input also contains expectedVersion, which must never
   // be passed to Drizzle as an update column or client-controlled server state.
-  return { title, description, venue, category: input.category, date: input.date,
+  return { title, description, venue, category: input.category, customCategory, date: input.date,
     startTime: input.startTime, endTime: input.endTime, registrationDeadline: deadline,
     participationType: input.participationType, minTeamSize: input.minTeamSize, maxTeamSize: input.maxTeamSize };
 }
@@ -55,7 +59,7 @@ async function serialize(event: CampusEventRecord, organiserName: string, actor:
   const contacts = await eventContacts(actor, event.id, event.organiserId === actor.id || canReview(actor));
   return {
     id: event.id, institutionId: event.institutionId, organiserId: event.organiserId, organiserName,
-    title: event.title, description: event.description, category: event.category,
+    title: event.title, description: event.description, category: event.category, customCategory: event.customCategory,
     date: event.date, startTime: event.startTime, endTime: event.endTime,
     venue: event.venue, venueId: event.venueId, registrationDeadline: event.registrationDeadline.toISOString(),
     contacts, pocMemberIds: contacts.filter((c) => c.status !== "declined").map((c) => c.memberId),

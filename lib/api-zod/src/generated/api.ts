@@ -1935,6 +1935,9 @@ export const listSavedEventsResponseOneTitleMax = 180;
 export const listSavedEventsResponseOneDescriptionMin = 10;
 export const listSavedEventsResponseOneDescriptionMax = 10000;
 
+export const listSavedEventsResponseOneCustomCategoryMin = 2;
+export const listSavedEventsResponseOneCustomCategoryMax = 80;
+
 export const listSavedEventsResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const listSavedEventsResponseOneStartTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
 export const listSavedEventsResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
@@ -1954,6 +1957,7 @@ export const ListSavedEventsResponseItem = zod.object({
   "title": zod.string().min(listSavedEventsResponseOneTitleMin).max(listSavedEventsResponseOneTitleMax),
   "description": zod.string().min(listSavedEventsResponseOneDescriptionMin).max(listSavedEventsResponseOneDescriptionMax),
   "category": zod.enum(['hackathon', 'competition', 'workshop', 'seminar', 'cultural', 'sports', 'other']),
+  "customCategory": zod.string().min(listSavedEventsResponseOneCustomCategoryMin).max(listSavedEventsResponseOneCustomCategoryMax).nullable().describe('Required when category is other.'),
   "date": zod.string().regex(listSavedEventsResponseOneDateRegExp),
   "startTime": zod.string().regex(listSavedEventsResponseOneStartTimeRegExp),
   "endTime": zod.string().regex(listSavedEventsResponseOneEndTimeRegExp),
@@ -1973,6 +1977,7 @@ export const ListSavedEventsResponseItem = zod.object({
   "institutionId": zod.int(),
   "organiserId": zod.int(),
   "organiserName": zod.string(),
+  "customCategory": zod.string().nullable(),
   "status": zod.enum(['pending', 'approved', 'rejected', 'changes_requested']),
   "adminFeedback": zod.string().nullable(),
   "version": zod.int(),
@@ -2032,6 +2037,9 @@ export const listEventsResponseOneTitleMax = 180;
 export const listEventsResponseOneDescriptionMin = 10;
 export const listEventsResponseOneDescriptionMax = 10000;
 
+export const listEventsResponseOneCustomCategoryMin = 2;
+export const listEventsResponseOneCustomCategoryMax = 80;
+
 export const listEventsResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const listEventsResponseOneStartTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
 export const listEventsResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
@@ -2051,6 +2059,7 @@ export const ListEventsResponseItem = zod.object({
   "title": zod.string().min(listEventsResponseOneTitleMin).max(listEventsResponseOneTitleMax),
   "description": zod.string().min(listEventsResponseOneDescriptionMin).max(listEventsResponseOneDescriptionMax),
   "category": zod.enum(['hackathon', 'competition', 'workshop', 'seminar', 'cultural', 'sports', 'other']),
+  "customCategory": zod.string().min(listEventsResponseOneCustomCategoryMin).max(listEventsResponseOneCustomCategoryMax).nullable().describe('Required when category is other.'),
   "date": zod.string().regex(listEventsResponseOneDateRegExp),
   "startTime": zod.string().regex(listEventsResponseOneStartTimeRegExp),
   "endTime": zod.string().regex(listEventsResponseOneEndTimeRegExp),
@@ -2070,6 +2079,7 @@ export const ListEventsResponseItem = zod.object({
   "institutionId": zod.int(),
   "organiserId": zod.int(),
   "organiserName": zod.string(),
+  "customCategory": zod.string().nullable(),
   "status": zod.enum(['pending', 'approved', 'rejected', 'changes_requested']),
   "adminFeedback": zod.string().nullable(),
   "version": zod.int(),
@@ -2090,6 +2100,9 @@ export const createEventBodyTitleMax = 180;
 export const createEventBodyDescriptionMin = 10;
 export const createEventBodyDescriptionMax = 10000;
 
+export const createEventBodyCustomCategoryMin = 2;
+export const createEventBodyCustomCategoryMax = 80;
+
 export const createEventBodyDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const createEventBodyStartTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
 export const createEventBodyEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
@@ -2109,6 +2122,7 @@ export const CreateEventBody = zod.object({
   "title": zod.string().min(createEventBodyTitleMin).max(createEventBodyTitleMax),
   "description": zod.string().min(createEventBodyDescriptionMin).max(createEventBodyDescriptionMax),
   "category": zod.enum(['hackathon', 'competition', 'workshop', 'seminar', 'cultural', 'sports', 'other']),
+  "customCategory": zod.string().min(createEventBodyCustomCategoryMin).max(createEventBodyCustomCategoryMax).nullish().describe('Required when category is other.'),
   "date": zod.string().regex(createEventBodyDateRegExp),
   "startTime": zod.string().regex(createEventBodyStartTimeRegExp),
   "endTime": zod.string().regex(createEventBodyEndTimeRegExp),
@@ -2129,6 +2143,9 @@ export const createEventResponseOneTitleMax = 180;
 export const createEventResponseOneDescriptionMin = 10;
 export const createEventResponseOneDescriptionMax = 10000;
 
+export const createEventResponseOneCustomCategoryMin = 2;
+export const createEventResponseOneCustomCategoryMax = 80;
+
 export const createEventResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const createEventResponseOneStartTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
 export const createEventResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
@@ -2148,6 +2165,7 @@ export const CreateEventResponse = zod.object({
   "title": zod.string().min(createEventResponseOneTitleMin).max(createEventResponseOneTitleMax),
   "description": zod.string().min(createEventResponseOneDescriptionMin).max(createEventResponseOneDescriptionMax),
   "category": zod.enum(['hackathon', 'competition', 'workshop', 'seminar', 'cultural', 'sports', 'other']),
+  "customCategory": zod.string().min(createEventResponseOneCustomCategoryMin).max(createEventResponseOneCustomCategoryMax).nullable().describe('Required when category is other.'),
   "date": zod.string().regex(createEventResponseOneDateRegExp),
   "startTime": zod.string().regex(createEventResponseOneStartTimeRegExp),
   "endTime": zod.string().regex(createEventResponseOneEndTimeRegExp),
@@ -2167,6 +2185,7 @@ export const CreateEventResponse = zod.object({
   "institutionId": zod.int(),
   "organiserId": zod.int(),
   "organiserName": zod.string(),
+  "customCategory": zod.string().nullable(),
   "status": zod.enum(['pending', 'approved', 'rejected', 'changes_requested']),
   "adminFeedback": zod.string().nullable(),
   "version": zod.int(),
@@ -2185,6 +2204,9 @@ export const listMyEventsResponseOneTitleMax = 180;
 
 export const listMyEventsResponseOneDescriptionMin = 10;
 export const listMyEventsResponseOneDescriptionMax = 10000;
+
+export const listMyEventsResponseOneCustomCategoryMin = 2;
+export const listMyEventsResponseOneCustomCategoryMax = 80;
 
 export const listMyEventsResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const listMyEventsResponseOneStartTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
@@ -2205,6 +2227,7 @@ export const ListMyEventsResponseItem = zod.object({
   "title": zod.string().min(listMyEventsResponseOneTitleMin).max(listMyEventsResponseOneTitleMax),
   "description": zod.string().min(listMyEventsResponseOneDescriptionMin).max(listMyEventsResponseOneDescriptionMax),
   "category": zod.enum(['hackathon', 'competition', 'workshop', 'seminar', 'cultural', 'sports', 'other']),
+  "customCategory": zod.string().min(listMyEventsResponseOneCustomCategoryMin).max(listMyEventsResponseOneCustomCategoryMax).nullable().describe('Required when category is other.'),
   "date": zod.string().regex(listMyEventsResponseOneDateRegExp),
   "startTime": zod.string().regex(listMyEventsResponseOneStartTimeRegExp),
   "endTime": zod.string().regex(listMyEventsResponseOneEndTimeRegExp),
@@ -2224,6 +2247,7 @@ export const ListMyEventsResponseItem = zod.object({
   "institutionId": zod.int(),
   "organiserId": zod.int(),
   "organiserName": zod.string(),
+  "customCategory": zod.string().nullable(),
   "status": zod.enum(['pending', 'approved', 'rejected', 'changes_requested']),
   "adminFeedback": zod.string().nullable(),
   "version": zod.int(),
@@ -2248,6 +2272,9 @@ export const listReviewEventsResponseOneTitleMax = 180;
 export const listReviewEventsResponseOneDescriptionMin = 10;
 export const listReviewEventsResponseOneDescriptionMax = 10000;
 
+export const listReviewEventsResponseOneCustomCategoryMin = 2;
+export const listReviewEventsResponseOneCustomCategoryMax = 80;
+
 export const listReviewEventsResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const listReviewEventsResponseOneStartTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
 export const listReviewEventsResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
@@ -2267,6 +2294,7 @@ export const ListReviewEventsResponseItem = zod.object({
   "title": zod.string().min(listReviewEventsResponseOneTitleMin).max(listReviewEventsResponseOneTitleMax),
   "description": zod.string().min(listReviewEventsResponseOneDescriptionMin).max(listReviewEventsResponseOneDescriptionMax),
   "category": zod.enum(['hackathon', 'competition', 'workshop', 'seminar', 'cultural', 'sports', 'other']),
+  "customCategory": zod.string().min(listReviewEventsResponseOneCustomCategoryMin).max(listReviewEventsResponseOneCustomCategoryMax).nullable().describe('Required when category is other.'),
   "date": zod.string().regex(listReviewEventsResponseOneDateRegExp),
   "startTime": zod.string().regex(listReviewEventsResponseOneStartTimeRegExp),
   "endTime": zod.string().regex(listReviewEventsResponseOneEndTimeRegExp),
@@ -2286,6 +2314,7 @@ export const ListReviewEventsResponseItem = zod.object({
   "institutionId": zod.int(),
   "organiserId": zod.int(),
   "organiserName": zod.string(),
+  "customCategory": zod.string().nullable(),
   "status": zod.enum(['pending', 'approved', 'rejected', 'changes_requested']),
   "adminFeedback": zod.string().nullable(),
   "version": zod.int(),
@@ -2325,6 +2354,9 @@ export const getEventResponseOneTitleMax = 180;
 export const getEventResponseOneDescriptionMin = 10;
 export const getEventResponseOneDescriptionMax = 10000;
 
+export const getEventResponseOneCustomCategoryMin = 2;
+export const getEventResponseOneCustomCategoryMax = 80;
+
 export const getEventResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const getEventResponseOneStartTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
 export const getEventResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
@@ -2344,6 +2376,7 @@ export const GetEventResponse = zod.object({
   "title": zod.string().min(getEventResponseOneTitleMin).max(getEventResponseOneTitleMax),
   "description": zod.string().min(getEventResponseOneDescriptionMin).max(getEventResponseOneDescriptionMax),
   "category": zod.enum(['hackathon', 'competition', 'workshop', 'seminar', 'cultural', 'sports', 'other']),
+  "customCategory": zod.string().min(getEventResponseOneCustomCategoryMin).max(getEventResponseOneCustomCategoryMax).nullable().describe('Required when category is other.'),
   "date": zod.string().regex(getEventResponseOneDateRegExp),
   "startTime": zod.string().regex(getEventResponseOneStartTimeRegExp),
   "endTime": zod.string().regex(getEventResponseOneEndTimeRegExp),
@@ -2363,6 +2396,7 @@ export const GetEventResponse = zod.object({
   "institutionId": zod.int(),
   "organiserId": zod.int(),
   "organiserName": zod.string(),
+  "customCategory": zod.string().nullable(),
   "status": zod.enum(['pending', 'approved', 'rejected', 'changes_requested']),
   "adminFeedback": zod.string().nullable(),
   "version": zod.int(),
@@ -2389,6 +2423,9 @@ export const updateEventBodyOneTitleMax = 180;
 export const updateEventBodyOneDescriptionMin = 10;
 export const updateEventBodyOneDescriptionMax = 10000;
 
+export const updateEventBodyOneCustomCategoryMin = 2;
+export const updateEventBodyOneCustomCategoryMax = 80;
+
 export const updateEventBodyOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const updateEventBodyOneStartTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
 export const updateEventBodyOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
@@ -2411,6 +2448,7 @@ export const UpdateEventBody = zod.object({
   "title": zod.string().min(updateEventBodyOneTitleMin).max(updateEventBodyOneTitleMax),
   "description": zod.string().min(updateEventBodyOneDescriptionMin).max(updateEventBodyOneDescriptionMax),
   "category": zod.enum(['hackathon', 'competition', 'workshop', 'seminar', 'cultural', 'sports', 'other']),
+  "customCategory": zod.string().min(updateEventBodyOneCustomCategoryMin).max(updateEventBodyOneCustomCategoryMax).nullish().describe('Required when category is other.'),
   "date": zod.string().regex(updateEventBodyOneDateRegExp),
   "startTime": zod.string().regex(updateEventBodyOneStartTimeRegExp),
   "endTime": zod.string().regex(updateEventBodyOneEndTimeRegExp),
@@ -2434,6 +2472,9 @@ export const updateEventResponseOneTitleMax = 180;
 export const updateEventResponseOneDescriptionMin = 10;
 export const updateEventResponseOneDescriptionMax = 10000;
 
+export const updateEventResponseOneCustomCategoryMin = 2;
+export const updateEventResponseOneCustomCategoryMax = 80;
+
 export const updateEventResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const updateEventResponseOneStartTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
 export const updateEventResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
@@ -2453,6 +2494,7 @@ export const UpdateEventResponse = zod.object({
   "title": zod.string().min(updateEventResponseOneTitleMin).max(updateEventResponseOneTitleMax),
   "description": zod.string().min(updateEventResponseOneDescriptionMin).max(updateEventResponseOneDescriptionMax),
   "category": zod.enum(['hackathon', 'competition', 'workshop', 'seminar', 'cultural', 'sports', 'other']),
+  "customCategory": zod.string().min(updateEventResponseOneCustomCategoryMin).max(updateEventResponseOneCustomCategoryMax).nullable().describe('Required when category is other.'),
   "date": zod.string().regex(updateEventResponseOneDateRegExp),
   "startTime": zod.string().regex(updateEventResponseOneStartTimeRegExp),
   "endTime": zod.string().regex(updateEventResponseOneEndTimeRegExp),
@@ -2472,6 +2514,7 @@ export const UpdateEventResponse = zod.object({
   "institutionId": zod.int(),
   "organiserId": zod.int(),
   "organiserName": zod.string(),
+  "customCategory": zod.string().nullable(),
   "status": zod.enum(['pending', 'approved', 'rejected', 'changes_requested']),
   "adminFeedback": zod.string().nullable(),
   "version": zod.int(),
@@ -2532,6 +2575,9 @@ export const reviewEventResponseOneTitleMax = 180;
 export const reviewEventResponseOneDescriptionMin = 10;
 export const reviewEventResponseOneDescriptionMax = 10000;
 
+export const reviewEventResponseOneCustomCategoryMin = 2;
+export const reviewEventResponseOneCustomCategoryMax = 80;
+
 export const reviewEventResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const reviewEventResponseOneStartTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
 export const reviewEventResponseOneEndTimeRegExp = new RegExp('^([01]\\d|2[0-3]):[0-5]\\d$');
@@ -2551,6 +2597,7 @@ export const ReviewEventResponse = zod.object({
   "title": zod.string().min(reviewEventResponseOneTitleMin).max(reviewEventResponseOneTitleMax),
   "description": zod.string().min(reviewEventResponseOneDescriptionMin).max(reviewEventResponseOneDescriptionMax),
   "category": zod.enum(['hackathon', 'competition', 'workshop', 'seminar', 'cultural', 'sports', 'other']),
+  "customCategory": zod.string().min(reviewEventResponseOneCustomCategoryMin).max(reviewEventResponseOneCustomCategoryMax).nullable().describe('Required when category is other.'),
   "date": zod.string().regex(reviewEventResponseOneDateRegExp),
   "startTime": zod.string().regex(reviewEventResponseOneStartTimeRegExp),
   "endTime": zod.string().regex(reviewEventResponseOneEndTimeRegExp),
@@ -2570,6 +2617,7 @@ export const ReviewEventResponse = zod.object({
   "institutionId": zod.int(),
   "organiserId": zod.int(),
   "organiserName": zod.string(),
+  "customCategory": zod.string().nullable(),
   "status": zod.enum(['pending', 'approved', 'rejected', 'changes_requested']),
   "adminFeedback": zod.string().nullable(),
   "version": zod.int(),

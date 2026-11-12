@@ -1384,6 +1384,7 @@ components:
         title: { type: string, minLength: 3, maxLength: 180 }
         description: { type: string, minLength: 10, maxLength: 10000 }
         category: { $ref: "#/components/schemas/EventCategory" }
+        customCategory: { type: ["string", "null"], minLength: 2, maxLength: 80, description: Required when category is other. }
         date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
         startTime: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
         endTime: { type: string, pattern: '^([01]\d|2[0-3]):[0-5]\d$' }
@@ -1417,13 +1418,14 @@ components:
       allOf:
         - { $ref: "#/components/schemas/EventInput" }
         - type: object
-          required: [id, institutionId, organiserId, organiserName, status, adminFeedback, version, createdAt, updatedAt, isSaved]
+          required: [id, institutionId, organiserId, organiserName, customCategory, status, adminFeedback, version, createdAt, updatedAt, isSaved]
           properties:
             contacts: { type: array, items: { $ref: "#/components/schemas/EventContact" } }
             id: { type: integer }
             institutionId: { type: integer }
             organiserId: { type: integer }
             organiserName: { type: string }
+            customCategory: { type: ["string", "null"] }
             status: { $ref: "#/components/schemas/EventStatus" }
             adminFeedback: { type: ["string", "null"] }
             version: { type: integer }

@@ -39,7 +39,7 @@ export default function EventDetail({ me, id }: { me: Member; id: number }) {
     <>
       <PageHead index="02" eyebrow={`Event #${e.id}`} title={<span className="break-words">{e.title}</span>}>
         <div className="flex flex-wrap items-center gap-2">
-          <CategoryTag category={e.category} />
+          <CategoryTag category={e.category} customCategory={e.customCategory} />
           {(owner || canManage(me.role) || e.status !== 'approved') && <StatusTag status={e.status} />}
         </div>
       </PageHead>

@@ -49,6 +49,9 @@ test("Beacon events: lifecycle, tenant isolation and persistent bookmarks", asyn
       assert.throws(() => validateEventDraft({ ...draft, registrationDeadline: new Date(0) }), hasStatus(400));
       assert.throws(() => validateEventDraft({ ...draft, participationType: "team", maxTeamSize: null }), hasStatus(400));
       assert.throws(() => validateEventDraft({ ...draft, maxTeamSize: 3 }), hasStatus(400));
+      assert.throws(() => validateEventDraft({ ...draft, category: "other", customCategory: " " }), hasStatus(400));
+      assert.equal(validateEventDraft({ ...draft, category: "other", customCategory: " Student showcase " }).customCategory, "Student showcase");
+      assert.equal(validateEventDraft({ ...draft, customCategory: "Ignored for workshop" }).customCategory, null);
       assert.equal(Object.hasOwn(validateEventDraft({ ...draft, expectedVersion: 7 } as EventInput), "expectedVersion"), false);
     });
     await t.test("only organisers can submit and new submissions are always pending", async () => {

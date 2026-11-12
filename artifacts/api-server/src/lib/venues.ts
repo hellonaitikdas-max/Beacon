@@ -5,6 +5,7 @@ import { HttpError } from "./tenant";
 
 export type CampusTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export const venueKey = (s: string) => s.trim().replace(/\s+/gu, " ").toLocaleLowerCase("en-IN");
+const isOnlineVenue = (name: string) => venueKey(name) === "online";
 export function requireAdmin(m: Member) {
   if (m.role !== "admin") throw new HttpError(403, "Administrator access required.");
 }
@@ -48,6 +49,7 @@ export async function editVenue(m: Member, id: number, input: VenueEditInput) {
   });
 }
 export async function resolveVenue(tx: CampusTx, institutionId: number, input: { venue: string; venueId?: number | null }) {
+  if (input.venueId == null && isOnlineVenue(input.venue)) return { venueId: null, venue: "Online" };
   const [venue] = await tx.select().from(venuesTable).where(and(
     eq(venuesTable.institutionId, institutionId),
     input.venueId ? eq(venuesTable.id, input.venueId) : eq(venuesTable.nameKey, venueKey(input.venue)),
@@ -58,6 +60,7 @@ export async function resolveVenue(tx: CampusTx, institutionId: number, input: {
 export async function assertVenueAvailable(tx: CampusTx, institutionId: number, draft: {
   venueId: number | null; venue: string; date: string; startTime: string; endTime: string;
 }, excludeId = 0) {
+  if (draft.venueId === null && isOnlineVenue(draft.venue)) return;
   const rows = await tx.select().from(eventsTable).where(and(
     eq(eventsTable.institutionId, institutionId), eq(eventsTable.date, draft.date), ne(eventsTable.id, excludeId),
     sql`${eventsTable.status} IN ('pending','approved')`,
@@ -71,6 +74,7 @@ export async function venueConflicts(m: Member) {
   if (!["faculty", "admin"].includes(m.role)) throw new HttpError(403, "Faculty or administrator access required.");
   const events = await db.select().from(eventsTable).where(and(eq(eventsTable.institutionId, m.institutionId), sql`${eventsTable.status} IN ('pending','approved')`));
   return events.flatMap((a, i) => events.slice(i + 1).filter((b) => a.date === b.date && a.startTime < b.endTime && a.endTime > b.startTime &&
+    !isOnlineVenue(a.venue) && !isOnlineVenue(b.venue) &&
     (a.venueId !== null && b.venueId !== null ? a.venueId === b.venueId : venueKey(a.venue) === venueKey(b.venue))).map((b) => ({
       eventId: a.id, eventTitle: a.title, otherEventId: b.id, otherEventTitle: b.title,
       venue: a.venue, date: a.date, startTime: a.startTime, endTime: a.endTime,

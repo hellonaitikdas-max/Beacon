@@ -669,6 +669,13 @@ export interface EventInput {
      */
   description: string;
   category: EventCategory;
+  /**
+     * Required when category is other.
+     * @minLength 2
+     * @maxLength 80
+     * @nullable
+     */
+  customCategory?: string | null;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
   date: string;
   /** @pattern ^([01]\d|2[0-3]):[0-5]\d$ */
@@ -736,6 +743,8 @@ export type CampusEvent = EventInput & ({
   institutionId: number;
   organiserId: number;
   organiserName: string;
+  /** @nullable */
+  customCategory: string | null;
   status: EventStatus;
   /** @nullable */
   adminFeedback: string | null;

@@ -19,8 +19,9 @@ export function StatusTag({ status }: { status: EventStatus }) {
   );
 }
 
-export function CategoryTag({ category }: { category: CampusEvent['category'] }) {
-  return <span className="mono text-[10px] tracking-[0.1em] uppercase border border-current px-1.5 py-0.5">{CATEGORY_LABEL[category]}</span>;
+export function CategoryTag({ category, customCategory }: { category: CampusEvent['category']; customCategory?: string | null }) {
+  const label = category === 'other' && customCategory?.trim() ? customCategory.trim() : CATEGORY_LABEL[category];
+  return <span className="mono text-[10px] tracking-[0.1em] uppercase border border-current px-1.5 py-0.5">{label}</span>;
 }
 
 export function EmptyBlock({ code, title, body, children }: { code: string; title: string; body: string; children?: ReactNode }) {
@@ -62,7 +63,7 @@ export function EventRow({ e, right, testid, href }: { e: CampusEvent; right?: R
         <span className="mono text-[10px] tracking-[0.1em]">{d.month}</span>
       </Link>
       <div className="p-4 md:px-6 min-w-0">
-        <div className="flex flex-wrap items-center gap-2"><CategoryTag category={e.category} /><span className="mono text-[11px] text-[#52524e]">{e.startTime}–{e.endTime} IST</span></div>
+        <div className="flex flex-wrap items-center gap-2"><CategoryTag category={e.category} customCategory={e.customCategory} /><span className="mono text-[11px] text-[#52524e]">{e.startTime}–{e.endTime} IST</span></div>
         <Link href={to} className="block text-[18px] md:text-[20px] font-bold tracking-[-0.02em] leading-tight mt-2 hover:text-[#ff3b00] snap break-words" data-testid={`link-event-${e.id}`}>{e.title}</Link>
         <div className="text-[13.5px] text-[#52524e] mt-1 truncate">{e.venue} · by {e.organiserName}</div>
         {e.status === 'approved' && <EventSaveActions e={e} compact />}
@@ -139,12 +140,23 @@ export function EventForm({
           <input id="ev-title" className="field" maxLength={180} value={f.title} onChange={(e) => set('title', e.target.value)} {...a('title')} data-testid="input-title" />
         </Field>
         <Field id="ev-category" label="Category" error={errors.category} className="md:col-span-2">
-          <select id="ev-category" className="field" value={f.category} onChange={(e) => set('category', e.target.value as EventFormState['category'])} {...a('category')} data-testid="select-category">
+          <select id="ev-category" className="field" value={f.category} onChange={(e) => {
+            const category = e.target.value as EventFormState['category'];
+            set('category', category);
+            if (category !== 'other') set('customCategory', '');
+          }} {...a('category')} data-testid="select-category">
             <option value="">Select</option>
             {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
           </select>
         </Field>
-        <Field id="ev-venue" label="Venue" error={errors.venue} className="md:col-span-4">
+        {f.category === 'other' && (
+          <Field id="ev-custom-category" label="Category name" error={errors.customCategory} className="md:col-span-2">
+            <input id="ev-custom-category" className="field" maxLength={80} value={f.customCategory} onChange={(e) => set('customCategory', e.target.value)}
+              placeholder="Type the category" aria-invalid={!!errors.customCategory}
+              aria-describedby={errors.customCategory ? 'ev-custom-category-err' : undefined} data-testid="input-custom-category" />
+          </Field>
+        )}
+        <Field id="ev-venue" label="Venue" error={errors.venue} className={f.category === 'other' ? 'md:col-span-2' : 'md:col-span-4'}>
           <VenuePicker venueId={f.venueId} venueName={f.venue} invalid={!!errors.venue} manage={manage}
             onChange={(id, name) => { setF((p) => ({ ...p, venueId: id, venue: name })); setErrors((p) => { const n = { ...p }; delete n.venue; return n; }); }} />
         </Field>
