@@ -85,11 +85,12 @@ export function PositionsEditor({ value, onChange, min }: { value: PositionDraft
         {value.length === 0 && <p className="text-[13px] text-[#52524e] py-3">No roles yet. You can add them after creating the team.</p>}
         {value.map((p, i) => (
           <div key={i} className="grid grid-cols-12 gap-2 py-3 border-b border-[#d8d6d0]">
-            <span className="col-span-12 md:col-span-1 mono text-[11px] text-[#ff3b00] md:pt-4">{pad(i + 1)}</span>
-            <input className="field col-span-12 md:col-span-4" placeholder="Role title, e.g. Frontend dev" maxLength={100} value={p.roleTitle} onChange={(e) => set(i, 'roleTitle', e.target.value)} data-testid={`input-position-title-${i}`} />
-            <input className="field col-span-12 md:col-span-4" placeholder="Skills required" maxLength={500} value={p.skillsRequired} onChange={(e) => set(i, 'skillsRequired', e.target.value)} data-testid={`input-position-skills-${i}`} />
-            <input className="field col-span-8 md:col-span-2 mono" type="number" min={1} max={99} aria-label="Spots" value={p.spotsTotal} onChange={(e) => set(i, 'spotsTotal', e.target.value)} data-testid={`input-position-spots-${i}`} />
-            <button type="button" className="col-span-4 md:col-span-1 btn btn-danger btn-sm h-12 justify-center" aria-label="Remove role"
+            <span className="col-span-12 xl:col-span-1 mono text-[11px] text-[#ff3b00] xl:pt-4">{pad(i + 1)}</span>
+            <input className="field col-span-12 min-w-0 xl:col-span-4" placeholder="Role title, e.g. Frontend dev" maxLength={100} value={p.roleTitle} onChange={(e) => set(i, 'roleTitle', e.target.value)} data-testid={`input-position-title-${i}`} />
+            <input className="field col-span-12 min-w-0 xl:col-span-4" placeholder="Skills required" maxLength={500} value={p.skillsRequired} onChange={(e) => set(i, 'skillsRequired', e.target.value)} data-testid={`input-position-skills-${i}`} />
+            <input className="field col-span-8 min-w-0 mono text-center xl:col-span-2" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2} aria-label="Spots"
+              value={p.spotsTotal} onChange={(e) => set(i, 'spotsTotal', e.target.value.replace(/\D/g, '').slice(0, 2))} data-testid={`input-position-spots-${i}`} />
+            <button type="button" className="col-span-4 xl:col-span-1 btn btn-danger btn-sm h-12 justify-center" aria-label="Remove role"
               onClick={() => onChange(value.filter((_, j) => j !== i))} data-testid={`button-remove-position-draft-${i}`}><X size={14} /></button>
           </div>
         ))}

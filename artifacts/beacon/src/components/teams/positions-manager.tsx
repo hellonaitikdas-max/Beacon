@@ -11,13 +11,16 @@ import { FormError } from '@/components/teams/team-bits';
 function PositionForm({ initial, pending, onSave, onCancel, error }: { initial: PositionDraft; pending: boolean; onSave: (d: PositionDraft) => void; onCancel: () => void; error: string | null }) {
   const [d, setD] = useState(initial);
   return (
-    <div className="grid grid-cols-12 gap-2 px-5 md:px-10 py-4 border-b border-[#d8d6d0] bg-[#f6f5f0] snap-in">
-      <input className="field col-span-12 md:col-span-4" placeholder="Role title" maxLength={100} value={d.roleTitle} onChange={(e) => setD({ ...d, roleTitle: e.target.value })} data-testid="input-role-title" />
-      <input className="field col-span-12 md:col-span-4" placeholder="Skills required" maxLength={500} value={d.skillsRequired} onChange={(e) => setD({ ...d, skillsRequired: e.target.value })} data-testid="input-role-skills" />
-      <input className="field col-span-4 md:col-span-1 mono" type="number" min={1} max={99} aria-label="Spots" value={d.spotsTotal} onChange={(e) => setD({ ...d, spotsTotal: e.target.value })} data-testid="input-role-spots" />
-      <button className="btn btn-signal btn-sm h-12 col-span-4 md:col-span-2 justify-center" disabled={pending} onClick={() => onSave(d)} data-testid="button-save-role">{pending ? 'Saving…' : 'Save'}</button>
-      <button className="btn btn-line btn-sm h-12 col-span-4 md:col-span-1 justify-center" disabled={pending} onClick={onCancel} data-testid="button-cancel-role">Cancel</button>
-      {error && <div className="col-span-12"><FormError msg={error} /></div>}
+    <div className="grid grid-cols-1 xl:grid-cols-12 gap-2 px-5 md:px-10 py-4 border-b border-[#d8d6d0] bg-[#f6f5f0] snap-in">
+      <input className="field min-w-0 xl:col-span-4" placeholder="Role title" maxLength={100} value={d.roleTitle} onChange={(e) => setD((current) => ({ ...current, roleTitle: e.target.value }))} data-testid="input-role-title" />
+      <input className="field min-w-0 xl:col-span-4" placeholder="Skills required" maxLength={500} value={d.skillsRequired} onChange={(e) => setD((current) => ({ ...current, skillsRequired: e.target.value }))} data-testid="input-role-skills" />
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] gap-2 xl:col-span-4">
+        <input className="field min-w-0 mono text-center" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2} aria-label="Spots available"
+          value={d.spotsTotal} onChange={(e) => setD((current) => ({ ...current, spotsTotal: e.target.value.replace(/\D/g, '').slice(0, 2) }))} data-testid="input-role-spots" />
+        <button type="button" className="btn btn-signal btn-sm h-12 min-w-[5rem] justify-center whitespace-nowrap px-3" disabled={pending} onClick={() => onSave(d)} data-testid="button-save-role">{pending ? 'Saving…' : 'Save'}</button>
+        <button type="button" className="btn btn-line btn-sm h-12 min-w-[5rem] justify-center whitespace-nowrap px-3" disabled={pending} onClick={onCancel} data-testid="button-cancel-role">Cancel</button>
+      </div>
+      {error && <div className="min-w-0 xl:col-span-12"><FormError msg={error} /></div>}
     </div>
   );
 }
