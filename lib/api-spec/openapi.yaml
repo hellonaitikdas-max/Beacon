@@ -706,10 +706,24 @@ paths:
             schema: { $ref: "#/components/schemas/EventEditInput" }
       responses:
         "200":
-          description: Own event revised and resubmitted; stale versions return 409
+          description: Owner or staff edit; registrations cancelled and recipients notified; stale versions return 409
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CampusEvent" }
+    delete:
+      operationId: deleteEvent
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EventRemovalInput" }
+      responses:
+        "204":
+          description: Event deleted; organiser and registered members notified
+        "409":
+          description: Event changed; reload before confirming deletion again
   /events/{id}/review:
     post:
       operationId: reviewEvent
@@ -1367,6 +1381,13 @@ components:
           required: [expectedVersion]
           properties:
             expectedVersion: { type: integer, minimum: 1 }
+            note: { type: string, maxLength: 200 }
+    EventRemovalInput:
+      type: object
+      required: [expectedVersion]
+      properties:
+        expectedVersion: { type: integer, minimum: 1 }
+        note: { type: string, maxLength: 200 }
     EventReviewInput:
       type: object
       required: [decision, feedback, expectedVersion]

@@ -692,7 +692,16 @@ export interface EventInput {
 export type EventEditInput = EventInput & {
   /** @minimum 1 */
   expectedVersion: number;
+  /** @maxLength 200 */
+  note?: string;
 };
+
+export interface EventRemovalInput {
+  /** @minimum 1 */
+  expectedVersion: number;
+  /** @maxLength 200 */
+  note?: string;
+}
 
 export type EventReviewInputDecision = typeof EventReviewInputDecision[keyof typeof EventReviewInputDecision];
 

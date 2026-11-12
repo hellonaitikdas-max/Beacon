@@ -147,7 +147,7 @@ test("Step 5: tenant-private recruitment, roles, atomic decisions and external l
       await deleteRecruitmentTeam(first, external.id);
       await assert.rejects(recruitmentTeam(first, external.id), status(404));
     });
-    await t.test("registered leaders retain receipts; event withdrawal hides team and blocks recruitment", async () => {
+    await t.test("event edits cancel receipts, hide team and block recruitment", async () => {
       await registerEvent(leader, event.id, { teamId: team.id, expectedVersion: event.version });
       await assert.rejects(deleteRecruitmentTeam(leader, team.id), status(409));
       await applyToTeam(first, team.id, { positionId: roleId, message: "Keep my application accessible." });
@@ -161,7 +161,7 @@ test("Step 5: tenant-private recruitment, roles, atomic decisions and external l
       assert.equal(ownApplication.recruitmentOpen, false);
       await withdrawTeamApplication(first, team.id, ownApplication.applications[0]!.id);
       await assert.rejects(applyToTeam(first, team.id, { positionId: roleId, message: "" }), status(409));
-      assert.equal((await myRegistrations(leader)).length, 1);
+      assert.equal((await myRegistrations(leader)).length, 0);
     });
   } finally {
     if (campusIds.length) {

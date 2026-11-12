@@ -2381,6 +2381,8 @@ export const updateEventBodyOneMaxTeamSizeMin = 2;
 export const updateEventBodyOneMaxTeamSizeMax = 100;
 
 
+export const updateEventBodyTwoNoteMax = 200;
+
 
 
 export const UpdateEventBody = zod.object({
@@ -2398,7 +2400,8 @@ export const UpdateEventBody = zod.object({
   "minTeamSize": zod.int().min(1).max(updateEventBodyOneMinTeamSizeMax).nullable(),
   "maxTeamSize": zod.int().min(updateEventBodyOneMaxTeamSizeMin).max(updateEventBodyOneMaxTeamSizeMax).nullable()
 }).and(zod.object({
-  "expectedVersion": zod.int().min(1)
+  "expectedVersion": zod.int().min(1),
+  "note": zod.string().max(updateEventBodyTwoNoteMax).optional()
 }))
 
 
@@ -2456,6 +2459,26 @@ export const UpdateEventResponse = zod.object({
   "updatedAt": zod.string(),
   "isSaved": zod.boolean().describe('Whether the current member has bookmarked this event')
 }))
+
+
+
+
+
+export const DeleteEventParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+
+export const deleteEventBodyNoteMax = 200;
+
+
+
+export const DeleteEventBody = zod.object({
+  "expectedVersion": zod.int().min(1),
+  "note": zod.string().max(deleteEventBodyNoteMax).optional()
+})
+
+export const DeleteEventResponse = zod.void()
 
 
 /**

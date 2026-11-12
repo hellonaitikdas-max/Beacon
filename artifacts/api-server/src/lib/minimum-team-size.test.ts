@@ -17,7 +17,7 @@ import { HttpError } from "./tenant";
 
 const status = (code: number) => (e: unknown) => e instanceof HttpError && e.status === code;
 
-test("Minimum team size: accepted roster, preserved receipts and concurrent changes", async (t) => {
+test("Minimum team size: accepted roster, cancelled receipts and concurrent changes", async (t) => {
   const token = randomUUID(), campuses: number[] = [];
   try {
     const inserted = await db.insert(institutionsTable).values([
@@ -108,7 +108,7 @@ test("Minimum team size: accepted roster, preserved receipts and concurrent chan
       assert.equal((await myRegistrations(first)).length, 0);
       assert.equal((await myRegistrations(second)).length, 0);
     });
-    await t.test("accepted members can leave below minimum, even after deadline; edits never delete existing receipts", async () => {
+    await t.test("accepted members can leave below minimum; edits cancel existing receipts", async () => {
       team = await recruitmentTeam(leader, team.id);
       await withdrawTeamApplication(first, team.id, team.applications.find((a) => a.applicantId === first.id)!.id);
       team = await recruitmentTeam(leader, team.id);
@@ -122,9 +122,9 @@ test("Minimum team size: accepted roster, preserved receipts and concurrent chan
       await withdrawTeamApplication(second, team.id, team.applications.find((a) => a.applicantId === second.id)!.id);
       const context = await registrationContext(leader, event.id);
       assert.equal(context.teams[0]?.memberCount, 1);
-      assert.ok(context.registration);
+      assert.equal(context.registration, null);
       assert.equal(context.registrationOpen, false);
-      assert.equal((await myRegistrations(leader)).length, 1);
+      assert.equal((await myRegistrations(leader)).length, 0);
     });
     await t.test("registration waits for the roster lock and uses committed membership after a concurrent leave", async () => {
       const e = await makeEvent(2, 2), tm = await makeTeam(e.id, leader, 1);

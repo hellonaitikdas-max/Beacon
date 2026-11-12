@@ -35,6 +35,7 @@ export * from './eventParticipant';
 export * from './eventParticipants';
 export * from './eventRegistration';
 export * from './eventRegistrationContext';
+export * from './eventRemovalInput';
 export * from './eventReviewInput';
 export * from './eventReviewInputDecision';
 export * from './eventSaveState';

@@ -5,9 +5,10 @@ import {
   GetEventSummaryResponse, GetEventParams, GetEventResponse, UpdateEventParams,
   UpdateEventBody, UpdateEventResponse, ReviewEventParams, ReviewEventBody, ReviewEventResponse,
   ListSavedEventsResponse, SaveEventParams, SaveEventResponse, UnsaveEventParams, UnsaveEventResponse,
+  DeleteEventParams, DeleteEventBody,
 } from "@workspace/api-zod";
 import { requireIdentity, requireMembership, HttpError } from "../lib/tenant";
-import { discoverEvents, savedEvents, ownEvents, reviewQueue, eventSummary, findEvent, submitEvent, reviseEvent, decideEvent, validCalendarDate } from "../lib/events";
+import { discoverEvents, savedEvents, ownEvents, reviewQueue, eventSummary, findEvent, submitEvent, reviseEvent, removeEvent, decideEvent, validCalendarDate } from "../lib/events";
 import { setEventSaved } from "../lib/saved-events";
 
 const router: IRouter = Router();
@@ -70,5 +71,12 @@ router.post("/events/:id/review", async (req, res): Promise<void> => {
   const parsed = ReviewEventBody.safeParse(req.body);
   if (!params.success || !parsed.success) throw new HttpError(400, "Choose a valid decision, feedback and event version.");
   res.json(ReviewEventResponse.parse(await decideEvent(req.member, params.data.id, parsed.data)));
+});
+router.delete("/events/:id", async (req, res): Promise<void> => {
+  const params = DeleteEventParams.safeParse(req.params);
+  const parsed = DeleteEventBody.safeParse(req.body);
+  if (!params.success || !parsed.success) throw new HttpError(400, "Provide the event version and an optional note of at most 200 characters.");
+  await removeEvent(req.member, params.data.id, parsed.data.expectedVersion, parsed.data.note);
+  res.sendStatus(204);
 });
 export default router;

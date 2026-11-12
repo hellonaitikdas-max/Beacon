@@ -10,4 +10,6 @@ import type { EventInput } from './eventInput';
 export type EventEditInput = EventInput & {
   /** @minimum 1 */
   expectedVersion: number;
+  /** @maxLength 200 */
+  note?: string;
 };

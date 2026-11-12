@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, gte, ilike, lte, or, sql, type SQL } from "drizzle-orm";
-import { db, eventsTable, membersTable, savedEventsTable, registrationsTable, type Member, type CampusEventRecord } from "@workspace/db";
+import { and, asc, desc, eq, gte, ilike, like, lte, or, sql, type SQL } from "drizzle-orm";
+import { db, eventsTable, membersTable, savedEventsTable, registrationsTable, notificationsTable, teamsTable, type Member, type CampusEventRecord } from "@workspace/db";
 import type { EventInput, EventReviewInput, ListEventsParams } from "@workspace/api-zod";
 import { HttpError } from "./tenant";
 import { insertNotification } from "./notifications";
@@ -119,33 +119,37 @@ export async function submitEvent(actor: Member, input: EventInput) {
   return serialize(event!, actor.name, actor);
 }
 
-export async function reviseEvent(actor: Member, id: number, input: EventInput, expectedVersion: number) {
-  requireSubmitter(actor);
+export async function reviseEvent(actor: Member, id: number, input: EventInput & { note?: string }, expectedVersion: number) {
   const current = await findEvent(actor, id);
-  if (current.organiserId !== actor.id) throw new HttpError(403, "Only the event organiser can edit this submission.");
+  if (current.organiserId !== actor.id && !canReview(actor)) throw new HttpError(403, "Only the event organiser, faculty or admin can edit this submission.");
+  const note = mutationNote(input.note);
   const draft = validateEventDraft(input);
   const event = await db.transaction(async (tx) => {
     await lockSchedule(tx, actor.institutionId);
-    // Same event lock as registration: prevent changing participation mode after
-    // accepting receipts, including a registration committing during this edit.
+    // Serialize against registration so no receipt can survive an edit unnoticed.
     const [locked] = await tx.select().from(eventsTable).where(and(
-      eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.organiserId, actor.id),
+      eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId),
     )).for("update");
     if (!locked || locked.version !== expectedVersion) return undefined;
     const venue = await resolveVenue(tx, actor.institutionId, input);
     await assertVenueAvailable(tx, actor.institutionId, { ...draft, ...venue }, id);
-    if (locked.participationType !== draft.participationType) {
-      const [registration] = await tx.select({ id: registrationsTable.id }).from(registrationsTable)
-        .where(and(eq(registrationsTable.eventId, id), eq(registrationsTable.institutionId, actor.institutionId))).limit(1);
-      if (registration) throw new HttpError(409, "Participation type cannot change after members register. Keep the existing type to preserve their registrations.");
-    }
     const [updated] = await tx.update(eventsTable).set({ ...draft, ...venue, status: "pending", adminFeedback: null, reviewedBy: null, updatedAt: new Date(), version: sql`${eventsTable.version} + 1` })
-      .where(and(eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.organiserId, actor.id), eq(eventsTable.version, expectedVersion))).returning();
-    if (updated && locked.status !== "pending") {
+      .where(and(eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId), eq(eventsTable.version, expectedVersion))).returning();
+    if (updated) {
+      const cancelled = await tx.delete(registrationsTable).where(and(
+        eq(registrationsTable.eventId, id), eq(registrationsTable.institutionId, actor.institutionId),
+      )).returning({ memberId: registrationsTable.memberId });
+      for (const receipt of cancelled) await insertNotification(tx, {
+        institutionId: actor.institutionId, recipientId: receipt.memberId, kind: "event_status",
+        sourceKey: `event:${id}:version:${updated.version}:registration-cancelled`,
+        title: "Event changed — registration cancelled",
+        body: `“${locked.title}” was edited. Your registration was cancelled. Register again after faculty approval.${note ? ` Note: ${note}` : ""}`,
+        href: "/workspace/my-registrations",
+      });
       await insertNotification(tx, {
         institutionId: actor.institutionId, recipientId: updated.organiserId, kind: "event_status",
         sourceKey: `event:${updated.id}:version:${updated.version}`, title: "Event pending review",
-        body: `Your revised event “${updated.title}” is pending faculty review again.`,
+        body: `“${updated.title}” edited by ${canReview(actor) ? "faculty/admin" : "organiser"}. Pending review; registrations cancelled.${note ? ` Note: ${note}` : ""}`,
         href: `/workspace/events/${updated.id}`,
       });
     }
@@ -153,7 +157,49 @@ export async function reviseEvent(actor: Member, id: number, input: EventInput, 
     return updated;
   });
   if (!event) throw new HttpError(409, "This event has changed since you opened it. Your draft was not saved. Reload the latest version before trying again.");
-  return serialize(event, actor.name, actor, current.isSaved);
+  return serialize(event, current.organiserName, actor, current.isSaved);
+}
+
+function mutationNote(note?: string) {
+  if (note !== undefined && (typeof note !== "string" || note.length > 200)) throw new HttpError(400, "Keep the optional note within 200 characters.");
+  return note?.trim() ?? "";
+}
+
+export async function removeEvent(actor: Member, id: number, expectedVersion: number, rawNote?: string) {
+  const current = await findEvent(actor, id);
+  if (current.organiserId !== actor.id && !canReview(actor)) throw new HttpError(403, "Only the event organiser, faculty or admin can delete this event.");
+  const note = mutationNote(rawNote);
+  await db.transaction(async (tx) => {
+    await lockSchedule(tx, actor.institutionId);
+    // Team registration/recruitment locks teams before their event. Follow the
+    // same order before cascading team deletion to avoid reciprocal row waits.
+    await tx.select({ id: teamsTable.id }).from(teamsTable).where(and(
+      eq(teamsTable.eventId, id), eq(teamsTable.institutionId, actor.institutionId),
+    )).orderBy(asc(teamsTable.id)).for("update");
+    const [locked] = await tx.select().from(eventsTable).where(and(
+      eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId),
+    )).for("update");
+    if (!locked || locked.version !== expectedVersion) throw new HttpError(409, "This event has changed. Reload before confirming deletion again.");
+    const receipts = await tx.select({ memberId: registrationsTable.memberId }).from(registrationsTable).where(and(
+      eq(registrationsTable.eventId, id), eq(registrationsTable.institutionId, actor.institutionId),
+    ));
+    // A previous edit may already have cancelled their receipt. Those members
+    // still registered for this event and need its final deletion notice too.
+    const cancelled = await tx.select({ memberId: notificationsTable.recipientId }).from(notificationsTable).where(and(
+      eq(notificationsTable.institutionId, actor.institutionId),
+      eq(notificationsTable.kind, "event_status"),
+      like(notificationsTable.sourceKey, `event:${id}:version:%:registration-cancelled`),
+    ));
+    for (const recipientId of new Set([locked.organiserId, ...receipts.map((r) => r.memberId), ...cancelled.map((r) => r.memberId)])) {
+      await insertNotification(tx, {
+        institutionId: actor.institutionId, recipientId, kind: "event_status",
+        sourceKey: `event:${id}:deleted`, title: "Event deleted",
+        body: `“${locked.title}” was deleted by ${canReview(actor) ? "faculty/admin" : "the organiser"}. Any registration was cancelled.${note ? ` Note: ${note}` : ""}`,
+        href: "/workspace/discover",
+      });
+    }
+    await tx.delete(eventsTable).where(and(eq(eventsTable.id, id), eq(eventsTable.institutionId, actor.institutionId)));
+  });
 }
 
 export async function decideEvent(actor: Member, id: number, input: EventReviewInput) {

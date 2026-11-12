@@ -12,7 +12,7 @@
     "test:travel": "tsx --test src/lib/travel.test.ts",
     "test:community": "tsx --test src/lib/community.test.ts",
     "test:opportunities": "tsx --test src/lib/notifications-opportunities.test.ts",
-    "test:events": "tsx --test src/lib/events.test.ts src/lib/calendar.test.ts src/lib/registrations.test.ts src/lib/participant-csv.test.ts src/lib/teams.test.ts src/lib/minimum-team-size.test.ts"
+    "test:events": "tsx --test src/lib/events.test.ts src/lib/event-management.test.ts src/lib/calendar.test.ts src/lib/registrations.test.ts src/lib/participant-csv.test.ts src/lib/teams.test.ts src/lib/minimum-team-size.test.ts"
   },
   "dependencies": {
     "@clerk/express": "^2.1.88",

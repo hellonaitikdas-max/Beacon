@@ -13,6 +13,7 @@ import {
   getListTeamsQueryKey,
   getListVenueConflictsQueryKey,
   getListExternalBoardQueryKey,
+  getListNotificationsQueryKey,
 } from '@workspace/api-client-react';
 import type { CampusEvent, ContactMember, EventCategory, EventInput, EventInputParticipationType, EventStatus, Role } from '@workspace/api-client-react';
 
@@ -195,6 +196,7 @@ export function validateEvent(f: EventFormState): { errors: FormErrors; input: E
 }
 
 export function invalidateEvents(qc: QueryClient, id?: number) {
+  qc.invalidateQueries({ queryKey: getListNotificationsQueryKey() });
   qc.invalidateQueries({ queryKey: getListTeamsQueryKey() });
   qc.invalidateQueries({ predicate: (q) => typeof q.queryKey[0] === 'string' && q.queryKey[0].startsWith('/api/teams/') });
   qc.invalidateQueries({ queryKey: getListEventsQueryKey() });

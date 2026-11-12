@@ -7,7 +7,7 @@ import { PageHead } from '@/components/workspace-shell';
 import { ErrorPanel } from '@/components/brand';
 import { EventForm, OrganiserGate, StatusTag } from '@/components/events';
 import { useToast } from '@/hooks/use-toast';
-import { errMessage, errStatus } from '@/lib/beacon';
+import { canManage, errMessage, errStatus } from '@/lib/beacon';
 import { canOrganise, eventToForm, invalidateEvents, useTitle } from '@/lib/events';
 
 function isVersionConflict(msg: string) {
@@ -67,15 +67,14 @@ export function EditEvent({ me, id }: { me: Member; id: number }) {
   }, [currentSnap, data, id, isFetchedAfterMount, isFetching, error]);
 
   const head = <PageHead index="03" eyebrow={`Event #${valid ? id : '—'}`} title="Revise event" />;
-  if (!canOrganise(me.role)) return <>{head}<OrganiserGate /></>;
   if (!valid || errStatus(error) === 404) return <>{head}<div className="px-5 md:px-10 py-8"><ErrorPanel message="This event does not exist in your institution." /></div></>;
   if (error && !currentSnap) return <>{head}<div className="px-5 md:px-10 py-8"><ErrorPanel message={errMessage(error, 'Could not load the event.')} onRetry={() => refetch()} /></div></>;
   if (isLoading || !currentSnap) return <>{head}<div className="px-5 md:px-10 py-8"><div className="h-[520px] max-w-5xl skeleton-bar" /></div></>;
-  if (currentSnap.organiserId !== me.id) {
-    return <>{head}<div className="px-5 md:px-10 py-8"><ErrorPanel message="Only the organiser who submitted this event can edit it." /><Link href={`/workspace/events/${id}`} className="btn btn-line btn-sm mt-4" data-testid="link-back-detail">View event</Link></div></>;
+  if (currentSnap.organiserId !== me.id && !canManage(me.role)) {
+    return <>{head}<div className="px-5 md:px-10 py-8"><ErrorPanel message="Only the organiser, faculty or admin can edit this event." /><Link href={`/workspace/events/${id}`} className="btn btn-line btn-sm mt-4" data-testid="link-back-detail">View event</Link></div></>;
   }
   return (
-    <EditInner key={`${id}-${formKey}`} snap={currentSnap} reload={async () => {
+    <EditInner key={`${id}-${formKey}`} me={me} snap={currentSnap} reload={async () => {
       const r = await refetch();
       if (r.error) throw r.error;
       if (r.data) { setSnap(r.data); setFormKey((k) => k + 1); }
@@ -83,7 +82,7 @@ export function EditEvent({ me, id }: { me: Member; id: number }) {
   );
 }
 
-function EditInner({ snap, reload }: { snap: CampusEvent; reload: () => Promise<void> }) {
+function EditInner({ me, snap, reload }: { me: Member; snap: CampusEvent; reload: () => Promise<void> }) {
   const [, nav] = useLocation();
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -92,6 +91,8 @@ function EditInner({ snap, reload }: { snap: CampusEvent; reload: () => Promise<
   const [conflict, setConflict] = useState(false);
   const [reloading, setReloading] = useState(false);
   const [reloadError, setReloadError] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+  const [acknowledged, setAcknowledged] = useState(false);
 
   return (
     <>
@@ -105,8 +106,12 @@ function EditInner({ snap, reload }: { snap: CampusEvent; reload: () => Promise<
             <p className="p-4 text-[15px] whitespace-pre-wrap">{snap.adminFeedback}</p>
           </div>
         )}
-        <div className="border-l-4 border-[#e5a000] bg-white px-4 py-3 text-[14px]">Saving any change resubmits this event. Its status returns to <b>pending review</b>.</div>
-        <EventForm initial={eventToForm(snap)} submitLabel="Save and resubmit" pending={update.isPending} approvedWarning={snap.status === 'approved'}
+        <div className="border-l-4 border-[#e5a000] bg-white px-4 py-3 text-[14px]">
+          <p>Saving any change returns this event to <b>pending review</b>, cancels all existing registrations, and notifies registered members. They must register again after approval. Event teams are kept.</p>
+          <label className="flex items-start gap-3 mt-3"><input type="checkbox" checked={acknowledged} onChange={(e) => setAcknowledged(e.target.checked)} data-testid="checkbox-cancel-registrations" /><span>I understand that existing registrations will be cancelled.</span></label>
+        </div>
+        {canManage(me.role) && <label className="block space-y-2"><span className="eyebrow">Note to organiser and registered members (optional)</span><textarea className="field" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} aria-label="Event edit note" /></label>}
+        <EventForm initial={eventToForm(snap)} submitLabel="Save and resubmit" pending={update.isPending} manage={me.role === 'admin'}
           onCancel={() => nav(`/workspace/events/${snap.id}`)}
           serverError={conflict ? (
             <div className="border border-[#d9232e] bg-white" role="alert" data-testid="panel-conflict">
@@ -128,7 +133,8 @@ function EditInner({ snap, reload }: { snap: CampusEvent; reload: () => Promise<
           ) : err ? <ServerError msg={err} /> : undefined}
           onSubmit={(input) => {
             setErr(null); setConflict(false);
-            update.mutate({ id: snap.id, data: { ...input, expectedVersion: snap.version } }, {
+            if (!acknowledged) { setErr('Confirm that existing registrations will be cancelled before saving.'); return; }
+            update.mutate({ id: snap.id, data: { ...input, expectedVersion: snap.version, note: canManage(me.role) ? note : undefined } }, {
               onSuccess: (ev) => {
                 invalidateEvents(qc, ev.id);
                 toast({ title: 'Resubmitted for review', description: ev.title });

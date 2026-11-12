@@ -77,13 +77,14 @@ test("Step 4 registration: leader-only enrolment, deadlines, duplicates and tena
       assert.equal((await myRegistrations(foreign)).length, 0);
       await assert.rejects(db.insert(registrationsTable).values({ institutionId: ids[0]!, eventId: teamEvent.id, memberId: other.id, teamId: ownTeam.id }));
     });
-    await t.test("approval withdrawal preserves receipts, blocks registration and forbids type conversion", async () => {
-      await assert.rejects(reviseEvent(owner, teamEvent.id, input, teamEvent.version), status(409));
+    await t.test("editing cancels receipts, preserves teams and blocks registration until reapproval", async () => {
       teamEvent = await reviseEvent(owner, teamEvent.id, { ...input, participationType: "team", minTeamSize: 1, maxTeamSize: 4 }, teamEvent.version);
-      assert.equal((await myRegistrations(leader)).find((r) => r.eventId === teamEvent.id)?.eventStatus, "pending");
-      assert.equal((await eventParticipants(owner, teamEvent.id)).total, 1);
+      assert.equal((await myRegistrations(leader)).find((r) => r.eventId === teamEvent.id), undefined);
+      assert.equal((await eventParticipants(owner, teamEvent.id)).total, 0);
+      assert.equal((await db.select().from(teamsTable).where(eq(teamsTable.id, ownTeam.id))).length, 1);
       await assert.rejects(registerEvent(other, teamEvent.id, { teamId: null, expectedVersion: teamEvent.version }), status(409));
       teamEvent = await approve(teamEvent.id, teamEvent.version);
+      await registerEvent(leader, teamEvent.id, { teamId: ownTeam.id, expectedVersion: teamEvent.version });
     });
     await t.test("server wall clock rejects registrations and team creation after deadline", async () => {
       await db.update(eventsTable).set({ registrationDeadline: new Date(Date.now() - 1000) })

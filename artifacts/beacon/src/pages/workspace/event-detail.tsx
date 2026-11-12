@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'wouter';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useGetEvent, getGetEventQueryKey } from '@workspace/api-client-react';
-import type { EventReviewInputDecision, Member } from '@workspace/api-client-react';
+import type { CampusEvent, EventReviewInputDecision, Member } from '@workspace/api-client-react';
 import { PageHead } from '@/components/workspace-shell';
 import { ErrorPanel } from '@/components/brand';
 import { CategoryTag, StatusTag } from '@/components/events';
@@ -12,8 +12,9 @@ import { EventContacts } from '@/components/event-contacts';
 import { EventSaveActions } from '@/components/save-actions';
 import { ReviewDialog } from '@/components/review-dialog';
 import { ReviewActions } from '@/pages/workspace/review';
+import { EventDeleteDialog } from '@/components/event-delete-dialog';
 import { canManage, errMessage, errStatus } from '@/lib/beacon';
-import { canOrganise, participationText, dateParts, fmtEventDate, fmtTimestampIST, useTitle } from '@/lib/events';
+import { participationText, dateParts, fmtEventDate, fmtTimestampIST, useTitle } from '@/lib/events';
 
 export default function EventDetail({ me, id }: { me: Member; id: number }) {
   const valid = Number.isInteger(id) && id > 0;
@@ -22,6 +23,7 @@ export default function EventDetail({ me, id }: { me: Member; id: number }) {
   });
   useTitle(e ? e.title : 'Event');
   const [decision, setDecision] = useState<EventReviewInputDecision | null>(null);
+  const [deleting, setDeleting] = useState<CampusEvent | null>(null);
 
   if (!valid || errStatus(error) === 404) {
     return <><PageHead index="02" eyebrow="Event" title="Not found" /><div className="px-5 md:px-10 py-8"><ErrorPanel message="This event does not exist or is not visible to you." /><Link href="/workspace/discover" className="btn btn-line btn-sm mt-4" data-testid="link-back-discover">Back to discover</Link></div></>;
@@ -82,7 +84,7 @@ export default function EventDetail({ me, id }: { me: Member; id: number }) {
             <p className="p-5 text-[15px] whitespace-pre-wrap">{e.adminFeedback}</p>
           </div>
         )}
-        {owner && (
+        {(owner || canManage(me.role)) && (
           <div className="lg:col-span-12 bg-[#f6f5f0] p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <p className="text-[14.5px] text-[#3a3a37] max-w-[60ch]">
               {e.status === 'approved' ? 'This event is live on the timetable. Editing it pulls it back into review until faculty approve again.'
@@ -90,10 +92,9 @@ export default function EventDetail({ me, id }: { me: Member; id: number }) {
                 : 'Address the feedback and resubmit. Saving sends it back to the review queue.'}
             </p>
             <div className="flex flex-wrap gap-2 shrink-0">
-            <Link href={`/workspace/events/${e.id}/participants`} className="btn btn-ink btn-sm" data-testid="link-participants">Participants <ArrowRight size={14} /></Link>
-            {canOrganise(me.role)
-              ? <Link href={`/workspace/events/${e.id}/edit`} className="btn btn-signal btn-sm shrink-0" data-testid="link-edit-event">{e.status === 'pending' ? 'Edit' : 'Revise and resubmit'} <ArrowRight size={14} /></Link>
-              : <Link href="/workspace/profile" className="btn btn-line btn-sm shrink-0" data-testid="link-enable-organiser">Enable organiser mode to edit</Link>}
+            {owner && <Link href={`/workspace/events/${e.id}/participants`} className="btn btn-ink btn-sm" data-testid="link-participants">Participants <ArrowRight size={14} /></Link>}
+            <Link href={`/workspace/events/${e.id}/edit`} className="btn btn-signal btn-sm shrink-0" data-testid="link-edit-event">Edit event <ArrowRight size={14} /></Link>
+            <button className="btn btn-danger btn-sm" onClick={() => setDeleting(e)} data-testid="button-delete-event">Delete event</button>
             </div>
           </div>
         )}
@@ -106,6 +107,7 @@ export default function EventDetail({ me, id }: { me: Member; id: number }) {
       </div>
       {e.participationType === 'team' && <EventTeams e={e} me={me} />}
       <ReviewDialog event={decision ? e : null} decision={decision} onClose={() => setDecision(null)} />
+      <EventDeleteDialog event={deleting} staff={canManage(me.role)} onClose={() => setDeleting(null)} />
     </>
   );
 }

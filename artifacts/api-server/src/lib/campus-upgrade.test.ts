@@ -104,7 +104,6 @@ test("Campus upgrade: bookings, invitations, volunteers, folders, external teams
       await registerEvent(peer, event.id, { teamId: null, expectedVersion: approved.version });
       assert.equal((await myRegistrations(peer))[0]?.participationType, "volunteer");
       await assert.rejects(registerEvent(peer, event.id, { teamId: null, expectedVersion: approved.version }), status(409));
-      await assert.rejects(reviseEvent(org, event.id, { ...draft, startTime: "14:00", endTime: "15:00" }, approved.version), status(409));
       await withdrawVolunteer(peer, event.id);
       assert.equal((await myRegistrations(peer)).length, 0);
       await assert.rejects(withdrawVolunteer(peer, first.id), status(400));

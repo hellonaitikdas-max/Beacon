@@ -56,9 +56,9 @@ export default function Members({ me }: { me: Member }) {
   return (
     <>
       <PageHead index="06" eyebrow="Membership directory" title="Members">
-        <label className="relative w-full md:w-[300px]">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#52524e]" />
-          <input className="field pl-10 h-11" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} data-testid="input-search-members" />
+        <label className="relative block w-full md:w-[300px]">
+          <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#52524e]" />
+          <input className="field field-search h-11" aria-label="Search members by name or email" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} data-testid="input-search-members" />
         </label>
       </PageHead>
       <div className="px-5 md:px-10 py-8">
