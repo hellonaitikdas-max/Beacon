@@ -3,7 +3,7 @@ import * as schema from "@workspace/api-zod";
 import { HttpError, requireIdentity, requireMembership } from "../lib/tenant";
 import { travelOptions } from "../lib/travel-context";
 import { listTravelRoutes, getTravelRoute } from "../lib/travel-reads";
-import { createTravelRoute, updateTravelRoute, deleteTravelRoute, setTravelTeam } from "../lib/travel-writes";
+import { createTravelRoute, updateTravelRoute, deleteTravelRoute, setTravelTeam, requestTravelLink } from "../lib/travel-writes";
 
 const router: IRouter = Router();
 router.use("/travel", requireIdentity, requireMembership);
@@ -24,6 +24,10 @@ router.post("/travel/routes", async (req, res) => {
 router.get("/travel/routes/:id", async (req, res) => {
   const { id } = parse(schema.GetTravelRouteParams, req.params);
   res.json(schema.GetTravelRouteResponse.parse(await getTravelRoute(req.member, id)));
+});
+router.post("/travel/routes/:id/matches/:matchId/request", async (req, res) => {
+  const { id, matchId } = parse(schema.RequestTravelLinkParams, req.params);
+  res.json(schema.RequestTravelLinkResponse.parse(await requestTravelLink(req.member, id, matchId)));
 });
 router.put("/travel/routes/:id", async (req, res) => {
   const { id } = parse(schema.UpdateTravelRouteParams, req.params);

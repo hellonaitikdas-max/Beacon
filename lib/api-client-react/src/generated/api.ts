@@ -82,6 +82,7 @@ import type {
   TeamDetailsInput,
   TeamPositionInput,
   TravelDeleteInput,
+  TravelLinkRequestResult,
   TravelOptions,
   TravelRoute,
   TravelRouteEditInput,
@@ -2838,6 +2839,76 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCreateTravelRouteMutationOptions(options), queryClient);
+    }
+
+export const getRequestTravelLinkUrl = (id: number,
+    matchId: number,) => {
+
+
+
+
+  return `/api/travel/routes/${id}/matches/${matchId}/request`
+}
+
+export const requestTravelLink = async (id: number,
+    matchId: number, options?: Parameters<typeof customFetch>[1]): Promise<TravelLinkRequestResult> => {
+
+  return customFetch<TravelLinkRequestResult>(getRequestTravelLinkUrl(id,matchId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRequestTravelLinkMutationKey = () => ['requestTravelLink'] as const;
+
+export const getRequestTravelLinkMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestTravelLink>>, TError,RequestTravelLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestTravelLink>>, TError,RequestTravelLinkMutationVariables, TContext> => {
+
+const mutationKey = getRequestTravelLinkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestTravelLink>>, RequestTravelLinkMutationVariables> = (props) => {
+          const {id,matchId} = props ?? {};
+
+          return  requestTravelLink(id,matchId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestTravelLinkMutationResult = NonNullable<Awaited<ReturnType<typeof requestTravelLink>>>
+
+    export type RequestTravelLinkMutationError = ErrorType<unknown>
+    export type RequestTravelLinkMutationVariables = {id: number;matchId: number}
+
+    export const useRequestTravelLink = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestTravelLink>>, TError,RequestTravelLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof requestTravelLink>>,
+        TError,
+        RequestTravelLinkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestTravelLinkMutationOptions(options), queryClient);
     }
 
 export const getGetTravelRouteUrl = (id: number,) => {

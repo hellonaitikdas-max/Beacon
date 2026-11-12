@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useDeleteTravelRoute, useGetTravelOptions, useGetTravelRoute, useUpdateTravelRoute, getGetTravelOptionsQueryKey, getGetTravelRouteQueryKey } from '@workspace/api-client-react';
+import { useDeleteTravelRoute, useGetTravelOptions, useGetTravelRoute, useUpdateTravelRoute, useRequestTravelLink, getGetTravelOptionsQueryKey, getGetTravelRouteQueryKey, getListNotificationsQueryKey } from '@workspace/api-client-react';
 import type { Member, TravelRoute } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
 import { ErrorPanel, SkeletonRows } from '@/components/brand';
@@ -30,7 +30,10 @@ function Detail({ me, id }: { me: Member; id: number }) {
   const opts = useGetTravelOptions({ query: { queryKey: getGetTravelOptionsQueryKey(), refetchInterval: 15000, refetchOnMount: 'always' } });
   const update = useUpdateTravelRoute();
   const del = useDeleteTravelRoute();
+  const requestRideLink = useRequestTravelLink();
   const [snapshot, setSnapshot] = useState<TravelRoute | null>(null);
+  const [requestingMatchId, setRequestingMatchId] = useState<number | null>(null);
+  const [requestedMatchIds, setRequestedMatchIds] = useState<number[]>([]);
   const [formKey, setFormKey] = useState(0);
   const [serverError, setServerError] = useState<{ msg: string; stale: boolean } | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
@@ -60,6 +63,24 @@ function Detail({ me, id }: { me: Member; id: number }) {
     }
   };
   const eventLabel = r.event ? (r.eventAvailable ? r.event.title : 'Current event (no longer available)') : '';
+  const sendRideLinkRequest = async (matchId: number) => {
+    setRequestingMatchId(matchId);
+    try {
+      const result = await requestRideLink.mutateAsync({ id: r.id, matchId });
+      if (result.sent) {
+        setRequestedMatchIds((ids) => [...new Set([...ids, matchId])]);
+        toast({ title: 'Ride-link request sent', description: 'The matched trip owner was notified and can contact you by email.' });
+        qc.invalidateQueries({ queryKey: getListNotificationsQueryKey() });
+      } else {
+        setRequestedMatchIds((ids) => [...new Set([...ids, matchId])]);
+        toast({ title: 'Request already sent', description: 'The matched trip owner has already received your request.' });
+      }
+    } catch (e) {
+      toast({ title: 'Could not send request', description: errMessage(e), variant: 'destructive' });
+    } finally {
+      setRequestingMatchId(null);
+    }
+  };
 
   return (
     <>
@@ -127,7 +148,8 @@ function Detail({ me, id }: { me: Member; id: number }) {
         </section>
         <section className="border-b border-[#d8d6d0]">
           <div className="px-5 md:px-10 py-4 border-b border-[#d8d6d0] flex items-center gap-3"><span className="mono text-[11px] text-[#ff3b00]">B</span><span className="eyebrow">Possible matches</span><span className="mono text-[11px] ml-auto">{String(r.matches.length).padStart(2, '0')}</span></div>
-          <MatchList matches={r.matches} destination={r.destination} date={r.travelDate} />
+          <MatchList matches={r.matches} destination={r.destination} date={r.travelDate} canRequest={owner && !gone}
+            routeOwnerId={r.creatorId} meId={me.id} requestingId={requestingMatchId} requestedIds={requestedMatchIds} onRequest={sendRideLinkRequest} />
         </section>
       </div>
     </>

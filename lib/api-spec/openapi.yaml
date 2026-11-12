@@ -354,6 +354,18 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/TravelRoute" }
+  /travel/routes/{id}/matches/{matchId}/request:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      - { name: matchId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    post:
+      operationId: requestTravelLink
+      responses:
+        "200":
+          description: A same-campus matched trip owner was notified; duplicate requests are not resent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TravelLinkRequestResult" }
   /travel/routes/{id}:
     parameters:
       - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
@@ -1017,7 +1029,7 @@ components:
       required: [id, kind, title, body, href, isRead, readAt, createdAt]
       properties:
         id: { type: integer }
-        kind: { type: string, enum: [event_status, team_join_request, team_application_accepted, external_team_created, poc_invitation, poc_response] }
+        kind: { type: string, enum: [event_status, team_join_request, team_application_accepted, external_team_created, poc_invitation, poc_response, travel_match, travel_link_request] }
         invitationId: { type: ["integer", "null"] }
         invitationStatus: { type: ["string", "null"], enum: [pending, accepted, declined, null] }
         title: { type: string }
@@ -1146,9 +1158,10 @@ components:
         expectedVersion: { type: integer, minimum: 1 }
     TravelMatch:
       type: object
-      required: [id, creatorName, origin, destination, travelDate, travelTime, type, seatsAvailable, budgetInr, timeDifferenceMinutes]
+      required: [id, creatorId, creatorName, origin, destination, travelDate, travelTime, type, seatsAvailable, budgetInr, timeDifferenceMinutes]
       properties:
         id: { type: integer }
+        creatorId: { type: integer }
         creatorName: { type: string }
         origin: { type: string }
         destination: { type: string }
@@ -1158,6 +1171,11 @@ components:
         seatsAvailable: { type: integer }
         budgetInr: { type: number }
         timeDifferenceMinutes: { type: integer }
+    TravelLinkRequestResult:
+      type: object
+      required: [sent]
+      properties:
+        sent: { type: boolean }
     TravelLinkedTeam:
       type: object
       required: [id, name, leaderId]

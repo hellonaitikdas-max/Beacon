@@ -16,4 +16,6 @@ export const NotificationKind = {
   external_team_created: 'external_team_created',
   poc_invitation: 'poc_invitation',
   poc_response: 'poc_response',
+  travel_match: 'travel_match',
+  travel_link_request: 'travel_link_request',
 } as const;

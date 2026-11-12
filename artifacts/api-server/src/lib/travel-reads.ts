@@ -40,7 +40,7 @@ export async function listTravelRoutes(actor: Member): Promise<TravelRoute[]> {
       const difference = minuteOfDay(other.travelTime) - minuteOfDay(r.travelTime);
       if (other.id === r.id || other.destinationKey !== r.destinationKey || other.travelDate !== r.travelDate ||
         Math.abs(difference) > 120 || departureTime(r.travelDate, r.travelTime) <= now || departureTime(other.travelDate, other.travelTime) <= now) return [];
-      return [{ id: other.id, creatorName: name, origin: other.origin, destination: other.destination,
+      return [{ id: other.id, creatorId: other.creatorId, creatorName: name, origin: other.origin, destination: other.destination,
         travelDate: other.travelDate, travelTime: other.travelTime, type: other.type,
         seatsAvailable: other.seatsAvailable, budgetInr: other.budgetPaise / 100, timeDifferenceMinutes: difference }];
     }).sort((a, b) => Math.abs(a.timeDifferenceMinutes) - Math.abs(b.timeDifferenceMinutes) || a.travelTime.localeCompare(b.travelTime) || a.id - b.id);

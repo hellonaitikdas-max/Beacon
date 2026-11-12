@@ -335,7 +335,7 @@ export const RemoveSamplesResponse = zod.object({
 
 export const ListNotificationsResponseItem = zod.object({
   "id": zod.int(),
-  "kind": zod.enum(['event_status', 'team_join_request', 'team_application_accepted', 'external_team_created', 'poc_invitation', 'poc_response']),
+  "kind": zod.enum(['event_status', 'team_join_request', 'team_application_accepted', 'external_team_created', 'poc_invitation', 'poc_response', 'travel_match', 'travel_link_request']),
   "invitationId": zod.int().nullish(),
   "invitationStatus": zod.union([zod.literal('pending'),zod.literal('accepted'),zod.literal('declined'),zod.literal(null)]).nullish(),
   "title": zod.string(),
@@ -361,7 +361,7 @@ export const SetNotificationReadBody = zod.object({
 
 export const SetNotificationReadResponse = zod.object({
   "id": zod.int(),
-  "kind": zod.enum(['event_status', 'team_join_request', 'team_application_accepted', 'external_team_created', 'poc_invitation', 'poc_response']),
+  "kind": zod.enum(['event_status', 'team_join_request', 'team_application_accepted', 'external_team_created', 'poc_invitation', 'poc_response', 'travel_match', 'travel_link_request']),
   "invitationId": zod.int().nullish(),
   "invitationStatus": zod.union([zod.literal('pending'),zod.literal('accepted'),zod.literal('declined'),zod.literal(null)]).nullish(),
   "title": zod.string(),
@@ -375,7 +375,7 @@ export const SetNotificationReadResponse = zod.object({
 
 export const MarkAllNotificationsReadResponseItem = zod.object({
   "id": zod.int(),
-  "kind": zod.enum(['event_status', 'team_join_request', 'team_application_accepted', 'external_team_created', 'poc_invitation', 'poc_response']),
+  "kind": zod.enum(['event_status', 'team_join_request', 'team_application_accepted', 'external_team_created', 'poc_invitation', 'poc_response', 'travel_match', 'travel_link_request']),
   "invitationId": zod.int().nullish(),
   "invitationStatus": zod.union([zod.literal('pending'),zod.literal('accepted'),zod.literal('declined'),zod.literal(null)]).nullish(),
   "title": zod.string(),
@@ -611,6 +611,7 @@ export const ListTravelRoutesResponseItem = zod.object({
   "hasLinkedTeams": zod.boolean(),
   "matches": zod.array(zod.object({
   "id": zod.int(),
+  "creatorId": zod.int(),
   "creatorName": zod.string(),
   "origin": zod.string(),
   "destination": zod.string(),
@@ -684,6 +685,7 @@ export const CreateTravelRouteResponse = zod.object({
   "hasLinkedTeams": zod.boolean(),
   "matches": zod.array(zod.object({
   "id": zod.int(),
+  "creatorId": zod.int(),
   "creatorName": zod.string(),
   "origin": zod.string(),
   "destination": zod.string(),
@@ -697,6 +699,20 @@ export const CreateTravelRouteResponse = zod.object({
   "version": zod.int(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
+})
+
+
+
+
+
+
+export const RequestTravelLinkParams = zod.object({
+  "id": zod.coerce.number().int().min(1),
+  "matchId": zod.coerce.number().int().min(1)
+})
+
+export const RequestTravelLinkResponse = zod.object({
+  "sent": zod.boolean()
 })
 
 
@@ -735,6 +751,7 @@ export const GetTravelRouteResponse = zod.object({
   "hasLinkedTeams": zod.boolean(),
   "matches": zod.array(zod.object({
   "id": zod.int(),
+  "creatorId": zod.int(),
   "creatorName": zod.string(),
   "origin": zod.string(),
   "destination": zod.string(),
@@ -817,6 +834,7 @@ export const UpdateTravelRouteResponse = zod.object({
   "hasLinkedTeams": zod.boolean(),
   "matches": zod.array(zod.object({
   "id": zod.int(),
+  "creatorId": zod.int(),
   "creatorName": zod.string(),
   "origin": zod.string(),
   "destination": zod.string(),
@@ -887,6 +905,7 @@ export const LinkTravelTeamResponse = zod.object({
   "hasLinkedTeams": zod.boolean(),
   "matches": zod.array(zod.object({
   "id": zod.int(),
+  "creatorId": zod.int(),
   "creatorName": zod.string(),
   "origin": zod.string(),
   "destination": zod.string(),
@@ -940,6 +959,7 @@ export const UnlinkTravelTeamResponse = zod.object({
   "hasLinkedTeams": zod.boolean(),
   "matches": zod.array(zod.object({
   "id": zod.int(),
+  "creatorId": zod.int(),
   "creatorName": zod.string(),
   "origin": zod.string(),
   "destination": zod.string(),

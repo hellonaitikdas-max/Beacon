@@ -21,6 +21,8 @@ const KIND_LABEL: Record<Notification['kind'], string> = {
   external_team_created: 'EXTERNAL EVENT',
   poc_invitation: 'CONTACT INVITE',
   poc_response: 'CONTACT REPLY',
+  travel_match: 'TRAVEL MATCH',
+  travel_link_request: 'RIDE LINK REQUEST',
 };
 
 const PAGE = 12;
@@ -163,7 +165,7 @@ export function NotificationBell() {
                       <span>{fmtDate(n.createdAt)} {fmtTime(n.createdAt)}</span>
                     </div>
                     <div className={`text-[14px] mt-1 leading-snug ${n.isRead ? 'font-medium' : 'font-bold'}`}>{n.title}</div>
-                    <div className="text-[13px] text-[#3a3a37] mt-0.5 line-clamp-2">{n.body}</div>
+                    <div className={`text-[13px] text-[#3a3a37] mt-0.5 ${n.kind === 'travel_match' || n.kind === 'travel_link_request' ? 'break-words' : 'line-clamp-2'}`}>{n.body}</div>
                   </Link>
                   {n.kind === 'poc_invitation' && n.invitationId != null && (
                     <div className="px-4 pt-1 flex flex-wrap items-center gap-2" data-testid={`panel-invitation-${n.id}`}>

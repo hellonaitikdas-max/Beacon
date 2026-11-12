@@ -28,7 +28,7 @@ export function CoordinationNote() {
   return (
     <div className="flex gap-3 border-l-4 border-[#e5a000] bg-[#fdf6e3] px-4 py-3 text-[13.5px] text-[#3a3a37]" data-testid="note-coordination">
       <ShieldAlert size={16} className="shrink-0 mt-0.5" />
-      <span>Travel posts are coordination only. Nothing here reserves a seat, registers you for an event, or handles payment. Seat counts never decrement automatically; confirm details with the poster directly.</span>
+      <span>Travel posts are coordination only. A matching trip sends both posters an in-app alert with each other's email and an option to request linking rides. Nothing here reserves a seat, registers you for an event, or handles payment; confirm details directly.</span>
     </div>
   );
 }
@@ -74,21 +74,34 @@ export function RouteRow({ r, meId }: { r: TravelRoute; meId: number }) {
   );
 }
 
-export function MatchList({ matches, destination, date }: { matches: TravelMatch[]; destination: string; date: string }) {
+export function MatchList({ matches, destination, date, canRequest, routeOwnerId, meId, requestingId, requestedIds, onRequest }: {
+  matches: TravelMatch[]; destination: string; date: string; canRequest: boolean; routeOwnerId: number; meId: number;
+  requestingId: number | null; requestedIds: number[]; onRequest: (matchId: number) => void;
+}) {
   if (!matches.length) return <p className="px-5 md:px-10 py-6 text-[14px] text-[#52524e]" data-testid="text-no-matches">No other trips head to {destination} on {fmtEventDate(date)} within two hours of this departure yet. The list refreshes as members post.</p>;
   return (
     <div>
       {matches.map((m) => (
-        <Link key={m.id} href={`/workspace/travel/${m.id}`} className="flex gap-4 items-center px-5 md:px-10 py-4 border-b border-[#d8d6d0] hover:bg-white snap" data-testid={`row-match-${m.id}`}>
-          <Ticket date={m.travelDate} time={m.travelTime} />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 mb-1.5"><KindTag type={m.type} /><span className="mono text-[11px] text-[#52524e]">{m.creatorName}</span></div>
-            <Leg origin={m.origin} destination={m.destination} />
-            <div className="mono text-[11px] text-[#ff3b00] mt-1.5" data-testid={`text-match-reason-${m.id}`}>SAME DESTINATION + DATE / {fmtDiff(m.timeDifferenceMinutes).toUpperCase()}</div>
-            <div className="mono text-[11px] text-[#52524e] mt-1">{m.seatsAvailable} {SEAT_LABEL[m.type]} / {fmtInr(m.budgetInr)}</div>
-          </div>
-          <ArrowRight size={16} className="shrink-0" />
-        </Link>
+        <div key={m.id} className="border-b border-[#d8d6d0]">
+          <Link href={`/workspace/travel/${m.id}`} className="flex gap-4 items-center px-5 md:px-10 py-4 hover:bg-white snap" data-testid={`row-match-${m.id}`}>
+            <Ticket date={m.travelDate} time={m.travelTime} />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 mb-1.5"><KindTag type={m.type} /><span className="mono text-[11px] text-[#52524e]">{m.creatorName}</span></div>
+              <Leg origin={m.origin} destination={m.destination} />
+              <div className="mono text-[11px] text-[#ff3b00] mt-1.5" data-testid={`text-match-reason-${m.id}`}>SAME DESTINATION + DATE / {fmtDiff(m.timeDifferenceMinutes).toUpperCase()}</div>
+              <div className="mono text-[11px] text-[#52524e] mt-1">{m.seatsAvailable} {SEAT_LABEL[m.type]} / {fmtInr(m.budgetInr)}</div>
+            </div>
+            <ArrowRight size={16} className="shrink-0" />
+          </Link>
+          {canRequest && m.creatorId !== routeOwnerId && m.creatorId !== meId && (
+            <div className="px-5 md:px-10 pb-4">
+              <button type="button" onClick={() => onRequest(m.id)} disabled={requestingId !== null || requestedIds.includes(m.id)}
+                className="btn btn-line btn-sm disabled:opacity-50" data-testid={`button-request-ride-link-${m.id}`}>
+                {requestingId === m.id ? 'Sending request…' : requestedIds.includes(m.id) ? 'Request sent' : 'Request to link rides'}
+              </button>
+            </div>
+          )}
+        </div>
       ))}
       <p className="px-5 md:px-10 py-3 mono text-[10.5px] text-[#9a9890]">A match is a suggestion, not a guaranteed ride.</p>
     </div>

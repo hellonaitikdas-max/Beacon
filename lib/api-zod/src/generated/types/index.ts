@@ -96,6 +96,7 @@ export * from './travelEventOption';
 export * from './travelEventOptionKind';
 export * from './travelKind';
 export * from './travelLinkedTeam';
+export * from './travelLinkRequestResult';
 export * from './travelMatch';
 export * from './travelOptions';
 export * from './travelRoute';

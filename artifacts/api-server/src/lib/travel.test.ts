@@ -4,10 +4,10 @@ import { randomUUID } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
 import {
   db, pool, institutionsTable, membersTable, inviteCodesTable, eventsTable, teamsTable, registrationsTable,
-  travelRoutesTable, travelTeamLinksTable, type Member,
+  travelRoutesTable, travelTeamLinksTable, notificationsTable, type Member,
 } from "@workspace/db";
-import { GetTravelRouteResponse, CreateTravelRouteBody } from "@workspace/api-zod";
-import { createTravelRoute, updateTravelRoute, deleteTravelRoute, setTravelTeam } from "./travel-writes";
+import { GetTravelRouteResponse, CreateTravelRouteBody, RequestTravelLinkResponse } from "@workspace/api-zod";
+import { createTravelRoute, updateTravelRoute, deleteTravelRoute, setTravelTeam, requestTravelLink } from "./travel-writes";
 import { getTravelRoute, listTravelRoutes } from "./travel-reads";
 import { travelOptions } from "./travel-context";
 import { externalTravelKey, normalizeDestination, validateTravelDraft } from "./travel-utils";
@@ -117,6 +117,27 @@ test("Verified travel: code admission, tenant privacy, route matching, ownership
       assert.equal(route.matches.find((m) => m.id === early.id)?.timeDifferenceMinutes, -120);
       assert.equal(route.matches.find((m) => m.id === late.id)?.timeDifferenceMinutes, 120);
       assert.ok((await getTravelRoute(peer, early.id)).matches.some((m) => m.id === route.id));
+      const firstId = Math.min(route.id, early.id), secondId = Math.max(route.id, early.id);
+      const matchNotices = await db.select().from(notificationsTable).where(and(
+        eq(notificationsTable.institutionId, owner.institutionId),
+        eq(notificationsTable.sourceKey, `travel:match:${firstId}:${secondId}`),
+      ));
+      assert.equal(matchNotices.length, 2);
+      assert.ok(matchNotices.find((n) => n.recipientId === owner.id)?.body.includes(peer.email));
+      assert.ok(matchNotices.find((n) => n.recipientId === peer.id)?.body.includes(owner.email));
+      assert.deepEqual(route.matches.find((m) => m.id === early.id)?.creatorId, peer.id);
+      const request = await requestTravelLink(owner, route.id, early.id);
+      assert.deepEqual(RequestTravelLinkResponse.parse(request), { sent: true });
+      assert.deepEqual(await requestTravelLink(owner, route.id, early.id), { sent: false });
+      await assert.rejects(requestTravelLink(peer, route.id, early.id), status(403));
+      const [requestNotice] = await db.select().from(notificationsTable).where(and(
+        eq(notificationsTable.institutionId, owner.institutionId),
+        eq(notificationsTable.recipientId, peer.id),
+        eq(notificationsTable.sourceKey, `travel:link-request:${route.id}:${early.id}`),
+      ));
+      assert.ok(requestNotice);
+      assert.ok(requestNotice.body.includes(owner.email));
+      assert.equal(requestNotice.href, `/workspace/travel/${route.id}`);
       const midnight = await createTravelRoute(peer, { ...trip, travelTime: "00:30", destination: "Airport" });
       await createTravelRoute(peer, { ...trip, travelTime: "23:30", destination: "Airport" });
       const nearby = await createTravelRoute(peer, { ...trip, travelTime: "02:30", destination: "Airport" });

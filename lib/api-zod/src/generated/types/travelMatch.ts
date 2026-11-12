@@ -9,6 +9,7 @@ import type { TravelKind } from './travelKind';
 
 export interface TravelMatch {
   id: number;
+  creatorId: number;
   creatorName: string;
   origin: string;
   destination: string;

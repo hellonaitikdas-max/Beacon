@@ -215,6 +215,8 @@ export const NotificationKind = {
   external_team_created: 'external_team_created',
   poc_invitation: 'poc_invitation',
   poc_response: 'poc_response',
+  travel_match: 'travel_match',
+  travel_link_request: 'travel_link_request',
 } as const;
 
 /**
@@ -463,6 +465,7 @@ export interface TravelDeleteInput {
 
 export interface TravelMatch {
   id: number;
+  creatorId: number;
   creatorName: string;
   origin: string;
   destination: string;
@@ -472,6 +475,10 @@ export interface TravelMatch {
   seatsAvailable: number;
   budgetInr: number;
   timeDifferenceMinutes: number;
+}
+
+export interface TravelLinkRequestResult {
+  sent: boolean;
 }
 
 export interface TravelLinkedTeam {
