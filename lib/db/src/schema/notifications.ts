@@ -19,7 +19,7 @@ export const notificationsTable = pgTable("notifications", {
   unique("notification_source_unique").on(t.institutionId, t.recipientId, t.sourceKey),
   index("notification_inbox_idx").on(t.institutionId, t.recipientId, t.createdAt),
   foreignKey({ columns: [t.recipientId, t.institutionId], foreignColumns: [membersTable.id, membersTable.institutionId], name: "notification_recipient_tenant_fk" }).onDelete("cascade"),
-  check("notification_kind_valid", sql`${t.kind} IN ('event_status','team_join_request','team_application_accepted','external_team_created','poc_invitation','poc_response','travel_match','travel_link_request')`),
+  check("notification_kind_supported", sql`${t.kind} IN ('event_status','team_join_request','team_application_accepted','external_team_created','poc_invitation','poc_response','travel_match','travel_link_request')`),
   check("notification_text_valid", sql`length(trim(${t.title})) BETWEEN 1 AND 180 AND length(trim(${t.body})) BETWEEN 1 AND 500 AND ${t.href} LIKE '/workspace/%'`),
 ]);
 

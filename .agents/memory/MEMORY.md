@@ -5,3 +5,4 @@
 - [OpenAPI deletion parameters](openapi-delete-parameters.md) — path and query parameters can collide in generated type exports; keep optimistic deletion versions in a dedicated body.
 - [Participation policy](participation-policy.md) — Volunteer is a separate participation type; admins may use Travel without invite admission.
 - [Travel match contact sharing](travel-match-contact-sharing.md) — Matched trip posters receive each other's email and can send an in-app ride-link request.
+- [Publishing check constraints](publishing-check-constraints.md) — A changed CHECK expression under the same name can be invisible to Publish; verify the actual schema diff.

@@ -59,8 +59,12 @@ CREATE TABLE IF NOT EXISTS event_contacts (
 ALTER TABLE external_events ADD COLUMN IF NOT EXISTS description text NOT NULL DEFAULT '';
 ALTER TABLE external_events ADD COLUMN IF NOT EXISTS location text NOT NULL DEFAULT '';
 ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notification_kind_valid;
-ALTER TABLE notifications ADD CONSTRAINT notification_kind_valid CHECK(kind IN (
- 'event_status','team_join_request','team_application_accepted','external_team_created','poc_invitation','poc_response'));
+ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notification_kind_supported;
+-- Keep the complete supported set on repeat reconciliation. The new constraint
+-- name also makes the expanded rule visible to the publish-time schema diff.
+ALTER TABLE notifications ADD CONSTRAINT notification_kind_supported CHECK(kind IN (
+ 'event_status','team_join_request','team_application_accepted','external_team_created','poc_invitation','poc_response',
+ 'travel_match','travel_link_request'));
 CREATE TABLE IF NOT EXISTS sample_records (
  id serial PRIMARY KEY, institution_id integer NOT NULL REFERENCES institutions(id),
  table_name text NOT NULL, record_id integer NOT NULL, snapshot jsonb NOT NULL,
